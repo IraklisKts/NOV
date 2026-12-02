@@ -12,6 +12,7 @@ import {
   createTeam,
   createVenue,
   endStaffAssignment,
+  rolloverTeamSeason,
   setSeasonStatus,
 } from "@/features/admin/server/actions";
 
@@ -232,6 +233,33 @@ export default async function AdminStructurePage() {
                   ))}
                 </Select>
               </ActionForm>
+              <details className="mt-3">
+                <summary className="text-primary cursor-pointer text-sm">{t("admin.rollover")}</summary>
+                <p className="text-muted-foreground mt-2 text-xs">{t("admin.rolloverHelp")}</p>
+                <ActionForm
+                  action={rolloverTeamSeason}
+                  submitLabel={t("admin.rollover")}
+                  variant="secondary"
+                  className="mt-2 grid gap-2 sm:grid-cols-3"
+                >
+                  <input type="hidden" name="team_season_id" value={ts.id} />
+                  <Select name="season_id" aria-label={t("admin.targetSeason")} required>
+                    {s.seasons
+                      .filter((x) => x.name !== ts.season?.name)
+                      .map((x) => (
+                        <option key={x.id} value={x.id}>
+                          {x.name}
+                        </option>
+                      ))}
+                  </Select>
+                  <label className="flex items-center gap-2 text-sm">
+                    <Checkbox name="copy_staff" defaultChecked /> {t("admin.copyStaff")}
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <Checkbox name="copy_roster" defaultChecked /> {t("admin.copyRoster")}
+                  </label>
+                </ActionForm>
+              </details>
             </div>
           ))}
         </div>

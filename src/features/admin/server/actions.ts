@@ -261,3 +261,23 @@ export async function createCompetition(_: FormState, formData: FormData): Promi
     "/admin/competitions",
   );
 }
+
+/** Creates the team's next team season, optionally copying current staff and roster. */
+export async function rolloverTeamSeason(_: FormState, formData: FormData): Promise<FormState> {
+  const org = await adminOrg();
+  if (!org) return { ok: false, error: "forbidden" };
+  const p = z
+    .object({ team_season_id: z.string().uuid(), season_id: z.string().uuid({ message: "required" }) })
+    .safeParse({ team_season_id: formData.get("team_season_id"), season_id: formData.get("season_id") });
+  if (!p.success) return invalid(p.error);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("rollover_team_season", {
+    p_from_team_season_id: p.data.team_season_id,
+    p_to_season_id: p.data.season_id,
+    p_copy_staff: formData.get("copy_staff") === "on",
+    p_copy_roster: formData.get("copy_roster") === "on",
+  });
+  if (error) return { ok: false, error: dbErrorKey(error) };
+  revalidatePath("/", "layout");
+  return { ok: true, data: null };
+}

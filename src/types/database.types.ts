@@ -866,6 +866,9 @@ isOneToOne: false
 "reopen_match_plan":
 { Args: { "p_plan_id": string }; Returns: undefined
                            },
+"rollover_team_season":
+{ Args: { "p_copy_roster"?: boolean,"p_copy_staff"?: boolean,"p_from_team_season_id": string,"p_to_season_id": string }; Returns: Json
+                           },
 "save_match_plan":
 { Args: { "p_match_id": string,"p_opponent_notes": string,"p_players": Json,"p_pre_match_notes": string }; Returns: string
                            },

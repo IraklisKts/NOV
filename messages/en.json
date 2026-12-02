@@ -388,7 +388,12 @@
     "action": "Action",
     "when": "When",
     "who": "Who",
-    "changedFields": "Fields"
+    "changedFields": "Fields",
+    "rollover": "Roll over to a new season",
+    "rolloverHelp": "Creates the same team in the new season. Athletes and coaching staff are copied; the old season's history is kept. Age limits are checked per competition, not here.",
+    "targetSeason": "New season",
+    "copyStaff": "Copy coaching staff",
+    "copyRoster": "Copy roster"
   },
   "seasonStatus": {
     "planned": "Planned",
