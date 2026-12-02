@@ -240,6 +240,73 @@ begin
     );
   end loop;
 
+  -- Three past league matches with a synthetic, verified event log (for analytics demos)
+  declare
+    m record;
+    field uuid[];
+    gk uuid;
+    k int;
+    r1 float;
+    outcome public.shot_outcome;
+    sit public.play_situation;
+  begin
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', u_head, 'role', 'authenticated')::text, true);
+    for m in
+      select id from public.matches where team_season_id = v_ts and status = 'finished' and competition_id = v_league order by starts_at limit 3
+    loop
+      insert into public.match_roster (match_id, athlete_id, cap_number, is_starter, is_goalkeeper)
+      select m.id, a.id, a.default_cap_number, a.default_cap_number <= 7, a.position = 'goalkeeper'
+      from public.athletes a where a.organization_id = v_org and a.default_cap_number <= 13 and a.status = 'active';
+      select array_agg(athlete_id) into field from public.match_roster where match_id = m.id and not is_goalkeeper;
+      select athlete_id into gk from public.match_roster where match_id = m.id and is_goalkeeper and is_starter;
+
+      for k in 1..22 loop -- NOV shots
+        r1 := random();
+        outcome := case when r1 < 0.36 then 'goal' when r1 < 0.64 then 'saved' when r1 < 0.88 then 'missed' else 'blocked' end;
+        r1 := random();
+        sit := case when r1 < 0.68 then 'even' when r1 < 0.84 then 'man_up' when r1 < 0.95 then 'counterattack' else 'penalty' end;
+        insert into public.match_events (id, match_id, period, clock_seconds, side, type, actor_athlete_id, secondary_athlete_id, shot_outcome, situation, location_x, location_y)
+        values (gen_random_uuid(), m.id, 1 + floor(random() * 4)::int, floor(random() * 420)::int, 'own', 'shot',
+                field[1 + floor(random() * cardinality(field))::int],
+                case when outcome = 'goal' and random() < 0.5 then field[1 + floor(random() * cardinality(field))::int] end,
+                outcome, sit,
+                case when sit = 'penalty' then 7.5 else round((3 + random() * 7)::numeric, 2) end,
+                case when sit = 'penalty' then 0 else round((random() * 12 - 6)::numeric, 2) end);
+      end loop;
+      -- an assist can never be the shooter
+      update public.match_events set secondary_athlete_id = null
+       where match_id = m.id and secondary_athlete_id = actor_athlete_id;
+
+      for k in 1..18 loop -- opponent shots on our goalkeeper
+        r1 := random();
+        outcome := case when r1 < 0.3 then 'goal' when r1 < 0.68 then 'saved' when r1 < 0.9 then 'missed' else 'blocked' end;
+        insert into public.match_events (id, match_id, period, clock_seconds, side, type, goalkeeper_athlete_id, secondary_athlete_id, shot_outcome, situation, location_x, location_y)
+        values (gen_random_uuid(), m.id, 1 + floor(random() * 4)::int, floor(random() * 420)::int, 'opponent', 'shot', gk,
+                case when outcome = 'blocked' then field[1 + floor(random() * cardinality(field))::int] end,
+                outcome, case when random() < 0.15 then 'man_down'::public.play_situation else 'even' end,
+                round((-3 - random() * 7)::numeric, 2), round((random() * 12 - 6)::numeric, 2));
+      end loop;
+
+      for k in 1..6 loop
+        insert into public.match_events (id, match_id, period, side, type, actor_athlete_id)
+        values (gen_random_uuid(), m.id, 1 + floor(random() * 4)::int, 'own', 'steal', field[1 + floor(random() * cardinality(field))::int]),
+               (gen_random_uuid(), m.id, 1 + floor(random() * 4)::int, 'own', 'turnover', field[1 + floor(random() * cardinality(field))::int]);
+      end loop;
+      for k in 1..4 loop
+        insert into public.match_events (id, match_id, period, side, type, actor_athlete_id, situation)
+        values (gen_random_uuid(), m.id, 1 + floor(random() * 4)::int, 'own', 'exclusion', field[1 + floor(random() * cardinality(field))::int], 'even');
+        insert into public.match_events (id, match_id, period, side, type, secondary_athlete_id, situation)
+        values (gen_random_uuid(), m.id, 1 + floor(random() * 4)::int, 'opponent', 'exclusion', field[1 + floor(random() * cardinality(field))::int], 'even');
+      end loop;
+      insert into public.match_events (id, match_id, period, side, type, secondary_athlete_id)
+      values (gen_random_uuid(), m.id, 3, 'opponent', 'penalty_foul', field[1]);
+
+      update public.matches set stats_status = 'in_progress', tracking_level = 'full' where id = m.id;
+      perform public.verify_match_stats(m.id);
+    end loop;
+    perform set_config('request.jwt.claims', '', true);
+  end;
+
   -- One upcoming league match with a draft preparation plan
   select m.id into v_match from public.matches m
    where m.team_season_id = v_ts and m.status = 'scheduled' and m.competition_id = v_league

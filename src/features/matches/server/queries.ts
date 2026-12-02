@@ -20,7 +20,7 @@ export async function getMatch(id: string) {
   const { data, error } = await supabase
     .from("matches")
     .select(
-      "id, team_season_id, organization_id, opponent_id, competition_id, round_label, starts_at, venue_id, venue_text, is_home, status, own_score, opponent_score, notes, opponent:opponents(club_name, team_name, short_name, city, notes), venue:venues(name), competition:competitions(id, name, level, roster_min, roster_max, field_players, periods, period_seconds, overtime_rule, cap_number_min, cap_number_max, goalkeeper_caps, birth_year_from, birth_year_to, rules_notes)",
+      "id, team_season_id, organization_id, opponent_id, competition_id, round_label, starts_at, venue_id, venue_text, is_home, status, stats_status, own_score, opponent_score, notes, opponent:opponents(club_name, team_name, short_name, city, notes), venue:venues(name), competition:competitions(id, name, level, roster_min, roster_max, field_players, periods, period_seconds, overtime_rule, cap_number_min, cap_number_max, goalkeeper_caps, birth_year_from, birth_year_to, rules_notes)",
     )
     .eq("id", id)
     .maybeSingle();

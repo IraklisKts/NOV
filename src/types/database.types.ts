@@ -355,6 +355,68 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"match_events": {
+                  Row: {
+                    "actor_athlete_id": string | null,"client_created_at": string | null,"clock_seconds": number | null,"created_at": string,"device_id": string | null,"goalkeeper_athlete_id": string | null,"id": string,"location_x": number | null,"location_y": number | null,"match_id": string,"notes": string | null,"organization_id": string,"period": number,"recorded_by": string | null,"secondary_athlete_id": string | null,"shot_outcome": Database["public"]['Enums']["shot_outcome"] | null,"side": Database["public"]['Enums']["team_side"],"situation": Database["public"]['Enums']["play_situation"] | null,"team_season_id": string,"type": Database["public"]['Enums']["match_event_type"],"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_athlete_id"?: string | null,"client_created_at"?: string | null,"clock_seconds"?: number | null,"created_at"?: string,"device_id"?: string | null,"goalkeeper_athlete_id"?: string | null,"id": string,"location_x"?: number | null,"location_y"?: number | null,"match_id": string,"notes"?: string | null,"organization_id"?: string,"period": number,"recorded_by"?: string | null,"secondary_athlete_id"?: string | null,"shot_outcome"?: Database["public"]['Enums']["shot_outcome"] | null,"side": Database["public"]['Enums']["team_side"],"situation"?: Database["public"]['Enums']["play_situation"] | null,"team_season_id"?: string,"type": Database["public"]['Enums']["match_event_type"],"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Update: {
+                    "actor_athlete_id"?: string | null,"client_created_at"?: string | null,"clock_seconds"?: number | null,"created_at"?: string,"device_id"?: string | null,"goalkeeper_athlete_id"?: string | null,"id"?: string,"location_x"?: number | null,"location_y"?: number | null,"match_id"?: string,"notes"?: string | null,"organization_id"?: string,"period"?: number,"recorded_by"?: string | null,"secondary_athlete_id"?: string | null,"shot_outcome"?: Database["public"]['Enums']["shot_outcome"] | null,"side"?: Database["public"]['Enums']["team_side"],"situation"?: Database["public"]['Enums']["play_situation"] | null,"team_season_id"?: string,"type"?: Database["public"]['Enums']["match_event_type"],"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "match_events_actor_athlete_id_fkey"
+      columns: ["actor_athlete_id"]
+isOneToOne: false
+      referencedRelation: "athletes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_events_goalkeeper_athlete_id_fkey"
+      columns: ["goalkeeper_athlete_id"]
+isOneToOne: false
+      referencedRelation: "athletes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_events_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_events_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_events_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_events_secondary_athlete_id_fkey"
+      columns: ["secondary_athlete_id"]
+isOneToOne: false
+      referencedRelation: "athletes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_events_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_events_voided_by_fkey"
+      columns: ["voided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"match_plan_players": {
                   Row: {
                     "athlete_id": string,"cap_number": number | null,"is_goalkeeper": boolean,"is_starter": boolean,"match_plan_id": string,"note": string | null,"organization_id": string,"team_season_id": string
@@ -437,16 +499,54 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"matches": {
+                },"match_roster": {
                   Row: {
-                    "competition_id": string,"created_at": string,"created_by": string | null,"id": string,"is_home": boolean,"notes": string | null,"opponent_id": string,"opponent_score": number | null,"organization_id": string,"own_score": number | null,"period_scores": Json | null,"round_label": string | null,"starts_at": string,"status": Database["public"]['Enums']["match_status"],"team_season_id": string,"updated_at": string,"venue_id": string | null,"venue_text": string | null
+                    "athlete_id": string,"cap_number": number,"id": string,"is_goalkeeper": boolean,"is_starter": boolean,"match_id": string,"organization_id": string,"team_season_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "competition_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_home": boolean,"notes"?: string | null,"opponent_id": string,"opponent_score"?: number | null,"organization_id"?: string,"own_score"?: number | null,"period_scores"?: Json | null,"round_label"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["match_status"],"team_season_id": string,"updated_at"?: string,"venue_id"?: string | null,"venue_text"?: string | null
+                    "athlete_id": string,"cap_number": number,"id"?: string,"is_goalkeeper"?: boolean,"is_starter"?: boolean,"match_id": string,"organization_id"?: string,"team_season_id"?: string
                   }
                   Update: {
-                    "competition_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_home"?: boolean,"notes"?: string | null,"opponent_id"?: string,"opponent_score"?: number | null,"organization_id"?: string,"own_score"?: number | null,"period_scores"?: Json | null,"round_label"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["match_status"],"team_season_id"?: string,"updated_at"?: string,"venue_id"?: string | null,"venue_text"?: string | null
+                    "athlete_id"?: string,"cap_number"?: number,"id"?: string,"is_goalkeeper"?: boolean,"is_starter"?: boolean,"match_id"?: string,"organization_id"?: string,"team_season_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "match_roster_athlete_id_fkey"
+      columns: ["athlete_id"]
+isOneToOne: false
+      referencedRelation: "athletes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_roster_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_roster_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_roster_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"matches": {
+                  Row: {
+                    "competition_id": string,"created_at": string,"created_by": string | null,"id": string,"is_home": boolean,"notes": string | null,"opponent_id": string,"opponent_score": number | null,"organization_id": string,"own_score": number | null,"period_scores": Json | null,"round_label": string | null,"starts_at": string,"stats_status": Database["public"]['Enums']["stats_status"],"status": Database["public"]['Enums']["match_status"],"team_season_id": string,"tracking_level": string,"updated_at": string,"venue_id": string | null,"venue_text": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "competition_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_home": boolean,"notes"?: string | null,"opponent_id": string,"opponent_score"?: number | null,"organization_id"?: string,"own_score"?: number | null,"period_scores"?: Json | null,"round_label"?: string | null,"starts_at": string,"stats_status"?: Database["public"]['Enums']["stats_status"],"status"?: Database["public"]['Enums']["match_status"],"team_season_id": string,"tracking_level"?: string,"updated_at"?: string,"venue_id"?: string | null,"venue_text"?: string | null
+                  }
+                  Update: {
+                    "competition_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_home"?: boolean,"notes"?: string | null,"opponent_id"?: string,"opponent_score"?: number | null,"organization_id"?: string,"own_score"?: number | null,"period_scores"?: Json | null,"round_label"?: string | null,"starts_at"?: string,"stats_status"?: Database["public"]['Enums']["stats_status"],"status"?: Database["public"]['Enums']["match_status"],"team_season_id"?: string,"tracking_level"?: string,"updated_at"?: string,"venue_id"?: string | null,"venue_text"?: string | null
                   }
                   Relationships: [
                     {
@@ -1208,6 +1308,9 @@ isOneToOne: false
 "reopen_match_plan":
 { Args: { "p_plan_id": string }; Returns: undefined
                            },
+"reopen_match_stats":
+{ Args: { "p_match_id": string }; Returns: undefined
+                           },
 "rollover_team_season":
 { Args: { "p_copy_roster"?: boolean,"p_copy_staff"?: boolean,"p_from_team_season_id": string,"p_to_season_id": string }; Returns: Json
                            },
@@ -1229,12 +1332,21 @@ isOneToOne: false
 "save_training_plan":
 { Args: { "p_blocks": Json,"p_description": string,"p_id": string,"p_name": string,"p_organization_id": string,"p_visibility": string }; Returns: string
                            },
+"start_live_match":
+{ Args: { "p_match_id": string }; Returns: number
+                           },
 "validate_match_plan":
 { Args: { "p_plan_id": string }; Returns: Json
+                           },
+"verify_match_stats":
+{ Args: { "p_match_id": string }; Returns: Json
+                           },
+"void_match_event":
+{ Args: { "p_event_id": string,"p_reason"?: string }; Returns: undefined
                            }
           }
           Enums: {
-            "athlete_status": "active"|"injured"|"inactive"|"left_club","attendance_status": "present"|"absent"|"excused"|"late","match_plan_status": "draft"|"final","match_status": "scheduled"|"live"|"finished"|"postponed"|"cancelled","member_status": "invited"|"active"|"suspended","org_role": "club_admin"|"member","overtime_rule": "none"|"extra_periods"|"penalty_shootout"|"extra_periods_then_shootout","playing_position": "goalkeeper"|"centre_forward"|"centre_back"|"driver"|"wing"|"utility","roster_role": "regular"|"guest"|"trial","season_status": "planned"|"active"|"archived","session_status": "scheduled"|"completed"|"cancelled","staff_role": "head_coach"|"assistant_coach"|"analyst","team_gender": "female"|"male"|"mixed"
+            "athlete_status": "active"|"injured"|"inactive"|"left_club","attendance_status": "present"|"absent"|"excused"|"late","match_event_type": "shot"|"steal"|"turnover"|"exclusion"|"penalty_foul"|"timeout"|"substitution"|"goalkeeper_change","match_plan_status": "draft"|"final","match_status": "scheduled"|"live"|"finished"|"postponed"|"cancelled","member_status": "invited"|"active"|"suspended","org_role": "club_admin"|"member","overtime_rule": "none"|"extra_periods"|"penalty_shootout"|"extra_periods_then_shootout","play_situation": "even"|"man_up"|"man_down"|"counterattack"|"penalty","playing_position": "goalkeeper"|"centre_forward"|"centre_back"|"driver"|"wing"|"utility","roster_role": "regular"|"guest"|"trial","season_status": "planned"|"active"|"archived","session_status": "scheduled"|"completed"|"cancelled","shot_outcome": "goal"|"saved"|"missed"|"blocked"|"post","staff_role": "head_coach"|"assistant_coach"|"analyst","stats_status": "not_tracked"|"in_progress"|"pending_review"|"verified","team_gender": "female"|"male"|"mixed","team_side": "own"|"opponent"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1354,7 +1466,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "athlete_status": ["active", "injured", "inactive", "left_club"],"attendance_status": ["present", "absent", "excused", "late"],"match_plan_status": ["draft", "final"],"match_status": ["scheduled", "live", "finished", "postponed", "cancelled"],"member_status": ["invited", "active", "suspended"],"org_role": ["club_admin", "member"],"overtime_rule": ["none", "extra_periods", "penalty_shootout", "extra_periods_then_shootout"],"playing_position": ["goalkeeper", "centre_forward", "centre_back", "driver", "wing", "utility"],"roster_role": ["regular", "guest", "trial"],"season_status": ["planned", "active", "archived"],"session_status": ["scheduled", "completed", "cancelled"],"staff_role": ["head_coach", "assistant_coach", "analyst"],"team_gender": ["female", "male", "mixed"]
+            "athlete_status": ["active", "injured", "inactive", "left_club"],"attendance_status": ["present", "absent", "excused", "late"],"match_event_type": ["shot", "steal", "turnover", "exclusion", "penalty_foul", "timeout", "substitution", "goalkeeper_change"],"match_plan_status": ["draft", "final"],"match_status": ["scheduled", "live", "finished", "postponed", "cancelled"],"member_status": ["invited", "active", "suspended"],"org_role": ["club_admin", "member"],"overtime_rule": ["none", "extra_periods", "penalty_shootout", "extra_periods_then_shootout"],"play_situation": ["even", "man_up", "man_down", "counterattack", "penalty"],"playing_position": ["goalkeeper", "centre_forward", "centre_back", "driver", "wing", "utility"],"roster_role": ["regular", "guest", "trial"],"season_status": ["planned", "active", "archived"],"session_status": ["scheduled", "completed", "cancelled"],"shot_outcome": ["goal", "saved", "missed", "blocked", "post"],"staff_role": ["head_coach", "assistant_coach", "analyst"],"stats_status": ["not_tracked", "in_progress", "pending_review", "verified"],"team_gender": ["female", "male", "mixed"],"team_side": ["own", "opponent"]
           }
         }
 } as const

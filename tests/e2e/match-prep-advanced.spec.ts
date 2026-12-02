@@ -5,7 +5,7 @@ async function openPrepare(page: Page) {
   await page.goto("/matches");
   await page
     .getByRole("link")
-    .filter({ hasText: /Πρόχειρο|Οριστικό/ })
+    .filter({ hasText: "Αγωνιστική 6" }) // the seeded match with a preparation plan
     .first()
     .click();
   await page.getByRole("link", { name: "Προετοιμασία" }).click();
@@ -65,7 +65,10 @@ test("training session: attach a play", async ({ page }) => {
     .locator("li")
     .filter({ hasText: playName })
     .getByRole("button", { name: /Αφαίρεση/ });
-  if ((await remove.count()) > 0) await remove.click();
+  await expect(page.getByRole("heading", { name: "Τακτικά συστήματα" })).toBeVisible();
+  if ((await remove.count()) > 0) await remove.click(); // left over from a previous run
+  const option = page.getByLabel("Επιλογή συστήματος").locator("option", { hasText: playName });
+  await expect(option).toHaveCount(1);
   await page.getByLabel("Επιλογή συστήματος").selectOption({ label: playName });
   await page.getByRole("button", { name: "Επισύναψη" }).click();
   await expect(page.locator(`svg[aria-label="${playName}"]`)).toBeVisible();

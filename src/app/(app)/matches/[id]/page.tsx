@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { ClipboardList, Pencil } from "lucide-react";
+import { BarChart3, ClipboardList, Pencil, Radio } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, Card, CardTitle, PageHeader } from "@/components/ui/display";
 import { getUserContext } from "@/lib/auth/context";
@@ -38,6 +38,16 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
             <ButtonLink href={`/matches/${id}/prepare`} size="sm">
               <ClipboardList aria-hidden /> {t("matches.prepare")}
             </ButtonLink>
+            {(access?.canCoach || access?.roles.includes("analyst")) && match.stats_status !== "verified" ? (
+              <ButtonLink href={`/matches/${id}/live`} variant="secondary" size="sm">
+                <Radio aria-hidden /> {t("review.liveLink")}
+              </ButtonLink>
+            ) : null}
+            {match.stats_status !== "not_tracked" ? (
+              <ButtonLink href={`/matches/${id}/review`} variant="secondary" size="sm">
+                <BarChart3 aria-hidden /> {t(`review.stats.${match.stats_status}`)}
+              </ButtonLink>
+            ) : null}
           </>
         }
       />

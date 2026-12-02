@@ -15,7 +15,7 @@ test("head coach finalises a valid match plan; assistant sees it read-only", asy
   // The seed prepares a draft plan for the first upcoming league match.
   await page
     .getByRole("link")
-    .filter({ hasText: /Πρόχειρο|Οριστικό/ })
+    .filter({ hasText: "Αγωνιστική 6" }) // the seeded match with a preparation plan
     .first()
     .click();
   await page.getByRole("link", { name: "Προετοιμασία" }).click();

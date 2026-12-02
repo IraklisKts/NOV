@@ -20,6 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/athletes", label: t("nav.athletes"), icon: "athletes" },
     { href: "/drills", label: t("nav.drills"), icon: "drills" },
     { href: "/tactics", label: t("nav.tactics"), icon: "tactics" },
+    { href: "/analytics", label: t("nav.analytics"), icon: "analytics" },
     { href: "/announcements", label: t("nav.announcements"), icon: "announcements" },
   ];
   if (isOrgAdmin(ctx)) items.push({ href: "/admin", label: t("nav.admin"), icon: "admin" });
@@ -83,7 +84,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       >
         <NavLinks
           items={items.filter(
-            (i) => i.icon !== "admin" && i.icon !== "announcements" && i.icon !== "drills" && i.icon !== "tactics",
+            (i) =>
+              i.icon !== "admin" &&
+              i.icon !== "announcements" &&
+              i.icon !== "drills" &&
+              i.icon !== "tactics" &&
+              i.icon !== "analytics",
           )}
           orientation="horizontal"
         />

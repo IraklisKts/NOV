@@ -425,7 +425,7 @@ Seeds use clearly synthetic rule values, marked "SYNTHETIC — confirm with club
 
 **match_roster** [P3] — official roster (in Phase 1 the *final* match plan plays this role) for the match (copied from the final plan or entered directly): `id`, `match_id`, `athlete_id`, `cap_number`, `is_starter`, `is_goalkeeper`. U(`match_id`,`athlete_id`), U(`match_id`,`cap_number`). Statistics "games played" = rows here.
 
-**match_events** [P3] — append-only
+**match_events** [P3, implemented 2026-12-06 in simplified form: actor / secondary / goalkeeper athlete columns, no opponent player ids; `situation` is always from NOV's point of view; period 9 = penalty shoot-out, excluded from statistics; score derived at verification] — append-only
 | Column | Type | Notes |
 |--------|------|-------|
 | id | uuid PK | client-generated UUID v7 |

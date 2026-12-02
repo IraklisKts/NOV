@@ -87,6 +87,8 @@ Estimates assume one full-time developer working with AI assistance plus regular
 
 ### Phase 3 — Performance *(≈ 10–12 weeks)*
 
+**Status (6 December 2026):** ✅ M3.1 event model & tablet live pad (two-tap recording, match clock, situation from NOV's point of view, goalkeeper changes, optional shot location) · ✅ M3.2 offline queue on the device (localStorage; events and undos sent in order; duplicate-safe) · ✅ M3.3 review & verification (void with reason; verify derives the score; reopen) · ✅ M3.4 player / team / goalkeeper analytics with documented formulas (verified matches only; competition and date filters) · ✅ M3.5 shot map (NOV shots, per athlete) · ⏳ M3.6 opponent analysis · ⏳ M3.7 reports (PDF/CSV) · ⏳ charts with Recharts (simple CSS bars for now) · ⏳ service worker so the live page itself loads offline (today the queue survives offline, but the page must be open).
+
 | Milestone | Content |
 |-----------|---------|
 | M3.1 Event model & live pad | match_events, live UI, clock/period control, undo (void) |
