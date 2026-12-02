@@ -240,7 +240,7 @@ select is((select count(*) from organizations), 1::bigint, 'other organisation s
 reset role;
 
 -- ------------------------------------------------------------- club admin
-select set_config('request.jwt.claims', '{"sub":"b0000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"b0000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
 select is((select count(*) from athletes where organization_id = 'a0000000-0000-4000-8000-000000000001'), 12::bigint, 'club admin sees all org athletes (3 + 8 fixtures + 1 created)');
 select lives_ok(

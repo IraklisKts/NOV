@@ -37,7 +37,7 @@ select throws_ok(
   '42501', null, 'head coach cannot roll over');
 reset role;
 
-select set_config('request.jwt.claims', '{"sub":"b3000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"b3000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
 select is(
   (rollover_team_season('a3000000-0000-4000-8000-000000000007', 'a3000000-0000-4000-8000-000000000004')) - 'team_season_id',
@@ -59,7 +59,7 @@ select is(
   (select ends_on from athlete_team_assignments where athlete_id = 'c3000000-0000-4000-8000-000000000002'),
   null, 'athlete who left keeps her old record untouched');
 
-select set_config('request.jwt.claims', '{"sub":"b3000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"b3000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
 select throws_ok(
   $$ select rollover_team_season('a3000000-0000-4000-8000-000000000007', 'a3000000-0000-4000-8000-000000000004') $$,

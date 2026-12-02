@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle, PageHeader } from "@/components/ui/display";
+import { Badge, Card, CardTitle, PageHeader } from "@/components/ui/display";
 import { getUserContext } from "@/lib/auth/context";
 import { setLocale } from "@/features/shell/actions";
 import { PasswordForm } from "@/features/auth/components/password-form";
@@ -23,6 +23,10 @@ export default async function SettingsPage() {
               </form>
             ))}
           </div>
+        </Card>
+        <Card>
+          <CardTitle>{t("mfa.status")}</CardTitle>
+          <Badge tone={ctx.mfaVerified ? "success" : "neutral"}>{ctx.mfaVerified ? t("mfa.enabled") : t("mfa.notEnabled")}</Badge>
         </Card>
         <Card>
           <CardTitle>{t("settings.changePassword")}</CardTitle>

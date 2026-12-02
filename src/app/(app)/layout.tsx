@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { LogOut } from "lucide-react";
 import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
@@ -7,6 +8,8 @@ import { setLocale, signOut } from "@/features/shell/actions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getUserContext();
+  // Admins must complete two-factor verification before using the app (ADR 0009).
+  if (ctx.mfaRequired) redirect("/auth/mfa");
   const t = await getTranslations();
   const isProduction = process.env.NEXT_PUBLIC_APP_ENV === "production";
 

@@ -68,7 +68,8 @@
     "retry": "Try again",
     "notFoundTitle": "Page not found",
     "notFoundBody": "The page doesn't exist or you don't have access to it.",
-    "photosDisabled": "Photos are disabled until the club approves them."
+    "photosDisabled": "Photos are disabled until the club approves them.",
+    "mfaInvalidCode": "Wrong verification code."
   },
   "auth": {
     "title": "Sign in",
@@ -473,5 +474,23 @@
     "audienceRequired": "Choose at least one team.",
     "expiredBadge": "Expired",
     "wholeClubHint": "With no team selected, the announcement goes to all club staff."
+  },
+  "mfa": {
+    "title": "Set up two-factor authentication",
+    "help": "Admins must use an authenticator app (e.g. Google Authenticator, Microsoft Authenticator) to sign in.",
+    "step1": "Open the authenticator app on your phone.",
+    "step2": "Scan the QR code (or type the key).",
+    "step3": "Enter the 6-digit code it shows.",
+    "qrAlt": "QR code for the authenticator app",
+    "manualKey": "Key for manual entry:",
+    "code": "6-digit code",
+    "codeHelp": "The code changes every 30 seconds.",
+    "verify": "Verify",
+    "invalidCode": "Wrong or expired code. Try the current code.",
+    "verifyTitle": "Two-step verification",
+    "verifyHelp": "Enter the code from your authenticator app to continue as an admin.",
+    "status": "Two-step verification",
+    "enabled": "On",
+    "notEnabled": "Off (required only for admins)"
   }
 }

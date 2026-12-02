@@ -66,7 +66,7 @@ export default async function PreparePage({ params }: { params: Promise<{ id: st
         }
       />
       <MatchPrepEditor
-        key={plan?.updated_at ?? "new"}
+        key={`${plan?.id ?? "new"}-${plan?.status ?? "none"}`}
         matchId={id}
         planId={plan?.id ?? null}
         planStatus={plan?.status ?? null}

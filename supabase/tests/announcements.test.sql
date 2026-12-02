@@ -53,7 +53,7 @@ select throws_ok(
 reset role;
 
 -- club admin
-select set_config('request.jwt.claims', '{"sub":"b2000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"b2000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
 select lives_ok(
   $$ select publish_announcement('a2000000-0000-4000-8000-000000000001', 'Club news', 'body', true) $$,

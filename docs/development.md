@@ -50,11 +50,20 @@ Personal logins for your own machine go in `supabase/seed.local.sql` (loaded aft
 | `npm run typecheck` | `tsc --noEmit` (strict) |
 | `npm run lint` | ESLint (includes the service-role import restriction) |
 | `npm test` | Vitest unit tests (domain logic, dates, CSV, i18n key parity) |
+| `npm run test:e2e` | Playwright end-to-end tests (run `npm run db:reset` first; uses the dev server on :3000 and synthetic accounts) |
 | `npm run test:db` | pgTAP tests in `supabase/tests` (RLS & business rules) against the local DB |
 | `npm run check` | all of the above |
 | `npm run db:reset` | drop local DB, re-apply migrations, re-seed |
 | `npm run db:types` | regenerate `src/types/database.types.ts` after a migration |
 | `npx supabase migration new <name>` | create a new migration file |
+
+## Admin two-factor authentication
+
+Club/platform admins must enrol an authenticator app (TOTP) at first sign-in and enter a code at each sign-in; admin rights exist only in that verified (`aal2`) session. A `db reset` removes enrolments. The e2e setup deletes the synthetic admin's factors before each run so the enrolment flow is always tested.
+
+## Node version
+
+Node 20 works for the app, but `@supabase/supabase-js` warns that Node ≤ 20 is deprecated and its realtime client needs Node 22's built-in WebSocket outside Next.js. CI uses Node 22; upgrading locally to Node 22 LTS is recommended.
 
 ## Working rules
 

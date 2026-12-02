@@ -31,7 +31,7 @@ select throws_ok(
   '42501', null, 'head coach cannot import');
 reset role;
 
-select set_config('request.jwt.claims', '{"sub":"b1000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"b1000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
 select is(
   import_athletes('a1000000-0000-4000-8000-000000000006',

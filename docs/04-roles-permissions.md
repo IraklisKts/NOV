@@ -128,6 +128,10 @@ create policy "recorders insert events"
 -- no update/delete policies; app.void_match_event(id, reason) is security definer and re-checks permission
 ```
 
+### 3.2a MFA for admin rights (implemented)
+
+`app.is_org_admin()` and `app.is_super_admin()` return true only when the JWT has `aal = aal2` (password + verified TOTP). At `aal1` a club admin keeps only ordinary member/staff rights, so every admin policy and RPC is protected without extra checks. The app redirects any user holding an admin role to `/auth/mfa` (enrol or verify) until the session is `aal2`. Tested in `supabase/tests/mfa.test.sql` and `tests/e2e/admin-mfa.spec.ts`.
+
 ### 3.3 Rules
 
 1. RLS **enabled on every table** in `public`; CI fails if a table lacks it (query `pg_tables` where `rowsecurity = false`).
