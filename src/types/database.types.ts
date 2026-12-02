@@ -257,6 +257,104 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"drill_categories": {
+                  Row: {
+                    "code": string,"created_at": string,"id": string,"name_el": string,"name_en": string,"organization_id": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"id"?: string,"name_el": string,"name_en": string,"organization_id": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"id"?: string,"name_el"?: string,"name_en"?: string,"organization_id"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "drill_categories_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"drill_category_links": {
+                  Row: {
+                    "category_id": string,"drill_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_id": string,"drill_id": string
+                  }
+                  Update: {
+                    "category_id"?: string,"drill_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "drill_category_links_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "drill_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "drill_category_links_drill_id_fkey"
+      columns: ["drill_id"]
+isOneToOne: false
+      referencedRelation: "drills"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"drill_favorites": {
+                  Row: {
+                    "created_at": string,"drill_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"drill_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"drill_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "drill_favorites_drill_id_fkey"
+      columns: ["drill_id"]
+isOneToOne: false
+      referencedRelation: "drills"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "drill_favorites_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"drills": {
+                  Row: {
+                    "archived_at": string | null,"coaching_notes": string | null,"created_at": string,"description": string | null,"difficulty": number,"duration_minutes": number | null,"equipment": (string)[],"id": string,"instructions": (string)[],"max_athletes": number | null,"min_athletes": number | null,"name": string,"objective": string | null,"organization_id": string,"owner_id": string | null,"search_text": string | null,"updated_at": string,"video_urls": (string)[],"visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"coaching_notes"?: string | null,"created_at"?: string,"description"?: string | null,"difficulty"?: number,"duration_minutes"?: number | null,"equipment"?: (string)[],"id"?: string,"instructions"?: (string)[],"max_athletes"?: number | null,"min_athletes"?: number | null,"name": string,"objective"?: string | null,"organization_id": string,"owner_id"?: string | null,"search_text"?: never,"updated_at"?: string,"video_urls"?: (string)[],"visibility"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"coaching_notes"?: string | null,"created_at"?: string,"description"?: string | null,"difficulty"?: number,"duration_minutes"?: number | null,"equipment"?: (string)[],"id"?: string,"instructions"?: (string)[],"max_athletes"?: number | null,"min_athletes"?: number | null,"name"?: string,"objective"?: string | null,"organization_id"?: string,"owner_id"?: string | null,"search_text"?: never,"updated_at"?: string,"video_urls"?: (string)[],"visibility"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "drills_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "drills_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"match_plan_players": {
                   Row: {
                     "athlete_id": string,"cap_number": number | null,"is_goalkeeper": boolean,"is_starter": boolean,"match_plan_id": string,"note": string | null,"organization_id": string,"team_season_id": string
@@ -868,6 +966,9 @@ isOneToOne: false
                            },
 "rollover_team_season":
 { Args: { "p_copy_roster"?: boolean,"p_copy_staff"?: boolean,"p_from_team_season_id": string,"p_to_season_id": string }; Returns: Json
+                           },
+"save_drill":
+{ Args: { "p_category_ids": (string)[],"p_drill": Json,"p_id": string,"p_organization_id": string }; Returns: string
                            },
 "save_match_plan":
 { Args: { "p_match_id": string,"p_opponent_notes": string,"p_players": Json,"p_pre_match_notes": string }; Returns: string

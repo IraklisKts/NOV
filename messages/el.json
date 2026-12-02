@@ -17,7 +17,8 @@
     "noTeamSeason": "Δεν έχετε ανατεθεί σε ομάδα",
     "menu": "Μενού",
     "language": "Γλώσσα",
-    "announcements": "Ανακοινώσεις"
+    "announcements": "Ανακοινώσεις",
+    "drills": "Ασκήσεις"
   },
   "common": {
     "save": "Αποθήκευση",
@@ -492,5 +493,43 @@
     "status": "Επαλήθευση δύο βημάτων",
     "enabled": "Ενεργή",
     "notEnabled": "Μη ενεργή (απαιτείται μόνο για διαχειριστές)"
+  },
+  "drills": {
+    "title": "Ασκήσεις",
+    "new": "Νέα άσκηση",
+    "edit": "Επεξεργασία άσκησης",
+    "name": "Όνομα άσκησης",
+    "description": "Περιγραφή",
+    "objective": "Στόχος",
+    "difficulty": "Δυσκολία (1–5)",
+    "duration": "Διάρκεια (λεπτά)",
+    "athletes": "Αθλήτριες",
+    "minAthletes": "Ελάχιστος αριθμός αθλητριών",
+    "maxAthletes": "Μέγιστος αριθμός αθλητριών",
+    "equipment": "Εξοπλισμός",
+    "equipmentHelp": "Χωρίστε με κόμμα (π.χ. μπάλες, κώνοι)",
+    "instructions": "Οδηγίες βήμα-βήμα",
+    "instructionsHelp": "Ένα βήμα ανά γραμμή",
+    "videos": "Σύνδεσμοι βίντεο",
+    "videosHelp": "Ένας σύνδεσμος https ανά γραμμή (π.χ. YouTube μη δημόσιο)",
+    "coachingNotes": "Σημειώσεις προπονητή",
+    "categories": "Κατηγορίες",
+    "visibility": "Ορατότητα",
+    "visibilityOrg": "Όλο το προπονητικό προσωπικό",
+    "visibilityPrivate": "Μόνο εγώ",
+    "searchPlaceholder": "Αναζήτηση ασκήσεων…",
+    "allCategories": "Όλες οι κατηγορίες",
+    "favoritesOnly": "Μόνο αγαπημένες",
+    "favorite": "Αγαπημένη",
+    "unfavorite": "Αφαίρεση από αγαπημένες",
+    "empty": "Δεν υπάρχουν ασκήσεις ακόμη.",
+    "noResults": "Καμία άσκηση δεν ταιριάζει.",
+    "count": "{count, plural, one {# άσκηση} other {# ασκήσεις}}",
+    "minutes": "{count}′",
+    "archive": "Αρχειοθέτηση",
+    "archived": "Αρχειοθετημένη",
+    "by": "Από {name}",
+    "private": "Ιδιωτική",
+    "created": "Η άσκηση αποθηκεύτηκε."
   }
 }

@@ -150,6 +150,25 @@ begin
   from graded;
   perform set_config('request.jwt.claims', '', true);
 
+  -- ------------------------------------------------------------ drills (synthetic examples)
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', u_head, 'role', 'authenticated')::text, true);
+  for r in
+    select * from (values
+      ('Ζέσταμα 400μ μικτό', 'Κολύμβηση ελεύθερο, πλάτη, χέρια/πόδια με μπάλα', 'Προθέρμανση', 1, 12, array['swimming'], array['200μ ελεύθερο','100μ πλάτη','100μ head-up με μπάλα']),
+      ('Πάσες σε τρίγωνο με κίνηση', 'Τρεις αθλήτριες, πάσα και αλλαγή θέσης', 'Ακρίβεια πάσας υπό κίνηση', 2, 10, array['passing'], array['Τρίγωνο 5μ','Πάσα και κολύμβηση στη θέση της παραλήπτριας','Αλλαγή φοράς κάθε 2 λεπτά']),
+      ('Σουτ από 5μ με αντίπαλη', 'Σουτ μετά από ντρίπλα με παθητική άμυνα', 'Γρήγορη εκτέλεση', 3, 15, array['shooting','attack'], array['Γραμμή στα 7μ','Ντρίπλα προς τα 5μ','Σουτ στη γωνία που ορίζει η προπονήτρια']),
+      ('6v5 περιστροφή 4-2', 'Παίκτρια παραπάνω, σχήμα 4-2 με γρήγορες πάσες', 'Δημιουργία ελεύθερου σουτ', 4, 20, array['man_up','tactical'], array['Θέσεις 4-2','Πάσες 1-2-3 και σουτ από τη 4','Επανάληψη με αλλαγή πλευράς']),
+      ('Άμυνα M-drop', 'Άμυνα με πίεση στο κέντρο και βοήθειες', 'Κάλυψη κέντρου', 4, 15, array['defence','tactical'], array['Στήσιμο M-drop','Βοήθεια από τις ακραίες','Επιστροφή στον μαρκαρισμό']),
+      ('Αντεπίθεση 3v2', 'Γρήγορη μετάβαση μετά από κλέψιμο', 'Ταχύτητα και απόφαση', 3, 12, array['counterattack','conditioning'], array['Έναρξη από κλέψιμο','Σπριντ 15μ','Ολοκλήρωση με σουτ ή πάσα'])
+    ) as t(name, description, objective, difficulty, minutes, cats, steps)
+  loop
+    perform public.save_drill(null, v_org,
+      jsonb_build_object('name', r.name, 'description', r.description, 'objective', r.objective, 'difficulty', r.difficulty,
+                         'duration_minutes', r.minutes, 'instructions', to_jsonb(r.steps), 'equipment', '["μπάλες"]'::jsonb),
+      (select array_agg(c.id) from public.drill_categories c where c.organization_id = v_org and c.code = any (r.cats)));
+  end loop;
+  perform set_config('request.jwt.claims', '', true);
+
   -- ------------------------------------------------------------ competitions
   insert into public.competitions (id, organization_id, season_id, name, level, gender, birth_year_from, birth_year_to,
                                    roster_min, roster_max, field_players, periods, period_seconds, overtime_rule,

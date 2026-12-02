@@ -17,7 +17,8 @@
     "noTeamSeason": "You are not assigned to a team",
     "menu": "Menu",
     "language": "Language",
-    "announcements": "Announcements"
+    "announcements": "Announcements",
+    "drills": "Drills"
   },
   "common": {
     "save": "Save",
@@ -492,5 +493,43 @@
     "status": "Two-step verification",
     "enabled": "On",
     "notEnabled": "Off (required only for admins)"
+  },
+  "drills": {
+    "title": "Drill library",
+    "new": "New drill",
+    "edit": "Edit drill",
+    "name": "Drill name",
+    "description": "Description",
+    "objective": "Objective",
+    "difficulty": "Difficulty (1–5)",
+    "duration": "Duration (minutes)",
+    "athletes": "Athletes",
+    "minAthletes": "Minimum athletes",
+    "maxAthletes": "Maximum athletes",
+    "equipment": "Equipment",
+    "equipmentHelp": "Separate with commas (e.g. balls, cones)",
+    "instructions": "Step-by-step instructions",
+    "instructionsHelp": "One step per line",
+    "videos": "Video links",
+    "videosHelp": "One https link per line (e.g. unlisted YouTube)",
+    "coachingNotes": "Coaching notes",
+    "categories": "Categories",
+    "visibility": "Visibility",
+    "visibilityOrg": "All coaching staff",
+    "visibilityPrivate": "Only me",
+    "searchPlaceholder": "Search drills…",
+    "allCategories": "All categories",
+    "favoritesOnly": "Favourites only",
+    "favorite": "Favourite",
+    "unfavorite": "Remove from favourites",
+    "empty": "No drills yet.",
+    "noResults": "No drill matches.",
+    "count": "{count, plural, one {# drill} other {# drills}}",
+    "minutes": "{count}′",
+    "archive": "Archive",
+    "archived": "Archived",
+    "by": "By {name}",
+    "private": "Private",
+    "created": "Drill saved."
   }
 }

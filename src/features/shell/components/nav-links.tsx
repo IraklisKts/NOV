@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, LayoutDashboard, Megaphone, Settings, Shield, Trophy, Users, UsersRound } from "lucide-react";
+import { CalendarDays, Dumbbell, LayoutDashboard, Megaphone, Settings, Shield, Trophy, Users, UsersRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ICONS = {
@@ -12,6 +12,7 @@ const ICONS = {
   athletes: Users,
   team: UsersRound,
   announcements: Megaphone,
+  drills: Dumbbell,
   admin: Shield,
   settings: Settings,
 } as const;

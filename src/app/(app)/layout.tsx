@@ -18,6 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/training", label: t("nav.training"), icon: "training" },
     { href: "/matches", label: t("nav.matches"), icon: "matches" },
     { href: "/athletes", label: t("nav.athletes"), icon: "athletes" },
+    { href: "/drills", label: t("nav.drills"), icon: "drills" },
     { href: "/announcements", label: t("nav.announcements"), icon: "announcements" },
   ];
   if (isOrgAdmin(ctx)) items.push({ href: "/admin", label: t("nav.admin"), icon: "admin" });
@@ -74,7 +75,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       {/* Mobile bottom navigation */}
       <nav aria-label={t("nav.menu")} className="border-border bg-background fixed inset-x-0 bottom-0 border-t lg:hidden">
-        <NavLinks items={items.filter((i) => i.icon !== "admin" && i.icon !== "announcements")} orientation="horizontal" />
+        <NavLinks
+          items={items.filter((i) => i.icon !== "admin" && i.icon !== "announcements" && i.icon !== "drills")}
+          orientation="horizontal"
+        />
       </nav>
     </div>
   );

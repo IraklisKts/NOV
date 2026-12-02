@@ -8,7 +8,9 @@ import { inviteMember } from "@/features/admin/server/actions";
 
 export default async function AdminPeoplePage() {
   const [t, ctx] = await Promise.all([getTranslations(), getUserContext()]);
-  const org = ctx.organizations.find((o) => o.isAdmin)!;
+  const org = ctx.organizations.find((o) => o.isAdmin);
+  // The admin layout shows "no access"; pages render in parallel, so guard here too.
+  if (!org) return null;
   const members = await getMembers(org.id);
 
   return (

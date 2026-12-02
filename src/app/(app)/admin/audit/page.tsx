@@ -5,7 +5,9 @@ import { getAuditLog, getMembers } from "@/features/admin/server/queries";
 
 export default async function AdminAuditPage() {
   const [t, format, ctx] = await Promise.all([getTranslations(), getFormatter(), getUserContext()]);
-  const org = ctx.organizations.find((o) => o.isAdmin)!;
+  const org = ctx.organizations.find((o) => o.isAdmin);
+  // The admin layout shows "no access"; pages render in parallel, so guard here too.
+  if (!org) return null;
   const [log, members] = await Promise.all([getAuditLog(org.id), getMembers(org.id)]);
   const names = new Map(members.map((m) => [m.user_id, m.user?.full_name ?? ""]));
 
