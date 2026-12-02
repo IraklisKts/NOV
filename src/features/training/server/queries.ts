@@ -7,7 +7,7 @@ export async function getSessionsBetween(teamSeasonId: string, fromIso: string, 
   const { data, error } = await supabase
     .from("training_sessions")
     .select(
-      "id, starts_at, ends_at, status, title, objectives, series_id, venue:venues(name), attendance:training_attendance(status)",
+      "id, starts_at, ends_at, status, title, objectives, series_id, intensity, focus, venue:venues(name), attendance:training_attendance(status)",
     )
     .eq("team_season_id", teamSeasonId)
     .gte("starts_at", fromIso)
@@ -22,7 +22,7 @@ export async function getSession(id: string) {
   const { data, error } = await supabase
     .from("training_sessions")
     .select(
-      "id, team_season_id, series_id, venue_id, starts_at, ends_at, status, title, objectives, description, intensity, venue:venues(name)",
+      "id, team_season_id, series_id, venue_id, starts_at, ends_at, status, title, objectives, description, intensity, focus, rating, venue:venues(name)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -96,4 +96,50 @@ export async function getAttendanceRecords(teamSeasonId: string, fromIso?: strin
   const { data, error } = await q;
   if (error) throw error;
   return data ?? [];
+}
+
+/** Non-cancelled sessions of a team season in a range, for the load view. */
+export async function getLoadSessions(teamSeasonId: string, fromIso: string, toIso: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("training_sessions")
+    .select("id, starts_at, ends_at, status, intensity, focus, rating")
+    .eq("team_season_id", teamSeasonId)
+    .neq("status", "cancelled")
+    .gte("starts_at", fromIso)
+    .lt("starts_at", toIso)
+    .order("starts_at");
+  if (error) throw error;
+  return data ?? [];
+}
+
+/** Sessions (past, not cancelled) with attendance and the roster of the range, for the attendance report. */
+export async function getAttendanceReport(
+  teamSeasonId: string,
+  fromDate: string,
+  toDate: string,
+  fromIso: string,
+  toIso: string,
+) {
+  const supabase = await createClient();
+  const [sessionsRes, assignmentsRes] = await Promise.all([
+    supabase
+      .from("training_sessions")
+      .select("id, starts_at, attendance:training_attendance(athlete_id, status)")
+      .eq("team_season_id", teamSeasonId)
+      .neq("status", "cancelled")
+      .gte("starts_at", fromIso)
+      .lt("starts_at", toIso)
+      .lte("starts_at", new Date().toISOString())
+      .order("starts_at"),
+    supabase
+      .from("athlete_team_assignments")
+      .select("cap_number, starts_on, ends_on, athlete:athletes(id, first_name, last_name, position)")
+      .eq("team_season_id", teamSeasonId)
+      .lte("starts_on", toDate)
+      .or(`ends_on.is.null,ends_on.gte.${fromDate}`),
+  ]);
+  if (sessionsRes.error) throw sessionsRes.error;
+  if (assignmentsRes.error) throw assignmentsRes.error;
+  return { sessions: sessionsRes.data ?? [], assignments: assignmentsRes.data ?? [] };
 }

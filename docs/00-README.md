@@ -56,6 +56,11 @@
 | 2026-12-02 | Production accounts will belong to NOV; the developer gets appropriate access (Q5) | Product owner |
 | 2026-12-05 | Admin MFA switched OFF for the synthetic-data pilot; kept as a platform switch (`platform_settings.require_admin_mfa`) to turn on before real data | Product owner |
 | 2026-12-03 | Repository hosted on GitHub (`IraklisKts/NOV`), commits authored as Iraklis-Kotsi | Product owner |
+| 2026-12-08 | Training load is planned team load (minutes × coach-set intensity); no per-athlete RPE or wellness data, which would need a club decision on health data (Q23) | Product owner |
+| 2026-12-07 | NOV crest used as the platform logo; club colours navy #211452 and red #E30613 (sampled from the crest) | Product owner |
+| 2026-12-07 | Greek wording: no anglicisms where a Greek term exists («τεχνικό επιτελείο», «αποστολή αγώνα»); sport terms in common use stay (σουτ, πέναλτι, τάιμ άουτ, ασίστ, μπλοκ) | Product owner |
+| 2026-12-07 | Local development address `http://nov-waterpolo.localhost:3000` (no hosts-file change needed) | Product owner |
+| 2026-12-07 | Ergometric tests (Εργομετρικά) added. Default catalogue holds **performance measures only** (times, distances, jumps, velocities). Physiological measures (heart rate, lactate, VO2max) may be health data under GDPR art. 9 and need the club's / DPO's approval before they are added | Product owner (DPO approval pending, see Q23) |
 | 2026-12-02 | Unresolved organisational items use documented placeholders and synthetic development accounts. No real emails or credentials are invented | Product owner |
 
 ## Open questions
@@ -72,10 +77,11 @@
 | Q12 | Rules of the Korasides competitions (roster limit, periods, overtime, penalties, cap numbers, birth years) | Admin enters per competition; seed uses clearly synthetic values |
 | Q13 | Live tracking: who records, how many devices, shot location? | Phase 3 |
 | Q14 | May we store names and cap numbers of opposing players? | Phase 1 stores only opponent team + free-text notes |
-| Q15 | Club colours and logo permission | Neutral navy palette, no logo |
+| Q15 | Club colours and logo permission | ✅ Crest and colours provided by the club (2026-12-07) |
 | Q16 | Video platform used today | Phase 4 |
 | Q17 | Existing data to migrate | CSV import of the six essential fields |
 | Q18 | Email announcements in MVP? | In-app only |
 | Q19 | Expected report formats | Own templates |
 | Q20 | Venues and pool sizes | Venues table with dimensions |
 | Q22 | Target date for the pilot | Not set |
+| Q23 | May physiological test measures (heart rate, lactate, VO2max, body composition) be recorded, and who may see them? | Not collected; performance tests only |

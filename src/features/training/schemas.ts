@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ATTENDANCE_STATUSES } from "./domain/attendance";
+import { FOCUS_AREAS } from "./domain/load";
 
 const time = z.string().regex(/^\d{2}:\d{2}$/, { message: "invalid" });
 const optionalText = (max: number) =>
@@ -20,6 +21,7 @@ export const sessionSchema = z
     objectives: optionalText(2000),
     description: optionalText(5000),
     intensity: z.number().int().min(1).max(5).nullable(),
+    focus: z.array(z.enum(FOCUS_AREAS)).max(6).default([]),
   })
   .refine((v) => v.end_time > v.start_time, { path: ["end_time"], message: "endBeforeStart" });
 export type SessionInput = z.input<typeof sessionSchema>;

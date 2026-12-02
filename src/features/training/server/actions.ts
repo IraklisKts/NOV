@@ -44,6 +44,7 @@ export async function createSession(input: SessionInput): Promise<ActionResult<{
       objectives: v.objectives,
       description: v.description,
       intensity: v.intensity,
+      focus: v.focus,
     })
     .select("id")
     .single();
@@ -68,6 +69,7 @@ export async function updateSession(id: string, input: SessionInput): Promise<Ac
       objectives: v.objectives,
       description: v.description,
       intensity: v.intensity,
+      focus: v.focus,
       is_series_exception: true,
     })
     .eq("id", id)
@@ -174,4 +176,35 @@ export async function addSessionNote(sessionId: string, body: string): Promise<A
   if (error) return fail(dbErrorKey(error));
   revalidatePath(`/training/${sessionId}`);
   return ok(null);
+}
+
+/** Coach's rating of how the session went (1–5) or null to clear. */
+export async function rateSession(sessionId: string, rating: number | null): Promise<ActionResult<null>> {
+  if (!uuid.safeParse(sessionId).success) return fail("notFound");
+  if (rating != null && !z.number().int().min(1).max(5).safeParse(rating).success) return fail("validation");
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("training_sessions").update({ rating }).eq("id", sessionId).select("id");
+  if (error) return fail(dbErrorKey(error));
+  if (!data?.length) return fail("forbidden");
+  revalidatePath(`/training/${sessionId}`);
+  revalidatePath("/training/load");
+  return ok(null);
+}
+
+/** Copies a week's sessions (with plans) to another week of the active team season. */
+export async function copyWeek(fromMonday: string, toMonday: string): Promise<ActionResult<{ count: number }>> {
+  const date = z.iso.date();
+  if (!date.safeParse(fromMonday).success || !date.safeParse(toMonday).success) return fail("validation");
+  const ctx = await getUserContext();
+  const ts = ctx.activeTeamSeason;
+  if (!ts?.canCoach) return fail("forbidden");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("copy_training_week", {
+    p_team_season_id: ts.id,
+    p_from_monday: fromMonday,
+    p_to_monday: toMonday,
+  });
+  if (error) return fail(dbErrorKey(error));
+  revalidateTraining();
+  return ok({ count: data ?? 0 });
 }

@@ -501,6 +501,24 @@ Audited tables: athletes, athlete_contacts (redacted), athlete_team_assignments,
 
 **data_imports** — `id`, `organization_id`, `kind` (`athletes_csv`), `file_name`, `rows_total`, `rows_ok`, `rows_failed`, `errors jsonb`, `created_by`, `created_at`.
 
+### 5.9a Training additions (migration `20261208000100_training_plus`)
+
+`training_sessions.focus text[]` (subset of swimming, technique, tactics, shooting, physical, game, goalkeeping, recovery; checked by `app.valid_training_focus`) and `training_sessions.rating smallint 1–5` (coach's rating of the session — team level, not athlete data). RPC `copy_training_week(team_season, from_monday, to_monday)` copies non-cancelled sessions and their plan blocks, keeping the Athens local time (security invoker; coaches only).
+
+**Load formula (TS, `features/training/domain/load.ts`):** load = minutes × intensity per session; sessions without an intensity count in minutes, not in load; minutes are split evenly between a session's focus areas; a week-on-week load increase above 30 % is flagged.
+
+**Attendance report (`domain/attendance-report.ts`):** rate as §8; streak = consecutive present/late records back from the latest record (excused does not break it, unrecorded sessions are skipped); follow-up flag at 3 consecutive unexcused absences.
+
+### 5.9b Ergometric tests (migration `20261207000100_ergometrics`)
+
+**ergo_tests** — per-organisation catalogue: `code` (unique per org), `name_el`, `name_en`, `category` (swimming, water_specific, strength_power, endurance, other), `unit` (s, m, cm, km_h, reps, kg, points), `better` (lower | higher), `decimals`, `protocol`, `sort_order`, `archived_at`. Seeded for every organisation by `app.seed_ergo_tests` (performance measures only).
+
+**ergo_sessions** — a testing day: `team_season_id`, `test_date`, `title`, `notes` (organisation derived by trigger). **ergo_session_tests** — the battery of tests for the day, ordered by `position`.
+
+**ergo_results** — `session_id`, `test_id`, `athlete_id`, `value numeric(10,3)` (times in seconds), unique per session × test × athlete. A BEFORE trigger derives organisation and team season, checks the test belongs to the session and the athlete was on the team on the test date, and stamps `recorded_by`. Audited.
+
+RPC `create_ergo_session(team_season, date, title, notes, test_ids[])` creates a day with its tests atomically (security invoker).
+
 ### 5.10 Phase 4 placeholders (not built until designed in detail)
 
 `videos` (`id`, `match_id`/`training_session_id`, `provider`, `url` or `storage_path`, `duration_s`), `video_tags` (`video_id`, `t_start`, `t_end`, `match_event_id null`, `label`, `athlete_ids uuid[]`), `notifications`, `notification_preferences`, `push_subscriptions`.

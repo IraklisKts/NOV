@@ -5,6 +5,7 @@ import { getUserContext } from "@/lib/auth/context";
 import { isoToAthens } from "@/lib/dates";
 import { getSession, getVenues } from "@/features/training/server/queries";
 import { SessionForm } from "@/features/training/components/session-form";
+import type { FocusArea } from "@/features/training/domain/load";
 
 export default async function EditSessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -34,6 +35,7 @@ export default async function EditSessionPage({ params }: { params: Promise<{ id
           objectives: session.objectives ?? "",
           description: session.description ?? "",
           intensity: session.intensity,
+          focus: (session.focus ?? []) as FocusArea[],
         }}
       />
     </>

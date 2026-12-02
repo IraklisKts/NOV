@@ -10,6 +10,7 @@ import { Alert } from "@/components/ui/display";
 import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
 import { cn } from "@/lib/utils";
 import { seriesSchema, sessionSchema, type SeriesInput, type SessionInput } from "../schemas";
+import { FOCUS_AREAS, FOCUS_COLORS } from "../domain/load";
 import { createSeries, createSession, updateSession } from "../server/actions";
 
 type Venue = { id: string; name: string };
@@ -42,8 +43,10 @@ export function SessionForm({
       objectives: "",
       description: "",
       intensity: null,
+      focus: [],
     },
   });
+  const focus = useWatch({ control: form.control, name: "focus" }) ?? [];
   const e = (k: keyof SessionInput) => {
     const m = form.formState.errors[k]?.message;
     return m ? t(`errors.${m}` as "errors.required") : undefined;
@@ -77,6 +80,29 @@ export function SessionForm({
         <Field label={t("training.description")} htmlFor="description" className="sm:col-span-2">
           <Textarea id="description" {...form.register("description", { setValueAs: toNull })} />
         </Field>
+        <fieldset className="flex flex-col gap-2 sm:col-span-2">
+          <legend className="mb-1 text-sm font-medium">{t("training.focusLabel")}</legend>
+          <div className="flex flex-wrap gap-2">
+            {FOCUS_AREAS.map((f) => {
+              const on = focus.includes(f);
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => form.setValue("focus", on ? focus.filter((x) => x !== f) : [...focus, f], { shouldDirty: true })}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm",
+                    on ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-surface",
+                  )}
+                >
+                  <span className="inline-block size-2 rounded-full" style={{ background: FOCUS_COLORS[f] }} />
+                  {t(`training.focus.${f}`)}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
         <Field label={t("training.intensity")} htmlFor="intensity" hint={t("common.optional")}>
           <Select id="intensity" {...form.register("intensity", { setValueAs: toNumOrNull })}>
             <option value="">{t("common.none")}</option>

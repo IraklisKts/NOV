@@ -1,12 +1,15 @@
+import { TrainingTabs } from "@/features/training/components/training-tabs";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { ChevronLeft, ChevronRight, ClipboardList, Download, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Plus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, EmptyState, PageHeader } from "@/components/ui/display";
 import { getUserContext } from "@/lib/auth/context";
 import { athensToday, athensWeek, isoToAthens, shiftDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { getSessionsBetween } from "@/features/training/server/queries";
+import { CopyWeekButton } from "@/features/training/components/training-extras";
+import { FOCUS_COLORS, weeklyLoad, type FocusArea } from "@/features/training/domain/load";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("training"))("title") };
@@ -29,6 +32,22 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
     byDay.set(d, [...(byDay.get(d) ?? []), s]);
   }
   const fmtDay = (d: string) => format.dateTime(new Date(`${d}T12:00:00Z`), "weekday");
+  const fmtShort = (d: string) => format.dateTime(new Date(`${d}T12:00:00Z`), { day: "numeric", month: "short" });
+  const [summary] = weeklyLoad(
+    sessions
+      .filter((s) => s.status !== "cancelled")
+      .map((s) => ({
+        week: week.days[0],
+        minutes: Math.round((new Date(s.ends_at).getTime() - new Date(s.starts_at).getTime()) / 60000),
+        intensity: s.intensity,
+        focus: s.focus ?? [],
+      })),
+    [week.days[0]],
+  );
+  const copyTargets = [1, 2, 3, 4].map((n) => {
+    const monday = shiftDate(week.days[0], 7 * n);
+    return { value: monday, label: t("training.weekStarting", { date: fmtShort(monday) }) };
+  });
 
   return (
     <>
@@ -37,9 +56,6 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
         description={`${ts.teamName} · ${ts.seasonName}`}
         actions={
           <>
-            <ButtonLink href="/training/plans" variant="secondary">
-              <ClipboardList aria-hidden /> {t("planner.templates")}
-            </ButtonLink>
             <ButtonLink href={`/training/export?week=${week.days[0]}`} variant="secondary" prefetch={false}>
               <Download aria-hidden /> {t("training.exportAttendance")}
             </ButtonLink>
@@ -51,6 +67,7 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
           </>
         }
       />
+      <TrainingTabs />
 
       <div className="mb-4 flex items-center justify-between gap-2">
         <ButtonLink
@@ -79,6 +96,37 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
         </ButtonLink>
       </div>
 
+      {sessions.length > 0 ? (
+        <div className="bg-surface mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-md px-4 py-3 text-sm">
+          <span>
+            {t("training.sessionsCount", { count: summary.sessions })} ·{" "}
+            <span className="tabular">{t("training.minutesTotal", { minutes: summary.minutes })}</span>
+          </span>
+          <span>
+            {t("training.avgIntensity")}:{" "}
+            <strong className="tabular">{summary.avgIntensity == null ? "—" : summary.avgIntensity.toFixed(1)}</strong>
+          </span>
+          <span>
+            {t("training.loadUnits")}: <strong className="tabular">{summary.load}</strong>
+          </span>
+          <span className="flex flex-wrap gap-2">
+            {Object.entries(summary.byFocus)
+              .filter(([k]) => k !== "unspecified")
+              .map(([k, v]) => (
+                <span key={k} className="inline-flex items-center gap-1 text-xs">
+                  <span className="inline-block size-2 rounded-full" style={{ background: FOCUS_COLORS[k as FocusArea] }} />
+                  {t(`training.focus.${k}` as "training.focus.swimming")} {Math.round(v ?? 0)}′
+                </span>
+              ))}
+          </span>
+          {ts.canCoach ? (
+            <span className="ml-auto">
+              <CopyWeekButton monday={week.days[0]} targets={copyTargets} />
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
       {sessions.length === 0 ? (
         <EmptyState title={t("training.noSessions")} />
       ) : (
@@ -102,6 +150,21 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
                       {format.dateTime(new Date(s.starts_at), "time")}–{format.dateTime(new Date(s.ends_at), "time")}
                     </span>
                     <span className="text-muted-foreground truncate text-xs">{s.title ?? s.venue?.name ?? ""}</span>
+                    {(s.focus ?? []).length > 0 || s.intensity ? (
+                      <span className="flex items-center gap-1" aria-hidden>
+                        {(s.focus ?? []).map((f) => (
+                          <span
+                            key={f}
+                            title={t(`training.focus.${f}` as "training.focus.swimming")}
+                            className="inline-block size-2 rounded-full"
+                            style={{ background: FOCUS_COLORS[f as FocusArea] }}
+                          />
+                        ))}
+                        {s.intensity ? (
+                          <span className="text-muted-foreground tabular ml-auto text-[10px]">{"●".repeat(s.intensity)}</span>
+                        ) : null}
+                      </span>
+                    ) : null}
                     <span className="flex flex-wrap gap-1">
                       <Badge tone={statusTone[s.status]}>{t(`sessionStatus.${s.status}`)}</Badge>
                       {recorded > 0 ? (

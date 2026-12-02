@@ -329,3 +329,88 @@ begin
   end if;
 end;
 $$;
+
+-- ------------------------------------------------------------------ ergometrics
+-- Three synthetic testing days with a gentle improvement trend (demo data only).
+do $$
+declare
+  v_ts uuid;
+  v_s uuid;
+  d record;
+  a record;
+  t record;
+  v_val numeric;
+begin
+  select ts.id into v_ts from public.team_seasons ts join public.teams tm on tm.id = ts.team_id where tm.name = 'Κορασίδες' limit 1;
+  if v_ts is null then return; end if;
+  perform setseed(0.42);
+  for d in
+    select * from (values
+      (date '2026-09-15', 'Αρχική αξιολόγηση', 0, array['swim_25_free', 'swim_50_free', 'swim_200_free', 'water_jump']),
+      (date '2026-10-20', 'Ενδιάμεσο τεστ Οκτωβρίου', 1, array['swim_25_free', 'swim_50_free', 'water_jump', 'shot_velocity']),
+      (date '2026-11-24', 'Τεστ Νοεμβρίου', 2, array['swim_25_free', 'swim_50_free', 'swim_200_free', 'water_jump', 'shot_velocity'])
+    ) as x(test_date, title, step, codes)
+  loop
+    v_s := gen_random_uuid();
+    insert into public.ergo_sessions (id, team_season_id, test_date, title, notes)
+    values (v_s, v_ts, d.test_date, d.title, 'Συνθετικά δεδομένα επίδειξης.');
+    insert into public.ergo_session_tests (session_id, test_id, position)
+    select v_s, et.id, (array_position(d.codes, et.code) - 1)::smallint
+    from public.ergo_tests et join public.team_seasons ts on ts.organization_id = et.organization_id
+    where ts.id = v_ts and et.code = any (d.codes);
+
+    for a in
+      select ath.id, ath.default_cap_number as cap, ath.position
+      from public.athlete_team_assignments ata join public.athletes ath on ath.id = ata.athlete_id
+      where ata.team_season_id = v_ts and ath.status = 'active'
+    loop
+      for t in select st.test_id, et.code from public.ergo_session_tests st join public.ergo_tests et on et.id = st.test_id where st.session_id = v_s
+      loop
+        continue when random() < 0.08; -- someone missed a test
+        -- ability from the cap number (deterministic), trend per step, small noise
+        v_val := case t.code
+          when 'swim_25_free'  then 14.6 + (a.cap % 7) * 0.35 - d.step * 0.18 + random() * 0.3
+          when 'swim_50_free'  then 32.0 + (a.cap % 7) * 0.8  - d.step * 0.4  + random() * 0.6
+          when 'swim_200_free' then 152  + (a.cap % 7) * 3.5  - d.step * 2.0  + random() * 3
+          when 'water_jump'    then 38   + ((a.cap * 3) % 11) + d.step * 1.5  + random() * 2
+          when 'shot_velocity' then 44   + ((a.cap * 5) % 9)  + d.step * 0.8  + random() * 1.5
+        end;
+        if a.position = 'goalkeeper' and t.code = 'shot_velocity' then continue; end if;
+        insert into public.ergo_results (session_id, test_id, athlete_id, value)
+        values (v_s, t.test_id, a.id, round(v_val, case when t.code = 'water_jump' then 0 when t.code = 'shot_velocity' then 1 else 2 end));
+      end loop;
+    end loop;
+  end loop;
+end;
+$$;
+
+-- ------------------------------------------------------------------ training focus, intensity, ratings (synthetic)
+update public.training_sessions s set
+  focus = case extract(isodow from s.starts_at at time zone 'Europe/Athens')
+            when 1 then array['swimming', 'technique']
+            when 2 then array['tactics', 'shooting']
+            when 4 then array['physical', 'swimming']
+            else array['game', 'tactics'] end,
+  intensity = case extract(isodow from s.starts_at at time zone 'Europe/Athens')
+            when 1 then 3 when 2 then 4 when 4 then 5 else 3 end
+          + case when extract(week from s.starts_at) :: int % 4 = 0 then -1 else 0 end
+from public.teams tm join public.team_seasons ts on ts.team_id = tm.id
+where s.team_season_id = ts.id and tm.name = 'Κορασίδες';
+update public.training_sessions
+   set rating = 3 + (extract(day from starts_at)::int % 3)
+ where status = 'completed';
+
+-- A synthetic plan on the next three upcoming sessions (for session mode demos)
+insert into public.session_blocks (session_id, position, title, minutes, drill_id, notes)
+select s.id, b.pos, b.title, b.minutes,
+       (select d.id from public.drills d where d.organization_id = s.organization_id and d.name = b.drill limit 1), b.notes
+from (select id, organization_id from public.training_sessions
+      where status = 'scheduled' and starts_at > now() order by starts_at limit 3) s
+cross join (values
+  (0, 'Ζέσταμα στο νερό', 15, null, 'Ελεύθερο 400μ, eggbeater 4×30″.'),
+  (1, 'Πάσες σε κίνηση', 15, null, 'Ζευγάρια, πάσα με το αδύνατο χέρι.'),
+  (2, 'Αντεπίθεση', 20, 'Αντεπίθεση 3v2', null),
+  (3, 'Παίκτρια παραπάνω 6v5', 25, null, 'Κυκλοφορία 4-2, σουτ από τη θέση 4.'),
+  (4, 'Διπλό παιχνίδι', 30, null, null),
+  (5, 'Αποθεραπεία', 10, null, 'Χαλαρό κολύμπι και διατάσεις.')
+) as b(pos, title, minutes, drill, notes);

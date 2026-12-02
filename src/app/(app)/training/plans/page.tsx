@@ -1,3 +1,4 @@
+import { TrainingTabs } from "@/features/training/components/training-tabs";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Plus } from "lucide-react";
@@ -31,6 +32,7 @@ export default async function PlansPage() {
           ) : null
         }
       />
+      <TrainingTabs />
       {templates.length === 0 ? (
         <EmptyState title={t("planner.noTemplates")} />
       ) : (

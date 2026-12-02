@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Pencil } from "lucide-react";
+import { Pencil, Timer } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, Card, CardTitle, PageHeader } from "@/components/ui/display";
 import { getUserContext } from "@/lib/auth/context";
@@ -11,6 +11,8 @@ import { getDrillOptions, getSessionBlocks, getTemplates } from "@/features/trai
 import { SessionPlan } from "@/features/training/planner/session-plan";
 import { getLinkedPlays, getPlayOptions } from "@/features/tactics/server/links";
 import { AttachedPlays } from "@/features/tactics/components/attached-plays";
+import { SessionRating } from "@/features/training/components/training-extras";
+import { FOCUS_COLORS, type FocusArea } from "@/features/training/domain/load";
 
 export default async function SessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -56,6 +58,11 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
               {t(`sessionStatus.${session.status}`)}
             </Badge>
             {session.series_id ? <Badge>{t("training.seriesBadge")}</Badge> : null}
+            {blocks.length > 0 && session.status !== "cancelled" ? (
+              <ButtonLink href={`/training/${session.id}/run`} size="sm">
+                <Timer aria-hidden /> {t("run.open")}
+              </ButtonLink>
+            ) : null}
             {canCoach ? (
               <ButtonLink href={`/training/${session.id}/edit`} variant="secondary" size="sm">
                 <Pencil aria-hidden /> {t("common.edit")}
@@ -64,6 +71,22 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           </>
         }
       />
+
+      {session.focus.length > 0 || session.intensity ? (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {session.focus.map((f) => (
+            <span key={f} className="border-border inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs">
+              <span className="inline-block size-2 rounded-full" style={{ background: FOCUS_COLORS[f as FocusArea] }} />
+              {t(`training.focus.${f}` as "training.focus.swimming")}
+            </span>
+          ))}
+          {session.intensity ? (
+            <span className="text-muted-foreground text-xs">
+              {t("training.intensity")}: <strong className="tabular">{session.intensity}</strong>
+            </span>
+          ) : null}
+        </div>
+      ) : null}
 
       {session.objectives || session.description ? (
         <Card className="mb-6">
@@ -118,6 +141,14 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           rows={rows.map((r) => ({ athleteId: r.athleteId, name: r.name, position: r.position, cap: r.cap, record: r.record }))}
         />
       </Card>
+
+      {session.status !== "cancelled" && new Date(session.starts_at) <= new Date() ? (
+        <Card className="mb-6">
+          <CardTitle>{t("training.rating")}</CardTitle>
+          <SessionRating sessionId={session.id} rating={session.rating} canEdit={canCoach} />
+          <p className="text-muted-foreground mt-2 text-xs">{t("training.ratingHint")}</p>
+        </Card>
+      ) : null}
 
       <Card>
         <CardTitle>{t("training.sessionNotes")}</CardTitle>

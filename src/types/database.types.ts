@@ -355,6 +355,140 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ergo_results": {
+                  Row: {
+                    "athlete_id": string,"id": string,"note": string | null,"organization_id": string,"recorded_at": string,"recorded_by": string | null,"session_id": string,"team_season_id": string,"test_id": string,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "athlete_id": string,"id"?: string,"note"?: string | null,"organization_id"?: string,"recorded_at"?: string,"recorded_by"?: string | null,"session_id": string,"team_season_id"?: string,"test_id": string,"value": number
+                  }
+                  Update: {
+                    "athlete_id"?: string,"id"?: string,"note"?: string | null,"organization_id"?: string,"recorded_at"?: string,"recorded_by"?: string | null,"session_id"?: string,"team_season_id"?: string,"test_id"?: string,"value"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ergo_results_athlete_id_fkey"
+      columns: ["athlete_id"]
+isOneToOne: false
+      referencedRelation: "athletes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ergo_results_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ergo_results_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ergo_results_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "ergo_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ergo_results_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ergo_results_test_id_fkey"
+      columns: ["test_id"]
+isOneToOne: false
+      referencedRelation: "ergo_tests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ergo_session_tests": {
+                  Row: {
+                    "position": number,"session_id": string,"test_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "position"?: number,"session_id": string,"test_id": string
+                  }
+                  Update: {
+                    "position"?: number,"session_id"?: string,"test_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ergo_session_tests_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "ergo_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ergo_session_tests_test_id_fkey"
+      columns: ["test_id"]
+isOneToOne: false
+      referencedRelation: "ergo_tests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ergo_sessions": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"notes": string | null,"organization_id": string,"team_season_id": string,"test_date": string,"title": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"organization_id"?: string,"team_season_id": string,"test_date": string,"title"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"organization_id"?: string,"team_season_id"?: string,"test_date"?: string,"title"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ergo_sessions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ergo_sessions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ergo_sessions_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ergo_tests": {
+                  Row: {
+                    "archived_at": string | null,"better": string,"category": string,"code": string,"created_at": string,"created_by": string | null,"decimals": number,"id": string,"name_el": string,"name_en": string,"organization_id": string,"protocol": string | null,"sort_order": number,"unit": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"better": string,"category": string,"code": string,"created_at"?: string,"created_by"?: string | null,"decimals"?: number,"id"?: string,"name_el": string,"name_en": string,"organization_id": string,"protocol"?: string | null,"sort_order"?: number,"unit": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"better"?: string,"category"?: string,"code"?: string,"created_at"?: string,"created_by"?: string | null,"decimals"?: number,"id"?: string,"name_el"?: string,"name_en"?: string,"organization_id"?: string,"protocol"?: string | null,"sort_order"?: number,"unit"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ergo_tests_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ergo_tests_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"match_events": {
                   Row: {
                     "actor_athlete_id": string | null,"client_created_at": string | null,"clock_seconds": number | null,"created_at": string,"device_id": string | null,"goalkeeper_athlete_id": string | null,"id": string,"location_x": number | null,"location_y": number | null,"match_id": string,"notes": string | null,"organization_id": string,"period": number,"recorded_by": string | null,"secondary_athlete_id": string | null,"shot_outcome": Database["public"]['Enums']["shot_outcome"] | null,"side": Database["public"]['Enums']["team_side"],"situation": Database["public"]['Enums']["play_situation"] | null,"team_season_id": string,"type": Database["public"]['Enums']["match_event_type"],"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
@@ -1213,14 +1347,14 @@ isOneToOne: false
                   ]
                 },"training_sessions": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"description": string | null,"ends_at": string,"id": string,"intensity": number | null,"is_series_exception": boolean,"objectives": string | null,"organization_id": string,"series_id": string | null,"starts_at": string,"status": Database["public"]['Enums']["session_status"],"team_season_id": string,"title": string | null,"updated_at": string,"venue_id": string | null
+                    "created_at": string,"created_by": string | null,"description": string | null,"ends_at": string,"focus": (string)[],"id": string,"intensity": number | null,"is_series_exception": boolean,"objectives": string | null,"organization_id": string,"rating": number | null,"series_id": string | null,"starts_at": string,"status": Database["public"]['Enums']["session_status"],"team_season_id": string,"title": string | null,"updated_at": string,"venue_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at": string,"id"?: string,"intensity"?: number | null,"is_series_exception"?: boolean,"objectives"?: string | null,"organization_id"?: string,"series_id"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["session_status"],"team_season_id": string,"title"?: string | null,"updated_at"?: string,"venue_id"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at": string,"focus"?: (string)[],"id"?: string,"intensity"?: number | null,"is_series_exception"?: boolean,"objectives"?: string | null,"organization_id"?: string,"rating"?: number | null,"series_id"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["session_status"],"team_season_id": string,"title"?: string | null,"updated_at"?: string,"venue_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at"?: string,"id"?: string,"intensity"?: number | null,"is_series_exception"?: boolean,"objectives"?: string | null,"organization_id"?: string,"series_id"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"team_season_id"?: string,"title"?: string | null,"updated_at"?: string,"venue_id"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at"?: string,"focus"?: (string)[],"id"?: string,"intensity"?: number | null,"is_series_exception"?: boolean,"objectives"?: string | null,"organization_id"?: string,"rating"?: number | null,"series_id"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["session_status"],"team_season_id"?: string,"title"?: string | null,"updated_at"?: string,"venue_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -1287,8 +1421,14 @@ isOneToOne: false
 "cancel_series_from":
 { Args: { "p_from": string,"p_series_id": string }; Returns: number
                            },
+"copy_training_week":
+{ Args: { "p_from_monday": string,"p_team_season_id": string,"p_to_monday": string }; Returns: number
+                           },
 "create_athlete_with_assignment":
 { Args: { "p_date_of_birth": string,"p_default_cap_number"?: number,"p_first_name": string,"p_last_name": string,"p_position": Database["public"]['Enums']["playing_position"],"p_roster_role"?: Database["public"]['Enums']["roster_role"],"p_status"?: Database["public"]['Enums']["athlete_status"],"p_team_season_id": string }; Returns: string
+                           },
+"create_ergo_session":
+{ Args: { "p_notes": string,"p_team_season_id": string,"p_test_date": string,"p_test_ids": (string)[],"p_title": string }; Returns: string
                            },
 "create_match_plan_version":
 { Args: { "p_from_plan_id"?: string,"p_match_id": string,"p_name"?: string }; Returns: string
