@@ -88,3 +88,36 @@ export async function createFolder(name: string): Promise<ActionResult<{ id: str
   revalidatePath("/tactics");
   return ok({ id: data.id });
 }
+
+/** Attaches a play to a match plan version or a training session. */
+export async function attachPlay(
+  target: { kind: "plan" | "session"; id: string },
+  tacticId: string,
+): Promise<ActionResult<null>> {
+  if (!uuid.safeParse(target.id).success || !uuid.safeParse(tacticId).success || !["plan", "session"].includes(target.kind)) {
+    return fail("validation");
+  }
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("tactic_links")
+    .insert(
+      target.kind === "plan"
+        ? { tactic_id: tacticId, match_plan_id: target.id }
+        : { tactic_id: tacticId, training_session_id: target.id },
+    );
+  if (error) return fail(dbErrorKey(error));
+  revalidatePath("/matches", "layout");
+  revalidatePath("/training", "layout");
+  return ok(null);
+}
+
+export async function detachPlay(linkId: string): Promise<ActionResult<null>> {
+  if (!uuid.safeParse(linkId).success) return fail("notFound");
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("tactic_links").delete().eq("id", linkId).select("id");
+  if (error) return fail(dbErrorKey(error));
+  if (!data?.length) return fail("forbidden");
+  revalidatePath("/matches", "layout");
+  revalidatePath("/training", "layout");
+  return ok(null);
+}

@@ -9,7 +9,7 @@ import { Alert, Badge, Card, CardTitle, CapToken } from "@/components/ui/display
 import { Checkbox, Field, Textarea } from "@/components/ui/form-controls";
 import { cn } from "@/lib/utils";
 import { validatePlan, type CompetitionRules, type PlanIssue, type PlanPlayer } from "../domain/match-plan";
-import { finalizeMatchPlan, reopenMatchPlan, saveMatchPlan } from "../server/actions";
+import { finalizeMatchPlan, reopenMatchPlan, saveMatchPlan, saveMatchPlanVersion } from "../server/actions";
 
 export type AvailableAthlete = {
   athleteId: string;
@@ -24,6 +24,7 @@ type Props = {
   matchId: string;
   planId: string | null;
   planStatus: "draft" | "final" | null;
+  versionName?: string;
   rules: CompetitionRules;
   available: AvailableAthlete[];
   initialPlayers: { athleteId: string; capNumber: number | null; isStarter: boolean; isGoalkeeper: boolean }[];
@@ -42,6 +43,7 @@ export function MatchPrepEditor(props: Props) {
   const [selected, setSelected] = useState(props.initialPlayers.filter((p) => byId.has(p.athleteId)));
   const [preNotes, setPreNotes] = useState(props.initialPreMatchNotes);
   const [oppNotes, setOppNotes] = useState(props.initialOpponentNotes);
+  const [versionName, setVersionName] = useState(props.versionName ?? "");
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
   const [serverIssues, setServerIssues] = useState<{ errors: PlanIssue[]; warnings: PlanIssue[] } | null>(null);
@@ -83,20 +85,29 @@ export function MatchPrepEditor(props: Props) {
     return t(`prep.issue.${code}` as "prep.issue.roster_too_small", params as Record<string, string | number>);
   };
 
+  /** Saves the selected version, or creates version 1 when the match has no plan yet. */
+  const persist = () => {
+    const players = selected.map((p) => ({
+      athlete_id: p.athleteId,
+      cap_number: p.capNumber,
+      is_starter: p.isStarter,
+      is_goalkeeper: p.isGoalkeeper,
+    }));
+    return props.planId
+      ? saveMatchPlanVersion({
+          plan_id: props.planId,
+          name: versionName,
+          pre_match_notes: preNotes,
+          opponent_notes: oppNotes,
+          players,
+        })
+      : saveMatchPlan({ match_id: props.matchId, pre_match_notes: preNotes, opponent_notes: oppNotes, players });
+  };
+
   const save = () =>
     start(async () => {
       setMessage(null);
-      const r = await saveMatchPlan({
-        match_id: props.matchId,
-        pre_match_notes: preNotes,
-        opponent_notes: oppNotes,
-        players: selected.map((p) => ({
-          athlete_id: p.athleteId,
-          cap_number: p.capNumber,
-          is_starter: p.isStarter,
-          is_goalkeeper: p.isGoalkeeper,
-        })),
-      });
+      const r = await persist();
       if (!r.ok) return setMessage({ tone: "danger", text: t(`errors.${r.error}` as "errors.unexpected") });
       setDirty(false);
       setMessage({ tone: "success", text: t("common.saved") });
@@ -107,17 +118,7 @@ export function MatchPrepEditor(props: Props) {
     start(async () => {
       setMessage(null);
       // Save current edits first, then let the database validate and finalise.
-      const saved = await saveMatchPlan({
-        match_id: props.matchId,
-        pre_match_notes: preNotes,
-        opponent_notes: oppNotes,
-        players: selected.map((p) => ({
-          athlete_id: p.athleteId,
-          cap_number: p.capNumber,
-          is_starter: p.isStarter,
-          is_goalkeeper: p.isGoalkeeper,
-        })),
-      });
+      const saved = await persist();
       if (!saved.ok) return setMessage({ tone: "danger", text: t(`errors.${saved.error}` as "errors.unexpected") });
       setDirty(false);
       const r = await finalizeMatchPlan(props.matchId, saved.data.planId);
@@ -154,6 +155,20 @@ export function MatchPrepEditor(props: Props) {
             {t("prep.startingSeven", { count: starters.length, required: props.rules.field_players + 1 })}
           </span>
           {dirty ? <Badge tone="warning">{t("prep.unsaved")}</Badge> : null}
+          {props.planId ? (
+            <input
+              aria-label={t("prep.versionName")}
+              placeholder={t("prep.versionName")}
+              value={versionName}
+              maxLength={80}
+              disabled={!editable}
+              onChange={(e) => {
+                setVersionName(e.target.value);
+                setDirty(true);
+              }}
+              className="border-border bg-background h-8 w-44 rounded-md border px-2 text-sm"
+            />
+          ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
           {editable ? (

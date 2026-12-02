@@ -74,7 +74,7 @@ Estimates assume one full-time developer working with AI assistance plus regular
 
 ### Phase 2 — Coaching *(≈ 9–11 weeks)*
 
-**Status (4 December 2026):** ✅ M2.1 drill library · ✅ M2.2 training planner (templates copied into sessions) · ✅ M2.3 tactical board core (Konva pool to scale with 2/5/6 m lines, own/opponent caps with auto numbering and red goalkeeper caps, ball, move/pass/shot arrows, text, zones, undo/redo, keyboard shortcuts, frames, folders, duplicate, PNG export, situation presets) · ◐ M2.4 basic frame playback with smooth interpolation done; PDF export and drawing smoothing pending · ⏳ M2.0 tablet test on the club's real devices · ⏳ M2.5 advanced match preparation (plan versions, attach plays to matches and sessions).
+**Status (4 December 2026):** ✅ M2.1 drill library · ✅ M2.2 training planner (templates copied into sessions) · ✅ M2.3 tactical board core (Konva pool to scale with 2/5/6 m lines, own/opponent caps with auto numbering and red goalkeeper caps, ball, move/pass/shot arrows, text, zones, undo/redo, keyboard shortcuts, frames, folders, duplicate, PNG export, situation presets) · ✅ M2.4 animation: timeline playback (scrub, speed, loop, step), "move along arrows" frame generation, free practice for all coaches, full screen, animated previews (PDF export still pending; PNG available) · ✅ M2.5 advanced match preparation: plan versions (copy, name, one final version per match), plays attached to match plans and training sessions, printable match sheet · ⏳ M2.0 tablet test on the club's real devices.
 
 | Milestone | Content |
 |-----------|---------|

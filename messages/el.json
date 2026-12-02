@@ -308,7 +308,13 @@
       "athlete_not_available": "Η {athlete} δεν είναι διαθέσιμη (κατάσταση).",
       "athlete_injured": "Η {athlete} είναι τραυματίας.",
       "outside_birth_years": "Η {athlete} είναι εκτός ορίων έτους γέννησης της διοργάνωσης ({from}–{to})."
-    }
+    },
+    "versions": "Εκδόσεις",
+    "version": "Έκδοση {n}",
+    "versionName": "Όνομα έκδοσης (π.χ. Πλάνο Β)",
+    "newVersion": "Νέα έκδοση (αντίγραφο)",
+    "newEmptyVersion": "Νέα έκδοση",
+    "printSheet": "Φύλλο αγώνα"
   },
   "team": {
     "title": "Ομάδα",
@@ -640,5 +646,18 @@
     "exitFullscreen": "Έξοδος από πλήρη οθόνη",
     "timeline": "Χρονολόγιο",
     "seconds": "{now} / {total} δ"
+  },
+  "attachedPlays": {
+    "title": "Τακτικά συστήματα",
+    "empty": "Δεν έχουν επισυναφθεί συστήματα.",
+    "choose": "Επιλογή συστήματος",
+    "attach": "Επισύναψη",
+    "detach": "Αφαίρεση"
+  },
+  "sheet": {
+    "title": "Φύλλο αγώνα",
+    "print": "Εκτύπωση",
+    "role": "Ρόλος",
+    "substitute": "Αλλαγή"
   }
 }

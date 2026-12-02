@@ -30,7 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
-      <aside className="bg-primary-deep hidden w-64 shrink-0 flex-col gap-6 p-4 text-white lg:flex">
+      <aside className="bg-primary-deep hidden w-64 shrink-0 flex-col gap-6 p-4 text-white lg:flex print:hidden">
         <div>
           <p className="text-lg font-semibold">{t("app.name")}</p>
           <p className="text-xs text-white/60">{t("app.tagline")}</p>
@@ -60,7 +60,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </aside>
 
       {/* Mobile / tablet top bar */}
-      <header className="bg-primary-deep flex items-center justify-between gap-3 px-4 py-3 text-white lg:hidden">
+      <header className="bg-primary-deep flex items-center justify-between gap-3 px-4 py-3 text-white lg:hidden print:hidden">
         <p className="font-semibold">{t("app.name")}</p>
         <div className="w-48">
           <TeamSeasonSwitcher options={options} activeId={ctx.activeTeamSeason?.id ?? null} />
@@ -69,13 +69,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       <div className="flex min-w-0 flex-1 flex-col">
         {!isProduction ? (
-          <div className="bg-warning/15 text-warning px-4 py-1 text-center text-xs">{t("app.syntheticBanner")}</div>
+          <div className="bg-warning/15 text-warning px-4 py-1 text-center text-xs print:hidden">{t("app.syntheticBanner")}</div>
         ) : null}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-6">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-6 print:max-w-none print:p-0">
+          {children}
+        </main>
       </div>
 
       {/* Mobile bottom navigation */}
-      <nav aria-label={t("nav.menu")} className="border-border bg-background fixed inset-x-0 bottom-0 border-t lg:hidden">
+      <nav
+        aria-label={t("nav.menu")}
+        className="border-border bg-background fixed inset-x-0 bottom-0 border-t lg:hidden print:hidden"
+      >
         <NavLinks
           items={items.filter(
             (i) => i.icon !== "admin" && i.icon !== "announcements" && i.icon !== "drills" && i.icon !== "tactics",

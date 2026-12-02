@@ -59,7 +59,13 @@ Personal logins for your own machine go in `supabase/seed.local.sql` (loaded aft
 
 ## Admin two-factor authentication
 
-Club/platform admins must enrol an authenticator app (TOTP) at first sign-in and enter a code at each sign-in; admin rights exist only in that verified (`aal2`) session. A `db reset` removes enrolments. The e2e setup deletes the synthetic admin's factors before each run so the enrolment flow is always tested.
+**Currently OFF** (`platform_settings.require_admin_mfa = false`). To turn it on (recommended before any real data):
+
+```sql
+update public.platform_settings set value = 'true' where key = 'require_admin_mfa';
+```
+
+When on, club/platform admins must enrol an authenticator app (TOTP) at first sign-in and enter a code at each sign-in; admin rights exist only in that verified (`aal2`) session. A `db reset` removes enrolments. The e2e setup deletes the synthetic admin's factors before each run so the enrolment flow is always tested.
 
 ## Node version
 

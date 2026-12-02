@@ -169,6 +169,28 @@ begin
   end loop;
   perform set_config('request.jwt.claims', '', true);
 
+  -- ------------------------------------------------------------ plays (synthetic examples, 25 m pool)
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', u_head, 'role', 'authenticated')::text, true);
+  perform public.save_tactic(null, v_org,
+    '{"name":"6v5 4-2 βασική κυκλοφορία","situation":"man_up_6v5","pool_length_m":25}'::jsonb,
+    jsonb_build_array(
+      jsonb_build_object('duration_ms', 1500, 'caption', 'Αρχικές θέσεις', 'data', jsonb_build_object(
+        'tokens', '[{"id":"o1","kind":"own_gk","cap":1,"x":-11.7,"y":0},{"id":"o2","kind":"own","cap":2,"x":10,"y":-3},{"id":"o3","kind":"own","cap":3,"x":10,"y":3},{"id":"o4","kind":"own","cap":4,"x":7,"y":-6.5},{"id":"o5","kind":"own","cap":5,"x":6.5,"y":-2},{"id":"o6","kind":"own","cap":6,"x":6.5,"y":2},{"id":"o7","kind":"own","cap":7,"x":7,"y":6.5},{"id":"p1","kind":"opp_gk","cap":1,"x":11.9,"y":0},{"id":"p2","kind":"opp","cap":2,"x":10.7,"y":-2},{"id":"p3","kind":"opp","cap":3,"x":10.7,"y":2},{"id":"p4","kind":"opp","cap":4,"x":8.3,"y":-4},{"id":"p5","kind":"opp","cap":5,"x":8,"y":0},{"id":"p6","kind":"opp","cap":6,"x":8.3,"y":4},{"id":"ball","kind":"ball","cap":null,"x":6,"y":2.2}]'::jsonb,
+        'arrows', '[{"id":"a1","kind":"pass","points":[6,2.2,6.5,-2]}]'::jsonb, 'texts', '[]'::jsonb, 'zones', '[]'::jsonb)),
+      jsonb_build_object('duration_ms', 1200, 'caption', 'Πάσα στη 5', 'data', jsonb_build_object(
+        'tokens', '[{"id":"o1","kind":"own_gk","cap":1,"x":-11.7,"y":0},{"id":"o2","kind":"own","cap":2,"x":10,"y":-3},{"id":"o3","kind":"own","cap":3,"x":10,"y":3},{"id":"o4","kind":"own","cap":4,"x":7,"y":-6.5},{"id":"o5","kind":"own","cap":5,"x":6.5,"y":-2},{"id":"o6","kind":"own","cap":6,"x":6.5,"y":2},{"id":"o7","kind":"own","cap":7,"x":7,"y":6.5},{"id":"p1","kind":"opp_gk","cap":1,"x":11.9,"y":0},{"id":"p2","kind":"opp","cap":2,"x":10.7,"y":-2},{"id":"p3","kind":"opp","cap":3,"x":10.7,"y":2},{"id":"p4","kind":"opp","cap":4,"x":8.3,"y":-3.4},{"id":"p5","kind":"opp","cap":5,"x":8,"y":-0.8},{"id":"p6","kind":"opp","cap":6,"x":8.3,"y":4},{"id":"ball","kind":"ball","cap":null,"x":6.5,"y":-2.3}]'::jsonb,
+        'arrows', '[{"id":"a2","kind":"pass","points":[6.5,-2.3,7,-6.5]}]'::jsonb, 'texts', '[]'::jsonb, 'zones', '[]'::jsonb)),
+      jsonb_build_object('duration_ms', 1200, 'caption', 'Σουτ από την 4', 'data', jsonb_build_object(
+        'tokens', '[{"id":"o1","kind":"own_gk","cap":1,"x":-11.7,"y":0},{"id":"o2","kind":"own","cap":2,"x":10,"y":-3},{"id":"o3","kind":"own","cap":3,"x":10,"y":3},{"id":"o4","kind":"own","cap":4,"x":7,"y":-6.5},{"id":"o5","kind":"own","cap":5,"x":6.5,"y":-2},{"id":"o6","kind":"own","cap":6,"x":6.5,"y":2},{"id":"o7","kind":"own","cap":7,"x":7,"y":6.5},{"id":"p1","kind":"opp_gk","cap":1,"x":11.9,"y":-0.8},{"id":"p2","kind":"opp","cap":2,"x":10.7,"y":-2.4},{"id":"p3","kind":"opp","cap":3,"x":10.7,"y":2},{"id":"p4","kind":"opp","cap":4,"x":8.3,"y":-4.8},{"id":"p5","kind":"opp","cap":5,"x":8,"y":-1},{"id":"p6","kind":"opp","cap":6,"x":8.3,"y":4},{"id":"ball","kind":"ball","cap":null,"x":7.2,"y":-6.2}]'::jsonb,
+        'arrows', '[{"id":"a3","kind":"shot","points":[7.2,-6.2,12.4,1.2]}]'::jsonb, 'texts', '[]'::jsonb, 'zones', '[]'::jsonb))
+    ));
+  perform public.save_tactic(null, v_org,
+    '{"name":"Άμυνα M-drop","situation":"defence_m_drop","pool_length_m":25}'::jsonb,
+    jsonb_build_array(jsonb_build_object('duration_ms', 1500, 'caption', null, 'data', jsonb_build_object(
+      'tokens', '[{"id":"o1","kind":"own_gk","cap":1,"x":-11.7,"y":0},{"id":"o2","kind":"own","cap":2,"x":-10.3,"y":0},{"id":"o3","kind":"own","cap":3,"x":-9.3,"y":-5.5},{"id":"o4","kind":"own","cap":4,"x":-9.3,"y":5.5},{"id":"o5","kind":"own","cap":5,"x":-8,"y":-2.5},{"id":"o6","kind":"own","cap":6,"x":-8,"y":2.5},{"id":"o7","kind":"own","cap":7,"x":-6.5,"y":0},{"id":"p1","kind":"opp_gk","cap":1,"x":11.9,"y":0},{"id":"p2","kind":"opp","cap":2,"x":-10.5,"y":0},{"id":"p3","kind":"opp","cap":3,"x":-9.5,"y":-7},{"id":"p4","kind":"opp","cap":4,"x":-9.5,"y":7},{"id":"p5","kind":"opp","cap":5,"x":-5.5,"y":-5},{"id":"p6","kind":"opp","cap":6,"x":-5,"y":0},{"id":"p7","kind":"opp","cap":7,"x":-5.5,"y":5},{"id":"ball","kind":"ball","cap":null,"x":-4.6,"y":0}]'::jsonb,
+      'arrows', '[]'::jsonb, 'texts', '[]'::jsonb, 'zones', '[]'::jsonb))));
+  perform set_config('request.jwt.claims', '', true);
+
   -- ------------------------------------------------------------ competitions
   insert into public.competitions (id, organization_id, season_id, name, level, gender, birth_year_from, birth_year_to,
                                    roster_min, roster_max, field_players, periods, period_seconds, overtime_rule,

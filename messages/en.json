@@ -308,7 +308,13 @@
       "athlete_not_available": "{athlete} is not available (status).",
       "athlete_injured": "{athlete} is injured.",
       "outside_birth_years": "{athlete} is outside the competition's birth years ({from}–{to})."
-    }
+    },
+    "versions": "Versions",
+    "version": "Version {n}",
+    "versionName": "Version name (e.g. Plan B)",
+    "newVersion": "New version (copy)",
+    "newEmptyVersion": "New version",
+    "printSheet": "Match sheet"
   },
   "team": {
     "title": "Team",
@@ -640,5 +646,18 @@
     "exitFullscreen": "Exit full screen",
     "timeline": "Timeline",
     "seconds": "{now} / {total} s"
+  },
+  "attachedPlays": {
+    "title": "Plays",
+    "empty": "No plays attached.",
+    "choose": "Choose a play",
+    "attach": "Attach",
+    "detach": "Remove"
+  },
+  "sheet": {
+    "title": "Match sheet",
+    "print": "Print",
+    "role": "Role",
+    "substitute": "Substitute"
   }
 }

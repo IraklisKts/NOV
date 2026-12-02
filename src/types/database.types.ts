@@ -775,6 +775,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tactic_links": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"match_plan_id": string | null,"note": string | null,"organization_id": string,"tactic_id": string,"team_season_id": string,"training_session_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"match_plan_id"?: string | null,"note"?: string | null,"organization_id"?: string,"tactic_id": string,"team_season_id"?: string,"training_session_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"match_plan_id"?: string | null,"note"?: string | null,"organization_id"?: string,"tactic_id"?: string,"team_season_id"?: string,"training_session_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tactic_links_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tactic_links_match_plan_id_fkey"
+      columns: ["match_plan_id"]
+isOneToOne: false
+      referencedRelation: "match_plans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tactic_links_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tactic_links_tactic_id_fkey"
+      columns: ["tactic_id"]
+isOneToOne: false
+      referencedRelation: "tactics"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tactic_links_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tactic_links_training_session_id_fkey"
+      columns: ["training_session_id"]
+isOneToOne: false
+      referencedRelation: "training_sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"tactics": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"description": string | null,"duplicated_from_id": string | null,"folder_id": string | null,"id": string,"name": string,"organization_id": string,"owner_id": string | null,"pool_length_m": number,"pool_width_m": number,"schema_version": number,"situation": string,"updated_at": string,"visibility": string
@@ -1140,6 +1190,9 @@ isOneToOne: false
 "create_athlete_with_assignment":
 { Args: { "p_date_of_birth": string,"p_default_cap_number"?: number,"p_first_name": string,"p_last_name": string,"p_position": Database["public"]['Enums']["playing_position"],"p_roster_role"?: Database["public"]['Enums']["roster_role"],"p_status"?: Database["public"]['Enums']["athlete_status"],"p_team_season_id": string }; Returns: string
                            },
+"create_match_plan_version":
+{ Args: { "p_from_plan_id"?: string,"p_match_id": string,"p_name"?: string }; Returns: string
+                           },
 "create_training_series":
 { Args: { "p_end_time": string,"p_objectives"?: string,"p_start_time": string,"p_starts_on": string,"p_team_season_id": string,"p_title"?: string,"p_until": string,"p_venue_id"?: string,"p_weekdays": (number)[] }; Returns: number
                            },
@@ -1163,6 +1216,9 @@ isOneToOne: false
                            },
 "save_match_plan":
 { Args: { "p_match_id": string,"p_opponent_notes": string,"p_players": Json,"p_pre_match_notes": string }; Returns: string
+                           },
+"save_match_plan_version":
+{ Args: { "p_name": string,"p_opponent_notes": string,"p_plan_id": string,"p_players": Json,"p_pre_match_notes": string }; Returns: string
                            },
 "save_session_blocks":
 { Args: { "p_blocks": Json,"p_session_id": string }; Returns: number

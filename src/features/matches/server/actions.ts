@@ -137,3 +137,51 @@ export async function reopenMatchPlan(matchId: string, planId: string): Promise<
   revalidateMatches(matchId);
   return ok(null);
 }
+
+/** Saves one specific plan version (draft). */
+export async function saveMatchPlanVersion(input: {
+  plan_id: string;
+  name: string;
+  pre_match_notes: string;
+  opponent_notes: string;
+  players: PlanInput["players"];
+}): Promise<ActionResult<{ planId: string }>> {
+  const parsed = z
+    .object({
+      plan_id: z.string().uuid(),
+      name: z.string().trim().max(80),
+      pre_match_notes: z.string().max(10000),
+      opponent_notes: z.string().max(10000),
+      players: planSchema.shape.players,
+    })
+    .safeParse(input);
+  if (!parsed.success) return fail("validation");
+  const v = parsed.data;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("save_match_plan_version", {
+    p_plan_id: v.plan_id,
+    p_name: v.name,
+    p_pre_match_notes: v.pre_match_notes,
+    p_opponent_notes: v.opponent_notes,
+    p_players: v.players,
+  });
+  if (error || !data) return fail(dbErrorKey(error));
+  revalidatePath("/matches", "layout");
+  return ok({ planId: data });
+}
+
+/** Creates a new version, copying `fromPlanId` when given. */
+export async function createMatchPlanVersion(
+  matchId: string,
+  fromPlanId: string | null,
+): Promise<ActionResult<{ planId: string }>> {
+  if (!uuid.safeParse(matchId).success || (fromPlanId && !uuid.safeParse(fromPlanId).success)) return fail("validation");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_match_plan_version", {
+    p_match_id: matchId,
+    p_from_plan_id: fromPlanId ?? undefined,
+  });
+  if (error || !data) return fail(dbErrorKey(error));
+  revalidatePath("/matches", "layout");
+  return ok({ planId: data });
+}

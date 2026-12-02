@@ -128,7 +128,9 @@ create policy "recorders insert events"
 -- no update/delete policies; app.void_match_event(id, reason) is security definer and re-checks permission
 ```
 
-### 3.2a MFA for admin rights (implemented)
+### 3.2a MFA for admin rights (implemented, currently switched OFF)
+
+Since 2026-12-05 this is controlled by `platform_settings.require_admin_mfa` (default `false` during the synthetic-data pilot). When the switch is on, the rules below apply; when off, admin rights do not depend on `aal`. The switch has no update policy, so it can only be changed with SQL / the service role.
 
 `app.is_org_admin()` and `app.is_super_admin()` return true only when the JWT has `aal = aal2` (password + verified TOTP). At `aal1` a club admin keeps only ordinary member/staff rights, so every admin policy and RPC is protected without extra checks. The app redirects any user holding an admin role to `/auth/mfa` (enrol or verify) until the session is `aal2`. Tested in `supabase/tests/mfa.test.sql` and `tests/e2e/admin-mfa.spec.ts`.
 

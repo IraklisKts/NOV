@@ -64,3 +64,17 @@ export async function getCompetitions(organizationId: string, seasonId: string) 
     .order("name");
   return data ?? [];
 }
+
+/** All plan versions of a match (newest last). */
+export async function getMatchPlans(matchId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("match_plans")
+    .select(
+      "id, version_no, name, status, pre_match_notes, opponent_notes, finalized_at, updated_at, players:match_plan_players(athlete_id, cap_number, is_starter, is_goalkeeper)",
+    )
+    .eq("match_id", matchId)
+    .order("version_no");
+  if (error) throw error;
+  return data ?? [];
+}

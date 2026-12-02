@@ -9,6 +9,8 @@ import { AttendanceList } from "@/features/training/components/attendance-list";
 import { AddNoteForm, SessionStatusControls } from "@/features/training/components/session-controls";
 import { getDrillOptions, getSessionBlocks, getTemplates } from "@/features/training/planner/queries";
 import { SessionPlan } from "@/features/training/planner/session-plan";
+import { getLinkedPlays, getPlayOptions } from "@/features/tactics/server/links";
+import { AttachedPlays } from "@/features/tactics/components/attached-plays";
 
 export default async function SessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,6 +27,10 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     getSessionBlocks(session.id),
     canCoach ? getDrillOptions(orgId) : Promise.resolve([]),
     canCoach ? getTemplates(orgId) : Promise.resolve([]),
+  ]);
+  const [linkedPlays, playOptions] = await Promise.all([
+    getLinkedPlays({ kind: "session", id: session.id }),
+    canCoach ? getPlayOptions(orgId) : Promise.resolve([]),
   ]);
 
   const start = new Date(session.starts_at);
@@ -91,6 +97,16 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           templates={templates.map((tp) => ({ id: tp.id, name: tp.name }))}
           canEdit={canCoach && session.status !== "cancelled"}
           sessionMinutes={Math.round((end.getTime() - start.getTime()) / 60000)}
+        />
+      </Card>
+
+      <Card className="mb-6">
+        <CardTitle>{t("attachedPlays.title")}</CardTitle>
+        <AttachedPlays
+          target={{ kind: "session", id: session.id }}
+          linked={linkedPlays}
+          options={playOptions}
+          canEdit={canCoach && session.status !== "cancelled"}
         />
       </Card>
 

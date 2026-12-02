@@ -1,18 +1,28 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { PageHeader } from "@/components/ui/display";
+import { Card, CardTitle, PageHeader } from "@/components/ui/display";
 import { getUserContext } from "@/lib/auth/context";
 import { isoToAthens } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
-import { getMatch, getMatchPlan } from "@/features/matches/server/queries";
+import { getMatch, getMatchPlans } from "@/features/matches/server/queries";
+import { VersionBar } from "@/features/matches/components/version-bar";
+import { getLinkedPlays, getPlayOptions } from "@/features/tactics/server/links";
+import { AttachedPlays } from "@/features/tactics/components/attached-plays";
 import { MatchPrepEditor, type AvailableAthlete } from "@/features/matches/components/match-prep-editor";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("prep"))("title") };
 }
 
-export default async function PreparePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PreparePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ plan?: string }>;
+}) {
   const { id } = await params;
+  const { plan: planParam } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [t, format, ctx, match] = await Promise.all([getTranslations(), getFormatter(), getUserContext(), getMatch(id)]);
   if (!match || !match.competition) notFound();
@@ -20,8 +30,8 @@ export default async function PreparePage({ params }: { params: Promise<{ id: st
   const access = ctx.teamSeasons.find((ts) => ts.id === match.team_season_id);
   const matchDate = isoToAthens(match.starts_at).date;
   const supabase = await createClient();
-  const [plan, { data: roster }] = await Promise.all([
-    getMatchPlan(id),
+  const [plans, { data: roster }] = await Promise.all([
+    getMatchPlans(id),
     supabase
       .from("athlete_team_assignments")
       .select(
@@ -44,6 +54,17 @@ export default async function PreparePage({ params }: { params: Promise<{ id: st
     }))
     .sort((a, b) => (a.defaultCap ?? 99) - (b.defaultCap ?? 99) || a.name.localeCompare(b.name, "el"));
 
+  // Selected version: ?plan=, else the final one, else the latest.
+  const plan =
+    plans.find((p) => p.id === planParam) ?? plans.find((p) => p.status === "final") ?? plans[plans.length - 1] ?? null;
+  const canCoach = Boolean(access?.canCoach);
+  const [linked, playOptions] = plan
+    ? await Promise.all([
+        getLinkedPlays({ kind: "plan", id: plan.id }),
+        canCoach ? getPlayOptions(match.organization_id) : Promise.resolve([]),
+      ])
+    : [[], []];
+
   const c = match.competition;
   const opp = match.opponent?.team_name ? `${match.opponent.club_name} — ${match.opponent.team_name}` : match.opponent?.club_name;
 
@@ -65,11 +86,20 @@ export default async function PreparePage({ params }: { params: Promise<{ id: st
           </>
         }
       />
+      <div className="mb-4">
+        <VersionBar
+          matchId={id}
+          versions={plans.map((p) => ({ id: p.id, version_no: p.version_no, name: p.name, status: p.status }))}
+          selectedId={plan?.id ?? null}
+          canEdit={canCoach}
+        />
+      </div>
       <MatchPrepEditor
         key={`${plan?.id ?? "new"}-${plan?.status ?? "none"}`}
         matchId={id}
         planId={plan?.id ?? null}
         planStatus={plan?.status ?? null}
+        versionName={plan?.name ?? ""}
         rules={{
           roster_min: c.roster_min,
           roster_max: c.roster_max,
@@ -92,6 +122,12 @@ export default async function PreparePage({ params }: { params: Promise<{ id: st
         canEdit={Boolean(access?.canCoach)}
         canFinalize={Boolean(access?.canManage)}
       />
+      {plan ? (
+        <Card className="mt-6">
+          <CardTitle>{t("attachedPlays.title")}</CardTitle>
+          <AttachedPlays target={{ kind: "plan", id: plan.id }} linked={linked} options={playOptions} canEdit={canCoach} />
+        </Card>
+      ) : null}
     </>
   );
 }
