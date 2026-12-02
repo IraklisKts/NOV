@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Activity,
   BarChart3,
   CalendarDays,
   Dumbbell,
@@ -27,6 +28,7 @@ const ICONS = {
   drills: Dumbbell,
   tactics: Shapes,
   analytics: BarChart3,
+  ergometrics: Activity,
   admin: Shield,
   settings: Settings,
 } as const;

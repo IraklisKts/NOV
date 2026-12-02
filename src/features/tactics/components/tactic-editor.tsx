@@ -9,12 +9,16 @@ import {
   Circle as CircleIcon,
   Copy,
   Download,
+  FlipHorizontal2,
+  FlipVertical2,
+  Footprints,
   Maximize2,
   Minimize2,
   MousePointer2,
   Pause,
   Play,
   Plus,
+  Printer,
   Redo2,
   Repeat,
   Save,
@@ -32,11 +36,12 @@ import { Button } from "@/components/ui/button";
 import { Alert, Badge } from "@/components/ui/display";
 import { Input, Select } from "@/components/ui/form-controls";
 import { cn } from "@/lib/utils";
-import { applyArrows, frameAt, frameStart, totalDuration, type Frame, type FrameData } from "../domain/frame";
-import { SITUATIONS } from "../domain/presets";
+import { applyArrows, frameAt, frameStart, mirrorData, totalDuration, type Frame, type FrameData } from "../domain/frame";
+import { presetFrame, SITUATIONS, type Situation } from "../domain/presets";
 import type { TacticMeta } from "../schemas";
 import { archiveTactic, duplicateTactic, saveTactic } from "../server/actions";
 import { PoolBoard, type Tool } from "./pool-board";
+import { TacticPreview } from "./tactic-preview";
 
 const TOOLS: { tool: Tool; icon: typeof MousePointer2 }[] = [
   { tool: "select", icon: MousePointer2 },
@@ -92,6 +97,7 @@ export function TacticEditor({
   const [speed, setSpeed] = useState(1);
   const [loop, setLoop] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [trails, setTrails] = useState(true);
   const rafRef = useRef<number | null>(null);
   // Latest values for the animation loop (synced after each render).
   const framesRef = useRef(frames);
@@ -247,6 +253,11 @@ export function TacticEditor({
       } else if (e.key === " " && el.tagName !== "BUTTON") {
         e.preventDefault();
         togglePlay();
+      } else if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && time == null) {
+        setTool(TOOLS[Number(e.key) - 1].tool);
+      } else if (e.key === "Escape") {
+        setTool("select");
+        setSelectedId(null);
       } else if (e.key === "ArrowRight" && !e.ctrlKey) {
         goToFrame(current + 1);
       } else if (e.key === "ArrowLeft" && !e.ctrlKey) {
@@ -288,6 +299,13 @@ export function TacticEditor({
     commit(frames.filter((_, i) => i !== current));
     goToFrame(Math.max(0, current - 1));
   };
+  /** Mirrors the whole play, so the animation stays consistent. */
+  const mirror = (axis: "x" | "y") => commit(frames.map((f) => ({ ...f, data: mirrorData(f.data, axis) })));
+  const applyFormation = (situation: Situation) => {
+    const preset = presetFrame(situation, meta.pool_length_m);
+    updateCurrent({ ...frames[current].data, tokens: preset.tokens });
+    setSelectedId(null);
+  };
   const save = () =>
     start(async () => {
       const r = await saveTactic(tacticId, meta, frames);
@@ -320,292 +338,375 @@ export function TacticEditor({
   const fmt = (ms: number) => (ms / 1000).toFixed(1);
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* Meta */}
-      <div className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr]">
-        <Input aria-label={t("name")} value={meta.name} maxLength={120} onChange={(e) => setMetaField("name", e.target.value)} />
-        <Select
-          aria-label={t("situation")}
-          value={meta.situation}
-          onChange={(e) => setMetaField("situation", e.target.value as TacticMeta["situation"])}
-        >
-          {SITUATIONS.map((s) => (
-            <option key={s} value={s}>
-              {t(`situations.${s}`)}
-            </option>
-          ))}
-        </Select>
-        <Select
-          aria-label={t("folder")}
-          value={meta.folder_id ?? ""}
-          onChange={(e) => setMetaField("folder_id", e.target.value || null)}
-        >
-          <option value="">{t("noFolder")}</option>
-          {folders.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name}
-            </option>
-          ))}
-        </Select>
-        <Select
-          aria-label={tc("drills.visibility")}
-          value={meta.visibility}
-          disabled={!canEdit}
-          onChange={(e) => setMetaField("visibility", e.target.value as TacticMeta["visibility"])}
-        >
-          <option value="organization">{tc("drills.visibilityOrg")}</option>
-          <option value="private">{tc("drills.visibilityPrivate")}</option>
-        </Select>
-      </div>
-
-      {!canEdit ? <Alert tone="info">{t("sandbox")}</Alert> : null}
-
-      <div ref={boardWrapRef} className={cn("flex flex-col gap-3", fullscreen && "bg-background overflow-auto p-4")}>
-        {/* Toolbar */}
-        <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label={t("boardLabel")}>
-          {TOOLS.map(({ tool: tl, icon: Icon }) => (
-            <button
-              key={tl}
-              type="button"
-              aria-pressed={tool === tl}
-              title={t(`tool.${tl}`)}
-              aria-label={t(`tool.${tl}`)}
-              disabled={inTimeline}
-              onClick={() => setTool(tl)}
-              className={cn(
-                "flex size-11 items-center justify-center rounded-md border disabled:opacity-40",
-                tool === tl
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-background hover:bg-surface",
-                tl === "opp" && tool !== tl && "text-info",
-                tl === "pass" && "[&_svg]:[stroke-dasharray:3_3]",
-                tl === "shot" && tool !== tl && "text-danger",
-              )}
-            >
-              <Icon className="size-5" />
-            </button>
-          ))}
-          <span className="bg-border mx-1 h-8 w-px" />
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("undo")}
-            title={t("undo")}
-            disabled={!past.length || inTimeline}
-            onClick={undo}
-          >
-            <Undo2 />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("redo")}
-            title={t("redo")}
-            disabled={!future.length || inTimeline}
-            onClick={redo}
-          >
-            <Redo2 />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("deleteSelected")}
-            title={t("deleteSelected")}
-            disabled={!selectedId || inTimeline}
-            onClick={deleteSelected}
-          >
-            <Trash2 />
-          </Button>
-          <Button variant="ghost" size="icon" aria-label={t("exportPng")} title={t("exportPng")} onClick={exportPng}>
-            <Download />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={fullscreen ? t("exitFullscreen") : t("fullscreen")}
-            title={fullscreen ? t("exitFullscreen") : t("fullscreen")}
-            onClick={toggleFullscreen}
-          >
-            {fullscreen ? <Minimize2 /> : <Maximize2 />}
-          </Button>
-          <Button variant="secondary" size="sm" title={t("animateArrowsHelp")} disabled={inTimeline} onClick={animateArrows}>
-            <Sparkles aria-hidden /> {t("animateArrows")}
-          </Button>
-          <div className="ml-auto flex flex-wrap items-center gap-2">
-            {dirty && canEdit ? <Badge tone="warning">{t("unsaved")}</Badge> : null}
-            <Button variant="secondary" size="sm" disabled={pending} onClick={duplicate}>
-              <Copy aria-hidden /> {t("duplicate")}
-            </Button>
-            {canEdit ? (
-              <Button size="sm" disabled={pending || !meta.name.trim()} onClick={save}>
-                <Save aria-hidden /> {t("save")}
-              </Button>
-            ) : null}
-          </div>
-        </div>
-        {message ? <Alert tone={message.ok ? "success" : "danger"}>{message.text}</Alert> : null}
-
-        <PoolBoard
-          length={meta.pool_length_m}
-          width={meta.pool_width_m}
-          data={shown}
-          tool={inTimeline ? "select" : tool}
-          readOnly={inTimeline}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          onChange={updateCurrent}
-          stageRef={stageRef}
-          ariaLabel={t("boardLabel")}
-          textPrompt={t("textPrompt")}
-        />
-
-        {/* Playback */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("prevStep")}
-            title={t("prevStep")}
-            disabled={current === 0 && !inTimeline}
-            onClick={() => goToFrame(current - 1)}
-          >
-            <SkipBack />
-          </Button>
-          <Button size="sm" variant={playing ? "danger" : "default"} disabled={frames.length < 2} onClick={togglePlay}>
-            {playing ? <Pause aria-hidden /> : <Play aria-hidden />} {playing ? t("stop") : t("play")}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("nextStep")}
-            title={t("nextStep")}
-            disabled={current >= frames.length - 1 && !inTimeline}
-            onClick={() => goToFrame(inTimeline ? current : current + 1)}
-          >
-            <SkipForward />
-          </Button>
-          <input
-            type="range"
-            aria-label={t("timeline")}
-            min={0}
-            max={Math.max(1, total)}
-            step={10}
-            value={time ?? frameStart(frames, current)}
-            disabled={frames.length < 2}
-            onChange={(e) => {
-              stop();
-              const v = Number(e.target.value);
-              setTime(v);
-              setCurrent(frameAt(frames, v).index);
-            }}
-            onPointerUp={() => {
-              if (time == null) return;
-              // Snap to the nearest frame to continue editing
-              const starts = frames.map((_, i) => frameStart(frames, i));
-              const nearest = starts.reduce((best, s, i) => (Math.abs(s - time) < Math.abs(starts[best] - time) ? i : best), 0);
-              goToFrame(nearest);
-            }}
-            className="min-w-40 flex-1 accent-[var(--primary)]"
+    <>
+      <div className="flex flex-col gap-3 print:hidden">
+        {/* Meta */}
+        <div className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr]">
+          <Input
+            aria-label={t("name")}
+            value={meta.name}
+            maxLength={120}
+            onChange={(e) => setMetaField("name", e.target.value)}
           />
-          <span className="tabular text-muted-foreground w-24 text-xs">
-            {t("seconds", { now: fmt(time ?? frameStart(frames, current)), total: fmt(total) })}
-          </span>
-          <Select aria-label={t("speed")} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="h-9 w-20">
-            {SPEEDS.map((s) => (
+          <Select
+            aria-label={t("situation")}
+            value={meta.situation}
+            onChange={(e) => setMetaField("situation", e.target.value as TacticMeta["situation"])}
+          >
+            {SITUATIONS.map((s) => (
               <option key={s} value={s}>
-                {s}×
+                {t(`situations.${s}`)}
               </option>
             ))}
           </Select>
-          <button
-            type="button"
-            aria-pressed={loop}
-            aria-label={t("loop")}
-            title={t("loop")}
-            onClick={() => setLoop(!loop)}
-            className={cn(
-              "flex size-9 items-center justify-center rounded-md border",
-              loop ? "border-primary bg-primary text-primary-foreground" : "border-border",
-            )}
+          <Select
+            aria-label={t("folder")}
+            value={meta.folder_id ?? ""}
+            onChange={(e) => setMetaField("folder_id", e.target.value || null)}
           >
-            <Repeat className="size-4" />
-          </button>
+            <option value="">{t("noFolder")}</option>
+            {folders.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
+            ))}
+          </Select>
+          <Select
+            aria-label={tc("drills.visibility")}
+            value={meta.visibility}
+            disabled={!canEdit}
+            onChange={(e) => setMetaField("visibility", e.target.value as TacticMeta["visibility"])}
+          >
+            <option value="organization">{tc("drills.visibilityOrg")}</option>
+            <option value="private">{tc("drills.visibilityPrivate")}</option>
+          </Select>
         </div>
 
-        {/* Frames */}
-        <div className="flex flex-wrap items-center gap-2">
-          <ol className="flex flex-wrap gap-1">
-            {frames.map((f, i) => (
-              <li key={i}>
-                <button
-                  type="button"
-                  aria-current={i === current ? "step" : undefined}
-                  title={f.caption ?? t("frame", { n: i + 1 })}
-                  onClick={() => goToFrame(i)}
-                  className={cn(
-                    "tabular h-9 min-w-9 rounded-md border px-2 text-sm",
-                    i === current ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-surface",
-                  )}
-                >
-                  {i + 1}
-                </button>
-              </li>
+        {!canEdit ? <Alert tone="info">{t("sandbox")}</Alert> : null}
+
+        <div ref={boardWrapRef} className={cn("flex flex-col gap-3", fullscreen && "bg-background overflow-auto p-4")}>
+          {/* Toolbar */}
+          <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label={t("boardLabel")}>
+            {TOOLS.map(({ tool: tl, icon: Icon }) => (
+              <button
+                key={tl}
+                type="button"
+                aria-pressed={tool === tl}
+                title={`${t(`tool.${tl}`)} (${TOOLS.findIndex((x) => x.tool === tl) + 1})`}
+                aria-label={t(`tool.${tl}`)}
+                disabled={inTimeline}
+                onClick={() => setTool(tl)}
+                className={cn(
+                  "flex size-11 items-center justify-center rounded-md border disabled:opacity-40",
+                  tool === tl
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-background hover:bg-surface",
+                  tl === "opp" && tool !== tl && "text-info",
+                  tl === "pass" && "[&_svg]:[stroke-dasharray:3_3]",
+                  tl === "shot" && tool !== tl && "text-danger",
+                )}
+              >
+                <Icon className="size-5" />
+              </button>
             ))}
-          </ol>
-          <Button variant="secondary" size="sm" onClick={addFrame} disabled={frames.length >= 50 || inTimeline}>
-            <Plus aria-hidden /> {t("addFrame")}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={deleteFrame} disabled={frames.length < 2 || inTimeline}>
-            {t("deleteFrame")}
-          </Button>
-        </div>
-        <div className="grid gap-2 sm:grid-cols-[3fr_1fr]">
-          <Input
-            aria-label={t("caption")}
-            placeholder={`${t("frame", { n: current + 1 })} — ${t("caption")}`}
-            value={frame.caption ?? ""}
-            maxLength={200}
-            onChange={(e) => {
-              setFrames(frames.map((f, i) => (i === current ? { ...f, caption: e.target.value || null } : f)));
-              setDirty(true);
-            }}
+            <span className="bg-border mx-1 h-8 w-px" />
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("undo")}
+              title={t("undo")}
+              disabled={!past.length || inTimeline}
+              onClick={undo}
+            >
+              <Undo2 />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("redo")}
+              title={t("redo")}
+              disabled={!future.length || inTimeline}
+              onClick={redo}
+            >
+              <Redo2 />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("deleteSelected")}
+              title={t("deleteSelected")}
+              disabled={!selectedId || inTimeline}
+              onClick={deleteSelected}
+            >
+              <Trash2 />
+            </Button>
+            <Button variant="ghost" size="icon" aria-label={t("exportPng")} title={t("exportPng")} onClick={exportPng}>
+              <Download />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={fullscreen ? t("exitFullscreen") : t("fullscreen")}
+              title={fullscreen ? t("exitFullscreen") : t("fullscreen")}
+              onClick={toggleFullscreen}
+            >
+              {fullscreen ? <Minimize2 /> : <Maximize2 />}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("mirror")}
+              title={t("mirror")}
+              disabled={inTimeline}
+              onClick={() => mirror("y")}
+            >
+              <FlipVertical2 />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("swapSides")}
+              title={t("swapSides")}
+              disabled={inTimeline}
+              onClick={() => mirror("x")}
+            >
+              <FlipHorizontal2 />
+            </Button>
+            <button
+              type="button"
+              aria-pressed={trails}
+              aria-label={t("trails")}
+              title={t("trailsHelp")}
+              onClick={() => setTrails(!trails)}
+              className={cn(
+                "flex size-10 items-center justify-center rounded-md border",
+                trails ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-surface",
+              )}
+            >
+              <Footprints className="size-4" />
+            </button>
+            <Button variant="ghost" size="icon" aria-label={t("print")} title={t("print")} onClick={() => window.print()}>
+              <Printer />
+            </Button>
+            <Select
+              aria-label={t("applyFormation")}
+              value=""
+              disabled={inTimeline}
+              onChange={(e) => {
+                if (e.target.value) applyFormation(e.target.value as Situation);
+              }}
+              className="h-9 w-48 text-xs"
+            >
+              <option value="">{t("applyFormation")}…</option>
+              {SITUATIONS.filter((x) => x !== "other").map((x) => (
+                <option key={x} value={x}>
+                  {t(`situations.${x}`)}
+                </option>
+              ))}
+            </Select>
+            <Button variant="secondary" size="sm" title={t("animateArrowsHelp")} disabled={inTimeline} onClick={animateArrows}>
+              <Sparkles aria-hidden /> {t("animateArrows")}
+            </Button>
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {dirty && canEdit ? <Badge tone="warning">{t("unsaved")}</Badge> : null}
+              <Button variant="secondary" size="sm" disabled={pending} onClick={duplicate}>
+                <Copy aria-hidden /> {t("duplicate")}
+              </Button>
+              {canEdit ? (
+                <Button size="sm" disabled={pending || !meta.name.trim()} onClick={save}>
+                  <Save aria-hidden /> {t("save")}
+                </Button>
+              ) : null}
+            </div>
+          </div>
+          {message ? <Alert tone={message.ok ? "success" : "danger"}>{message.text}</Alert> : null}
+
+          <PoolBoard
+            length={meta.pool_length_m}
+            width={meta.pool_width_m}
+            data={shown}
+            tool={inTimeline ? "select" : tool}
+            readOnly={inTimeline}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onChange={updateCurrent}
+            stageRef={stageRef}
+            ariaLabel={t("boardLabel")}
+            textPrompt={t("textPrompt")}
+            ghost={trails && !inTimeline && current > 0 ? frames[current - 1].data : null}
           />
-          <Input
-            aria-label={t("duration")}
-            type="number"
-            min={0.3}
-            max={10}
-            step={0.1}
-            value={frame.duration_ms / 1000}
-            disabled={current === 0}
-            onChange={(e) => {
-              const ms = Math.round(Math.min(10, Math.max(0.3, Number(e.target.value) || 1.5)) * 1000);
-              setFrames(frames.map((f, i) => (i === current ? { ...f, duration_ms: ms } : f)));
-              setDirty(true);
-            }}
-          />
+
+          {/* Playback */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("prevStep")}
+              title={t("prevStep")}
+              disabled={current === 0 && !inTimeline}
+              onClick={() => goToFrame(current - 1)}
+            >
+              <SkipBack />
+            </Button>
+            <Button size="sm" variant={playing ? "danger" : "default"} disabled={frames.length < 2} onClick={togglePlay}>
+              {playing ? <Pause aria-hidden /> : <Play aria-hidden />} {playing ? t("stop") : t("play")}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("nextStep")}
+              title={t("nextStep")}
+              disabled={current >= frames.length - 1 && !inTimeline}
+              onClick={() => goToFrame(inTimeline ? current : current + 1)}
+            >
+              <SkipForward />
+            </Button>
+            <input
+              type="range"
+              aria-label={t("timeline")}
+              min={0}
+              max={Math.max(1, total)}
+              step={10}
+              value={time ?? frameStart(frames, current)}
+              disabled={frames.length < 2}
+              onChange={(e) => {
+                stop();
+                const v = Number(e.target.value);
+                setTime(v);
+                setCurrent(frameAt(frames, v).index);
+              }}
+              onPointerUp={() => {
+                if (time == null) return;
+                // Snap to the nearest frame to continue editing
+                const starts = frames.map((_, i) => frameStart(frames, i));
+                const nearest = starts.reduce((best, s, i) => (Math.abs(s - time) < Math.abs(starts[best] - time) ? i : best), 0);
+                goToFrame(nearest);
+              }}
+              className="min-w-40 flex-1 accent-[var(--primary)]"
+            />
+            <span className="tabular text-muted-foreground w-24 text-xs">
+              {t("seconds", { now: fmt(time ?? frameStart(frames, current)), total: fmt(total) })}
+            </span>
+            <Select aria-label={t("speed")} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="h-9 w-20">
+              {SPEEDS.map((s) => (
+                <option key={s} value={s}>
+                  {s}×
+                </option>
+              ))}
+            </Select>
+            <button
+              type="button"
+              aria-pressed={loop}
+              aria-label={t("loop")}
+              title={t("loop")}
+              onClick={() => setLoop(!loop)}
+              className={cn(
+                "flex size-9 items-center justify-center rounded-md border",
+                loop ? "border-primary bg-primary text-primary-foreground" : "border-border",
+              )}
+            >
+              <Repeat className="size-4" />
+            </button>
+          </div>
+
+          {/* Frames */}
+          <div className="flex flex-wrap items-center gap-2">
+            <ol className="flex flex-wrap gap-1">
+              {frames.map((f, i) => (
+                <li key={i}>
+                  <button
+                    type="button"
+                    aria-current={i === current ? "step" : undefined}
+                    title={f.caption ?? t("frame", { n: i + 1 })}
+                    onClick={() => goToFrame(i)}
+                    className={cn(
+                      "tabular h-9 min-w-9 rounded-md border px-2 text-sm",
+                      i === current ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-surface",
+                    )}
+                  >
+                    {i + 1}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <Button variant="secondary" size="sm" onClick={addFrame} disabled={frames.length >= 50 || inTimeline}>
+              <Plus aria-hidden /> {t("addFrame")}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={deleteFrame} disabled={frames.length < 2 || inTimeline}>
+              {t("deleteFrame")}
+            </Button>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-[3fr_1fr]">
+            <Input
+              aria-label={t("caption")}
+              placeholder={`${t("frame", { n: current + 1 })} — ${t("caption")}`}
+              value={frame.caption ?? ""}
+              maxLength={200}
+              onChange={(e) => {
+                setFrames(frames.map((f, i) => (i === current ? { ...f, caption: e.target.value || null } : f)));
+                setDirty(true);
+              }}
+            />
+            <Input
+              aria-label={t("duration")}
+              type="number"
+              min={0.3}
+              max={10}
+              step={0.1}
+              value={frame.duration_ms / 1000}
+              disabled={current === 0}
+              onChange={(e) => {
+                const ms = Math.round(Math.min(10, Math.max(0.3, Number(e.target.value) || 1.5)) * 1000);
+                setFrames(frames.map((f, i) => (i === current ? { ...f, duration_ms: ms } : f)));
+                setDirty(true);
+              }}
+            />
+          </div>
+          {frame.caption && inTimeline ? <p className="text-center text-sm font-medium">{frame.caption}</p> : null}
+          <p className="text-muted-foreground text-xs">
+            {t("help")} {t("shortcutsHelp")}
+          </p>
         </div>
-        {frame.caption && inTimeline ? <p className="text-center text-sm font-medium">{frame.caption}</p> : null}
-        <p className="text-muted-foreground text-xs">{t("help")}</p>
+
+        {canEdit ? (
+          <div>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={pending}
+              onClick={() =>
+                start(async () => {
+                  const r = await archiveTactic(tacticId);
+                  if (r.ok) router.push("/tactics");
+                })
+              }
+            >
+              {t("archive")}
+            </Button>
+          </div>
+        ) : null}
       </div>
 
-      {canEdit ? (
-        <div>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={pending}
-            onClick={() =>
-              start(async () => {
-                const r = await archiveTactic(tacticId);
-                if (r.ok) router.push("/tactics");
-              })
-            }
-          >
-            {t("archive")}
-          </Button>
+      {/* Printable sheet: every frame with its caption */}
+      <section className="hidden print:block">
+        <h1 className="mb-1 text-xl font-bold">{meta.name}</h1>
+        <p className="mb-4 text-sm">{t(`situations.${meta.situation}`)}</p>
+        <div className="grid grid-cols-2 gap-4">
+          {frames.map((f, i) => (
+            <figure key={i} className="break-inside-avoid">
+              <TacticPreview
+                frames={[f]}
+                length={meta.pool_length_m}
+                width={meta.pool_width_m}
+                label={t("frame", { n: i + 1 })}
+              />
+              <figcaption className="mt-1 text-sm">
+                <strong>{i + 1}.</strong> {f.caption ?? ""}
+              </figcaption>
+            </figure>
+          ))}
         </div>
-      ) : null}
-    </div>
+      </section>
+    </>
   );
 }

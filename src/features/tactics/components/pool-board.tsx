@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Arrow, Circle, Group, Layer, Line, Rect, Stage, Text } from "react-konva";
 import type Konva from "konva";
-import { clampToPool, newId, nextCap, type FrameData, type Token } from "../domain/frame";
+import { clampToPool, movements, newId, nextCap, snapBall, type FrameData, type Token } from "../domain/frame";
 
 export type Tool = "select" | "own" | "opp" | "ball" | "move" | "pass" | "shot" | "text" | "zone";
 
@@ -40,6 +40,7 @@ export function PoolBoard({
   stageRef,
   ariaLabel,
   textPrompt,
+  ghost,
 }: {
   length: number;
   width: number;
@@ -52,6 +53,8 @@ export function PoolBoard({
   stageRef: RefObject<Konva.Stage | null>;
   ariaLabel: string;
   textPrompt: string;
+  /** previous frame: drawn faded, with a trail to each player's new position */
+  ghost?: FrameData | null;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [px, setPx] = useState(800);
@@ -99,7 +102,8 @@ export function PoolBoard({
       onSelect(token.id);
     } else if (tool === "ball") {
       const rest = data.tokens.filter((t) => t.kind !== "ball");
-      onChange({ ...data, tokens: [...rest, { id: "ball", kind: "ball", cap: null, x, y }] });
+      const at = snapBall(rest, x, y);
+      onChange({ ...data, tokens: [...rest, { id: "ball", kind: "ball", cap: null, ...at }] });
     } else if (tool === "text") {
       const text = window.prompt(textPrompt)?.trim().slice(0, 80);
       if (text) onChange({ ...data, texts: [...data.texts, { id: newId("t"), x, y, text }] });
@@ -139,7 +143,13 @@ export function PoolBoard({
     const node = e.target;
     const m = toM({ x: node.x(), y: node.y() });
     const { x, y } = clampToPool(m.x, m.y, length, width);
-    if (collection === "tokens") onChange({ ...data, tokens: data.tokens.map((t) => (t.id === id ? { ...t, x, y } : t)) });
+    if (collection === "tokens") {
+      const moved = data.tokens.find((t) => t.id === id);
+      const at = moved?.kind === "ball" ? snapBall(data.tokens, x, y) : { x, y };
+      // Snapped positions differ from where Konva left the node: move it there.
+      if (moved?.kind === "ball") node.position({ x: X(at.x), y: Y(at.y) });
+      onChange({ ...data, tokens: data.tokens.map((t) => (t.id === id ? { ...t, ...at } : t)) });
+    }
     if (collection === "texts") onChange({ ...data, texts: data.texts.map((t) => (t.id === id ? { ...t, x, y } : t)) });
     if (collection === "zones") onChange({ ...data, zones: data.zones.map((z) => (z.id === id ? { ...z, x: m.x, y: m.y } : z)) });
   };
@@ -200,6 +210,39 @@ export function PoolBoard({
           {goal(-1)}
           {goal(1)}
         </Layer>
+        {ghost ? (
+          <Layer listening={false} opacity={0.45}>
+            {movements(ghost, data).map((mv) => (
+              <Arrow
+                key={`trail-${mv.id}`}
+                points={[X(mv.points[0]), Y(mv.points[1]), X(mv.points[2]), Y(mv.points[3])]}
+                stroke={mv.kind === "ball" ? COLORS.ball : "#ffffff"}
+                fill={mv.kind === "ball" ? COLORS.ball : "#ffffff"}
+                strokeWidth={Math.max(1.5, s * 0.06)}
+                dash={[s * 0.15, s * 0.2]}
+                pointerLength={s * 0.3}
+                pointerWidth={s * 0.3}
+              />
+            ))}
+            {ghost.tokens.map((t) => {
+              const style =
+                t.kind === "ball" ? null : t.kind.endsWith("gk") ? COLORS.gk : t.kind === "own" ? COLORS.own : COLORS.opp;
+              return (
+                <Circle
+                  key={`ghost-${t.id}`}
+                  x={X(t.x)}
+                  y={Y(t.y)}
+                  radius={(t.kind === "ball" ? 0.32 : TOKEN_R) * s}
+                  fill={style ? style.fill : COLORS.ball}
+                  opacity={0.5}
+                  stroke={style ? style.stroke : "#7a5d00"}
+                  strokeWidth={1}
+                  dash={[3, 3]}
+                />
+              );
+            })}
+          </Layer>
+        ) : null}
         <Layer>
           {data.zones.map((z) => (
             <Rect

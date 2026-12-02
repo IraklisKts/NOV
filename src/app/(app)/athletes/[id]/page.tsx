@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Alert, Badge, Card, CardTitle, PageHeader, StatCard, Table, Td, Th } from "@/components/ui/display";
 import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
 import { ageOn } from "@/lib/dates";
@@ -7,15 +8,43 @@ import { getAthlete, getAthleteAttendanceSummary, getAthleteHistory } from "@/fe
 import { AthleteForm } from "@/features/athletes/components/athlete-form";
 import { ArchiveButton, EndAssignmentButton } from "@/features/athletes/components/athlete-actions";
 import { attendanceRate } from "@/features/training/domain/attendance";
+import { getAthleteResults } from "@/features/ergometrics/server/queries";
+import { bestOf, formatValue, improvement } from "@/features/ergometrics/domain/values";
 
 export default async function AthletePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
-  const [t, format, ctx, athlete] = await Promise.all([getTranslations(), getFormatter(), getUserContext(), getAthlete(id)]);
+  const [t, format, ctx, athlete, locale] = await Promise.all([
+    getTranslations(),
+    getFormatter(),
+    getUserContext(),
+    getAthlete(id),
+    getLocale(),
+  ]);
   if (!athlete) notFound();
 
-  const [history, attendance] = await Promise.all([getAthleteHistory(id), getAthleteAttendanceSummary(id)]);
+  const [history, attendance, ergo] = await Promise.all([
+    getAthleteHistory(id),
+    getAthleteAttendanceSummary(id),
+    getAthleteResults(id),
+  ]);
+  const ergoByTest = [...new Map(ergo.map((r) => [r.test.id, r.test])).values()]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((test) => {
+      const list = ergo.filter((r) => r.test.id === test.id);
+      const latest = list[list.length - 1];
+      const prev = list[list.length - 2];
+      return {
+        test,
+        latest,
+        best: bestOf(
+          list.map((r) => r.value),
+          test.better,
+        ),
+        delta: prev ? improvement(latest.value, prev.value, test.better, test.decimals) : null,
+      };
+    });
 
   const admin = isOrgAdmin(ctx, athlete.organization_id);
   const currentAssignments = history.filter((h) => !h.ends_on);
@@ -104,6 +133,52 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
             })}
           </tbody>
         </Table>
+      </Card>
+
+      <Card className="mt-6">
+        <CardTitle>{t("ergo.athleteCard")}</CardTitle>
+        {ergoByTest.length === 0 ? (
+          <p className="text-muted-foreground text-sm">{t("ergo.athleteEmpty")}</p>
+        ) : (
+          <Table>
+            <thead>
+              <tr>
+                <Th>{t("ergo.test")}</Th>
+                <Th className="text-right">{t("ergo.latest")}</Th>
+                <Th className="text-right">{t("ergo.vsPrevious")}</Th>
+                <Th className="text-right">{t("ergo.best")}</Th>
+                <Th>{t("ergo.lastTested")}</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {ergoByTest.map(({ test, latest, best, delta }) => (
+                <tr key={test.id}>
+                  <Td>{locale === "en" ? test.name_en : test.name_el}</Td>
+                  <Td className="tabular text-right">{formatValue(latest.value, test.unit, test.decimals, locale)}</Td>
+                  <Td
+                    className={
+                      delta == null || delta === 0
+                        ? "tabular text-right"
+                        : delta > 0
+                          ? "tabular text-success text-right"
+                          : "tabular text-danger text-right"
+                    }
+                  >
+                    {delta == null
+                      ? "—"
+                      : `${delta > 0 ? "▲" : delta < 0 ? "▼" : ""} ${formatValue(Math.abs(delta), test.unit, test.decimals, locale)}`}
+                  </Td>
+                  <Td className="tabular text-right font-semibold">{formatValue(best, test.unit, test.decimals, locale)}</Td>
+                  <Td className="tabular">
+                    <Link href={`/ergometrics/${latest.session_id}`} className="hover:underline">
+                      {format.dateTime(new Date(`${latest.test_date}T12:00:00Z`), { dateStyle: "medium" })}
+                    </Link>
+                  </Td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
       </Card>
 
       {admin ? (

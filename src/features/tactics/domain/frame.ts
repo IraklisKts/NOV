@@ -158,3 +158,59 @@ export function applyArrows(data: FrameData, reach = 2): FrameData {
   }
   return { tokens, arrows: [], texts: data.texts, zones: data.zones };
 }
+
+/**
+ * Mirrors a frame: axis "y" flips top/bottom (left/right side of the goal),
+ * axis "x" swaps the ends of the pool (attack the other goal).
+ */
+export function mirrorData(data: FrameData, axis: "x" | "y"): FrameData {
+  const fx = axis === "x" ? -1 : 1;
+  const fy = axis === "y" ? -1 : 1;
+  return {
+    tokens: data.tokens.map((t) => ({ ...t, x: t.x * fx, y: t.y * fy })),
+    arrows: data.arrows.map((a) => ({
+      ...a,
+      points: [a.points[0] * fx, a.points[1] * fy, a.points[2] * fx, a.points[3] * fy],
+    })),
+    texts: data.texts.map((t) => ({ ...t, x: t.x * fx, y: t.y * fy })),
+    zones: data.zones.map((z) => ({
+      ...z,
+      x: axis === "x" ? -(z.x + z.w) : z.x,
+      y: axis === "y" ? -(z.y + z.h) : z.y,
+    })),
+  };
+}
+
+/** Offset of a ball held by a player (in front of the cap, metres). */
+export const BALL_IN_HAND = { x: 0.55, y: -0.5 };
+
+/**
+ * Snaps a ball dropped at (x, y) into the hand of the nearest player within
+ * `reach` metres; otherwise leaves it where it was dropped.
+ */
+export function snapBall(tokens: Token[], x: number, y: number, reach = 1.2): { x: number; y: number } {
+  let best: Token | null = null;
+  let bestD = reach;
+  for (const t of tokens) {
+    if (t.kind === "ball") continue;
+    const d = Math.hypot(t.x - x, t.y - y);
+    if (d <= bestD) {
+      best = t;
+      bestD = d;
+    }
+  }
+  return best ? { x: best.x + BALL_IN_HAND.x, y: best.y + BALL_IN_HAND.y } : { x, y };
+}
+
+/** Movements between two frames (same token id, moved more than 0.2 m) for trails. */
+export function movements(
+  from: FrameData,
+  to: FrameData,
+): { id: string; kind: Token["kind"]; points: [number, number, number, number] }[] {
+  const byId = new Map(from.tokens.map((t) => [t.id, t]));
+  return to.tokens.flatMap((t) => {
+    const f = byId.get(t.id);
+    if (!f || Math.hypot(f.x - t.x, f.y - t.y) < 0.2) return [];
+    return [{ id: t.id, kind: t.kind, points: [f.x, f.y, t.x, t.y] as [number, number, number, number] }];
+  });
+}

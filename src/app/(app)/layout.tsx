@@ -21,6 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/athletes", label: t("nav.athletes"), icon: "athletes" },
     { href: "/drills", label: t("nav.drills"), icon: "drills" },
     { href: "/tactics", label: t("nav.tactics"), icon: "tactics" },
+    { href: "/ergometrics", label: t("nav.ergometrics"), icon: "ergometrics" },
     { href: "/analytics", label: t("nav.analytics"), icon: "analytics" },
     { href: "/announcements", label: t("nav.announcements"), icon: "announcements" },
   ];
@@ -109,7 +110,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               i.icon !== "announcements" &&
               i.icon !== "drills" &&
               i.icon !== "tactics" &&
-              i.icon !== "analytics",
+              i.icon !== "analytics" &&
+              i.icon !== "ergometrics",
           )}
           orientation="horizontal"
         />

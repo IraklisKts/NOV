@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { applyArrows, frameAt, frameDataSchema, frameStart, interpolate, nextCap, totalDuration, type FrameData } from "./frame";
+import {
+  applyArrows,
+  BALL_IN_HAND,
+  frameAt,
+  frameDataSchema,
+  frameStart,
+  interpolate,
+  mirrorData,
+  movements,
+  nextCap,
+  snapBall,
+  totalDuration,
+  type FrameData,
+} from "./frame";
 import { presetFrame, SITUATIONS } from "./presets";
 
 describe("tactical frames", () => {
@@ -115,5 +128,35 @@ describe("applyArrows", () => {
       zones: [],
     };
     expect(applyArrows(data).tokens[0]).toMatchObject({ x: 0, y: 0 });
+  });
+});
+
+describe("board helpers", () => {
+  const data = {
+    tokens: [
+      { id: "a", kind: "own" as const, cap: 2, x: 3, y: 4 },
+      { id: "ball", kind: "ball" as const, cap: null, x: 0, y: 0 },
+    ],
+    arrows: [{ id: "r", kind: "move" as const, points: [1, 2, 3, 4] }],
+    texts: [],
+    zones: [{ id: "z", x: 1, y: 1, w: 2, h: 3 }],
+  };
+  it("mirrors top/bottom and swaps ends", () => {
+    const m = mirrorData(data, "y");
+    expect(m.tokens[0]).toMatchObject({ x: 3, y: -4 });
+    expect(m.arrows[0].points).toEqual([1, -2, 3, -4]);
+    expect(m.zones[0]).toMatchObject({ x: 1, y: -4 });
+    const s = mirrorData(data, "x");
+    expect(s.tokens[0]).toMatchObject({ x: -3, y: 4 });
+    expect(s.zones[0]).toMatchObject({ x: -3, y: 1 });
+    expect(mirrorData(mirrorData(data, "x"), "x")).toEqual(data);
+  });
+  it("snaps the ball to the nearest player within reach", () => {
+    expect(snapBall(data.tokens, 3.5, 4.5)).toEqual({ x: 3 + BALL_IN_HAND.x, y: 4 + BALL_IN_HAND.y });
+    expect(snapBall(data.tokens, 8, 8)).toEqual({ x: 8, y: 8 });
+  });
+  it("lists the movements between frames", () => {
+    const next = { ...data, tokens: [{ ...data.tokens[0], x: 6 }, data.tokens[1]] };
+    expect(movements(data, next)).toEqual([{ id: "a", kind: "own", points: [3, 4, 6, 4] }]);
   });
 });
