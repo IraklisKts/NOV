@@ -54,6 +54,7 @@
 | 2026-12-02 | Coaches keep read-only access to previous team seasons (Q9) | Product owner |
 | 2026-12-02 | Assistant coaches get limited contact information: phone and emergency contact only, once contact data is approved (Q10) | Product owner |
 | 2026-12-02 | Production accounts will belong to NOV; the developer gets appropriate access (Q5) | Product owner |
+| 2026-12-03 | Repository hosted on GitHub (`IraklisKts/NOV`), commits authored as Iraklis-Kotsi | Product owner |
 | 2026-12-02 | Unresolved organisational items use documented placeholders and synthetic development accounts. No real emails or credentials are invented | Product owner |
 
 ## Open questions

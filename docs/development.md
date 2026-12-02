@@ -33,6 +33,15 @@ All seed data is **fictional**. The `.test` domain is reserved and never receive
 
 Shared local password: `NovPolo-dev-2026` (defined in `supabase/seed.sql`; local stack only, never used anywhere else).
 
+### Personal local accounts (git-ignored)
+
+Personal logins for your own machine go in `supabase/seed.local.sql` (loaded after `seed.sql` on every `db reset`) and are listed in `LOGINS.local.txt`. Both match `.gitignore` patterns and must never be committed. If the file is missing, `db reset` simply prints `no files matched pattern`.
+
+## Repository & CI
+
+- GitHub: `IraklisKts/NOV`, branch `main`. Commit author for this repo: Iraklis-Kotsi.
+- `.github/workflows/ci.yml` runs on every push/PR: typecheck, lint, Prettier, unit tests, production build, and a second job that starts Supabase, runs all pgTAP tests and checks that `src/types/database.types.ts` matches the schema.
+
 ## Everyday commands
 
 | Command | What it does |

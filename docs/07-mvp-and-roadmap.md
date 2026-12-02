@@ -39,18 +39,18 @@ Drill library, training planner/templates, tactical board & animations, play lib
 - Every page works in Greek and English with no hardcoded strings (CI key-parity check passes).
 - Lighthouse accessibility ≥ 90 on dashboard, athletes, session attendance.
 
-## 1a. Implementation status (2 December 2026)
+## 1a. Implementation status (3 December 2026)
 
 | Milestone | Status |
 |-----------|--------|
 | M1.1 Foundation | ✅ Next.js 16 + TS strict, Tailwind 4, shadcn-style UI kit, next-intl (el/en), app shell, ESLint/Prettier, Vitest, local Supabase |
-| M1.2 Auth & RBAC | ✅ Invite-only accounts, password + magic link, set password, RLS helpers & policies on every table, 46 pgTAP tests. ⏳ MFA enforcement for admins, CI pipeline |
-| M1.3 Club structure | ✅ Seasons, age groups (descriptive), venues, teams, team seasons, staff assignment, admin UI, team-season switcher. ⏳ season rollover RPC |
-| M1.4 Athletes | ✅ Six-field profile, create (head coach via RPC) / edit / archive (admin only), roster assignment & history, search, CSV export. ⏳ CSV import |
+| M1.2 Auth & RBAC | ✅ Invite-only accounts, password + magic link, set password, RLS helpers & policies on every table, 46 pgTAP tests. ✅ GitHub Actions CI (typecheck, lint, format, unit, build, pgTAP, types drift). ⏳ MFA enforcement for admins |
+| M1.3 Club structure | ✅ Seasons, age groups (descriptive), venues, teams, team seasons, staff assignment, admin UI, team-season switcher. ✅ season rollover (copy staff/roster, history kept) |
+| M1.4 Athletes | ✅ Six-field profile, create (head coach via RPC) / edit / archive (admin only), roster assignment & history, search, CSV export. ✅ CSV import (admins, preview, Greek headers, no duplicates, all-or-nothing) |
 | M1.5 Training & attendance | ✅ Week calendar, single & recurring sessions (DST-safe), edit/cancel, attendance (4 statuses, mark-all, late minutes), staff notes, attendance CSV |
 | M1.6 Matches & preparation | ✅ Competitions with fully configurable rules, opponents, fixtures, results, basic match preparation (roster, starting seven, subs, caps, opponent info, notes, draft/final) validated in the database |
-| M1.7 Dashboard | ✅ Stat cards, upcoming sessions/matches, recent results, attendance 30 days, staff, quick actions. ⏳ announcements |
-| M1.8 Hardening | ⏳ Playwright e2e, accessibility pass, Greek copy review with coaches, CI, staging |
+| M1.7 Dashboard | ✅ Stat cards, upcoming sessions/matches, recent results, attendance 30 days, staff, quick actions. ✅ staff announcements (club-wide by admins, team-targeted by head coaches) |
+| M1.8 Hardening | ✅ CI. ⏳ Playwright e2e, accessibility pass, Greek copy review with coaches, admin MFA, staging environment |
 
 ## 2. Roadmap & milestones
 
