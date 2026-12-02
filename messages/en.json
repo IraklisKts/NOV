@@ -16,7 +16,8 @@
     "teamSeason": "Team & season",
     "noTeamSeason": "You are not assigned to a team",
     "menu": "Menu",
-    "language": "Language"
+    "language": "Language",
+    "announcements": "Announcements"
   },
   "common": {
     "save": "Save",
@@ -106,7 +107,8 @@
     "newAthlete": "New athlete",
     "attendanceOf": "{rate} ({attended}/{total})",
     "noData": "No data yet",
-    "noTeam": "You don't have access to a team yet. Please contact the club admin."
+    "noTeam": "You don't have access to a team yet. Please contact the club admin.",
+    "announcements": "Announcements"
   },
   "athletes": {
     "title": "Athletes",
@@ -445,5 +447,26 @@
       "roster_role": "role",
       "duplicate_in_file": "duplicate row in file"
     }
+  },
+  "announcements": {
+    "title": "Announcements",
+    "new": "New announcement",
+    "titleLabel": "Title",
+    "body": "Text",
+    "pinned": "Pinned",
+    "expiresAt": "Show until",
+    "audience": "Audience",
+    "wholeClub": "All club staff",
+    "publish": "Publish",
+    "published": "Announcement published.",
+    "empty": "No announcements.",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this announcement?",
+    "staffOnly": "Visible to staff only (coaches, admins).",
+    "by": "{name} · {date}",
+    "pinnedBadge": "Pinned",
+    "audienceRequired": "Choose at least one team.",
+    "expiredBadge": "Expired",
+    "wholeClubHint": "With no team selected, the announcement goes to all club staff."
   }
 }

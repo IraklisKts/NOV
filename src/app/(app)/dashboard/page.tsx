@@ -3,7 +3,9 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { CalendarPlus, Trophy, UserPlus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, Card, CardTitle, EmptyState, PageHeader, StatCard } from "@/components/ui/display";
-import { getUserContext } from "@/lib/auth/context";
+import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
+import { getAnnouncements } from "@/features/announcements/server/queries";
+import { AnnouncementList } from "@/features/announcements/components/announcement-list";
 import { createClient } from "@/lib/supabase/server";
 import { getRoster } from "@/features/athletes/server/queries";
 import { getAttendanceRecords, getSessionsBetween } from "@/features/training/server/queries";
@@ -31,12 +33,13 @@ export default async function DashboardPage() {
   const ago30 = new Date(now.getTime() - 30 * 86400_000).toISOString();
   const supabase = await createClient();
 
-  const [roster, sessions, matches, attendance, staffRes] = await Promise.all([
+  const [roster, sessions, matches, attendance, staffRes, announcements] = await Promise.all([
     getRoster(ts.id),
     getSessionsBetween(ts.id, now.toISOString(), in14),
     getMatches(ts.id),
     getAttendanceRecords(ts.id, ago30, now.toISOString()),
     supabase.from("team_staff").select("role, ends_on, user:profiles(full_name)").eq("team_season_id", ts.id).is("ends_on", null),
+    getAnnouncements(ts.organizationId, 3),
   ]);
 
   const upcomingSessions = sessions.filter((s) => s.status === "scheduled").slice(0, 5);
@@ -178,6 +181,15 @@ export default async function DashboardPage() {
               ))}
             </ul>
           )}
+        </Card>
+        <Card className="lg:col-span-3">
+          <div className="mb-3 flex items-center justify-between">
+            <CardTitle className="mb-0">{t("dashboard.announcements")}</CardTitle>
+            <Link href="/announcements" className="text-primary text-sm hover:underline">
+              {t("common.all")} →
+            </Link>
+          </div>
+          <AnnouncementList items={announcements} userId={ctx.userId} isAdmin={isOrgAdmin(ctx, ts.organizationId)} compact />
         </Card>
       </div>
     </>

@@ -43,6 +43,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"announcement_targets": {
+                  Row: {
+                    "announcement_id": string,"team_season_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "announcement_id": string,"team_season_id": string
+                  }
+                  Update: {
+                    "announcement_id"?: string,"team_season_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcement_targets_announcement_id_fkey"
+      columns: ["announcement_id"]
+isOneToOne: false
+      referencedRelation: "announcements"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "announcement_targets_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"announcements": {
+                  Row: {
+                    "author_id": string | null,"body": string,"created_at": string,"expires_at": string | null,"id": string,"organization_id": string,"pinned": boolean,"published_at": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"body": string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"organization_id": string,"pinned"?: boolean,"published_at"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body"?: string,"created_at"?: string,"expires_at"?: string | null,"id"?: string,"organization_id"?: string,"pinned"?: boolean,"published_at"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcements_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "announcements_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"athlete_team_assignments": {
                   Row: {
                     "athlete_id": string,"cap_number": number | null,"created_at": string,"ends_on": string | null,"id": string,"organization_id": string,"roster_role": Database["public"]['Enums']["roster_role"],"starts_on": string,"team_season_id": string,"updated_at": string
@@ -807,6 +859,9 @@ isOneToOne: false
                            },
 "import_athletes":
 { Args: { "p_file_name"?: string,"p_rows": Json,"p_team_season_id": string }; Returns: Json
+                           },
+"publish_announcement":
+{ Args: { "p_body": string,"p_expires_at"?: string,"p_organization_id": string,"p_pinned"?: boolean,"p_team_season_ids"?: (string)[],"p_title": string }; Returns: string
                            },
 "reopen_match_plan":
 { Args: { "p_plan_id": string }; Returns: undefined
