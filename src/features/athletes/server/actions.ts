@@ -108,3 +108,34 @@ export async function endAssignment(assignmentId: string): Promise<ActionResult<
   revalidatePath(`/athletes/${data[0].athlete_id}`);
   return ok(null);
 }
+
+const importRowSchema = z.object({
+  first_name: z.string().trim().min(1).max(80),
+  last_name: z.string().trim().min(1).max(80),
+  date_of_birth: z.iso.date(),
+  position: z.enum(["goalkeeper", "centre_forward", "centre_back", "driver", "wing", "utility"]),
+  cap_number: z.number().int().min(1).max(99).nullable(),
+  status: z.enum(["active", "injured", "inactive", "left_club"]),
+  roster_role: z.enum(ROSTER_ROLES),
+});
+
+/** Imports already-validated CSV rows into the active team season (club admins only; all-or-nothing). */
+export async function importAthletes(
+  rows: unknown,
+  fileName: string,
+): Promise<ActionResult<{ created: number; linked: number; skipped: number }>> {
+  const parsed = z.array(importRowSchema).min(1).max(500).safeParse(rows);
+  if (!parsed.success) return fail("validation");
+  const ctx = await getUserContext();
+  if (!ctx.activeTeamSeason) return fail("forbidden");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("import_athletes", {
+    p_team_season_id: ctx.activeTeamSeason.id,
+    p_rows: parsed.data,
+    p_file_name: fileName.slice(0, 200),
+  });
+  if (error || !data) return fail(dbErrorKey(error));
+  revalidatePath("/athletes");
+  revalidatePath("/dashboard");
+  return ok(data as { created: number; linked: number; skipped: number });
+}

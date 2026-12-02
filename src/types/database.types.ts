@@ -153,6 +153,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"data_imports": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"file_name": string | null,"id": string,"kind": string,"organization_id": string,"rows_imported": number,"rows_skipped": number,"rows_total": number,"team_season_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"file_name"?: string | null,"id"?: string,"kind": string,"organization_id": string,"rows_imported": number,"rows_skipped": number,"rows_total": number,"team_season_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"file_name"?: string | null,"id"?: string,"kind"?: string,"organization_id"?: string,"rows_imported"?: number,"rows_skipped"?: number,"rows_total"?: number,"team_season_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "data_imports_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "data_imports_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "data_imports_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"departments": {
                   Row: {
                     "created_at": string,"id": string,"name": string,"name_en": string | null,"organization_id": string,"sport": string,"updated_at": string
@@ -772,6 +804,9 @@ isOneToOne: false
                            },
 "finalize_match_plan":
 { Args: { "p_plan_id": string }; Returns: Json
+                           },
+"import_athletes":
+{ Args: { "p_file_name"?: string,"p_rows": Json,"p_team_season_id": string }; Returns: Json
                            },
 "reopen_match_plan":
 { Args: { "p_plan_id": string }; Returns: undefined

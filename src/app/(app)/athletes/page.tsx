@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
-import { Download, Plus } from "lucide-react";
+import { Download, Plus, Upload } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Alert, Card, CardTitle, EmptyState, PageHeader } from "@/components/ui/display";
-import { getUserContext } from "@/lib/auth/context";
+import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
 import { getAthletesNotOnRoster, getRoster } from "@/features/athletes/server/queries";
 import { RosterTable } from "@/features/athletes/components/roster-table";
 import { AddExistingAthlete } from "@/features/athletes/components/athlete-actions";
@@ -32,6 +32,11 @@ export default async function AthletesPage() {
             <ButtonLink href="/athletes/export" variant="secondary" prefetch={false}>
               <Download aria-hidden /> {t("common.exportCsv")}
             </ButtonLink>
+            {isOrgAdmin(ctx, ts.organizationId) ? (
+              <ButtonLink href="/athletes/import" variant="secondary">
+                <Upload aria-hidden /> {t("import.button")}
+              </ButtonLink>
+            ) : null}
             {ts.canManage ? (
               <ButtonLink href="/athletes/new">
                 <Plus aria-hidden /> {t("athletes.new")}

@@ -420,5 +420,30 @@
     "changePassword": "Change password",
     "profile": "Profile",
     "fullName": "Full name"
+  },
+  "import": {
+    "title": "Import athletes from CSV",
+    "button": "Import CSV",
+    "help": "Columns: last_name, first_name, date_of_birth, position, cap_number, status, roster_role (or the Greek headers: Επώνυμο, Όνομα, Ημερομηνία γέννησης, Θέση, Σκούφος, Κατάσταση, Ρόλος). Dates as 2010-03-14 or 14/03/2010. Other columns are ignored.",
+    "template": "Download template",
+    "chooseFile": "Choose CSV file",
+    "preview": "{valid} valid rows, {invalid} with errors",
+    "errorsTitle": "Rows with errors (will not be imported)",
+    "line": "Line {line}: {fields}",
+    "confirm": "Import {count} athletes into {team}",
+    "result": "Done: {created} new, {linked} existing added to the roster, {skipped} already on the roster.",
+    "emptyFile": "The file has no rows.",
+    "adminOnly": "Import is available to club admins only.",
+    "duplicateNote": "Athletes with the same name and date of birth are not created twice.",
+    "field": {
+      "first_name": "first name",
+      "last_name": "last name",
+      "date_of_birth": "date of birth",
+      "position": "position",
+      "cap_number": "cap",
+      "status": "status",
+      "roster_role": "role",
+      "duplicate_in_file": "duplicate row in file"
+    }
   }
 }
