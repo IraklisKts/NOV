@@ -11,7 +11,9 @@ export async function getTactics(organizationId: string, folderId?: string) {
   const supabase = await createClient();
   let q = supabase
     .from("tactics")
-    .select("id, name, situation, visibility, folder_id, updated_at, frames:tactic_frames(position)")
+    .select(
+      "id, name, situation, visibility, folder_id, updated_at, pool_length_m, frames:tactic_frames(position, duration_ms, data)",
+    )
     .eq("organization_id", organizationId)
     .is("archived_at", null)
     .order("updated_at", { ascending: false })

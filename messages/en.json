@@ -627,6 +627,18 @@
       "penalty": "Penalty",
       "timeout": "Timeout",
       "other": "Other"
-    }
+    },
+    "sandbox": "Free practice: move players and draw freely. Changes are not saved — press “Duplicate” to keep them.",
+    "animateArrows": "Move along arrows",
+    "animateArrowsHelp": "Creates the next frame by following the arrows and plays it",
+    "noArrows": "Draw movement or pass arrows in the current frame first.",
+    "prevStep": "Previous frame",
+    "nextStep": "Next frame",
+    "speed": "Speed",
+    "loop": "Loop playback",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "timeline": "Timeline",
+    "seconds": "{now} / {total} s"
   }
 }

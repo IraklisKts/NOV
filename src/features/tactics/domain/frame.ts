@@ -98,3 +98,63 @@ export function interpolate(a: FrameData, b: FrameData, t: number): FrameData {
   const decor = t < 0.5 ? a : b;
   return { tokens, arrows: decor.arrows, texts: decor.texts, zones: decor.zones };
 }
+
+/** Total animation length: frame 0 is the start position, each later frame's duration is its transition. */
+export function totalDuration(frames: { duration_ms: number }[]): number {
+  return frames.slice(1).reduce((sum, f) => sum + f.duration_ms, 0);
+}
+
+/** Board state at time tMs of the play (clamped), plus the index of the frame being approached. */
+export function frameAt(frames: { duration_ms: number; data: FrameData }[], tMs: number): { data: FrameData; index: number } {
+  if (frames.length === 1 || tMs <= 0) return { data: frames[0].data, index: 0 };
+  let start = 0;
+  for (let i = 1; i < frames.length; i++) {
+    const end = start + frames[i].duration_ms;
+    if (tMs < end)
+      return { data: interpolate(frames[i - 1].data, frames[i].data, (tMs - start) / frames[i].duration_ms), index: i };
+    start = end;
+  }
+  return { data: frames[frames.length - 1].data, index: frames.length - 1 };
+}
+
+/** Start time (ms) of frame i in the play. */
+export function frameStart(frames: { duration_ms: number }[], i: number): number {
+  return totalDuration(frames.slice(0, i + 1));
+}
+
+/**
+ * Next position implied by the arrows: each movement arrow moves the player
+ * whose cap is nearest its start (within 2 m) to its end; a pass or shot moves
+ * the ball to its end. Arrows are consumed (not copied to the result).
+ */
+export function applyArrows(data: FrameData, reach = 2): FrameData {
+  const tokens = data.tokens.map((t) => ({ ...t }));
+  const moved = new Set<string>();
+  for (const a of data.arrows) {
+    const [x1, y1, x2, y2] = a.points;
+    if (a.kind === "move") {
+      let best: (typeof tokens)[number] | null = null;
+      let bestD = reach;
+      for (const t of tokens) {
+        if (t.kind === "ball" || moved.has(t.id)) continue;
+        const d = Math.hypot(t.x - x1, t.y - y1);
+        if (d <= bestD) {
+          best = t;
+          bestD = d;
+        }
+      }
+      if (best) {
+        best.x = x2;
+        best.y = y2;
+        moved.add(best.id);
+      }
+    } else {
+      const ball = tokens.find((t) => t.kind === "ball");
+      if (ball) {
+        ball.x = x2;
+        ball.y = y2;
+      }
+    }
+  }
+  return { tokens, arrows: [], texts: data.texts, zones: data.zones };
+}

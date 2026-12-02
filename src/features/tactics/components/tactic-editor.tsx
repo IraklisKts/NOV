@@ -9,12 +9,18 @@ import {
   Circle as CircleIcon,
   Copy,
   Download,
+  Maximize2,
+  Minimize2,
   MousePointer2,
   Pause,
   Play,
   Plus,
   Redo2,
+  Repeat,
   Save,
+  SkipBack,
+  SkipForward,
+  Sparkles,
   Square,
   Target,
   Trash2,
@@ -26,7 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Alert, Badge } from "@/components/ui/display";
 import { Input, Select } from "@/components/ui/form-controls";
 import { cn } from "@/lib/utils";
-import { interpolate, type Frame, type FrameData } from "../domain/frame";
+import { applyArrows, frameAt, frameStart, totalDuration, type Frame, type FrameData } from "../domain/frame";
 import { SITUATIONS } from "../domain/presets";
 import type { TacticMeta } from "../schemas";
 import { archiveTactic, duplicateTactic, saveTactic } from "../server/actions";
@@ -44,7 +50,13 @@ const TOOLS: { tool: Tool; icon: typeof MousePointer2 }[] = [
   { tool: "zone", icon: Square },
 ];
 const HISTORY_LIMIT = 60;
+const SPEEDS = [0.5, 1, 1.5, 2];
 
+/**
+ * Tactical board editor. Everyone can move pieces and draw (free practice);
+ * only the author or an admin can save — others keep their version with
+ * "Duplicate". Playback runs on a timeline that can be scrubbed.
+ */
 export function TacticEditor({
   tacticId,
   initialMeta,
@@ -62,6 +74,7 @@ export function TacticEditor({
   const tc = useTranslations();
   const router = useRouter();
   const stageRef = useRef<Konva.Stage | null>(null);
+  const boardWrapRef = useRef<HTMLDivElement>(null);
   const [pending, start] = useTransition();
   const [meta, setMeta] = useState<TacticMeta>(initialMeta);
   const [frames, setFrames] = useState<Frame[]>(initialFrames);
@@ -72,14 +85,31 @@ export function TacticEditor({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const [playback, setPlayback] = useState<FrameData | null>(null);
+
+  // Timeline: when `time` is not null the board shows the animation at that time.
+  const [time, setTime] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [loop, setLoop] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const rafRef = useRef<number | null>(null);
+  // Latest values for the animation loop (synced after each render).
+  const framesRef = useRef(frames);
+  const speedRef = useRef(speed);
+  const loopRef = useRef(loop);
+  useEffect(() => {
+    framesRef.current = frames;
+    speedRef.current = speed;
+    loopRef.current = loop;
+  });
+  const total = totalDuration(frames);
 
   const commit = useCallback(
     (next: Frame[]) => {
       setPast((p) => [...p.slice(-HISTORY_LIMIT + 1), frames]);
       setFuture([]);
       setFrames(next);
+      framesRef.current = next; // so navigation right after a commit sees the new frames
       setDirty(true);
       setMessage(null);
     },
@@ -123,9 +153,84 @@ export function TacticEditor({
     setSelectedId(null);
   }, [selectedId, frames, current, commit]);
 
-  // Keyboard shortcuts (ignored while typing in inputs)
+  // ---------------------------------------------------------------- playback
+  const stop = useCallback(() => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+    setPlaying(false);
+  }, []);
+
+  /** Leaves timeline mode and shows frame i for editing. */
+  const goToFrame = useCallback(
+    (i: number) => {
+      stop();
+      setTime(null);
+      setCurrent(Math.max(0, Math.min(i, framesRef.current.length - 1)));
+      setSelectedId(null);
+    },
+    [stop],
+  );
+
+  /** Plays from `from` ms; stops at `until` (or the end, unless looping). */
+  const playFrom = useCallback(
+    (from: number, until?: number) => {
+      stop();
+      const end = until ?? totalDuration(framesRef.current);
+      if (end <= 0) return;
+      setSelectedId(null);
+      setPlaying(true);
+      let last: number | null = null;
+      let tNow = from;
+      setTime(tNow);
+      const step = (ts: number) => {
+        if (last != null) tNow += (ts - last) * speedRef.current;
+        last = ts;
+        if (tNow >= end) {
+          if (loopRef.current && until == null) {
+            tNow = 0;
+          } else {
+            rafRef.current = null;
+            setPlaying(false);
+            setTime(null);
+            setCurrent(frameAt(framesRef.current, end).index);
+            return;
+          }
+        }
+        setTime(tNow);
+        setCurrent(frameAt(framesRef.current, tNow).index);
+        rafRef.current = requestAnimationFrame(step);
+      };
+      rafRef.current = requestAnimationFrame(step);
+    },
+    [stop],
+  );
+  useEffect(() => stop, [stop]);
+
+  const togglePlay = () => {
+    if (playing) {
+      stop();
+      return;
+    }
+    const from = time != null && time < total ? time : frameStart(frames, current) >= total ? 0 : frameStart(frames, current);
+    playFrom(from);
+  };
+
+  /** Turns the current frame's arrows into the next frame and animates the move. */
+  const animateArrows = () => {
+    const cur = frames[current];
+    if (cur.data.arrows.length === 0) {
+      setMessage({ ok: false, text: t("noArrows") });
+      return;
+    }
+    const nextFrame: Frame = { duration_ms: 1500, caption: null, data: applyArrows(cur.data) };
+    const next = [...frames.slice(0, current + 1), nextFrame, ...frames.slice(current + 1)];
+    commit(next);
+    const startAt = frameStart(next, current);
+    playFrom(startAt, startAt + nextFrame.duration_ms);
+  };
+
+  // ---------------------------------------------------------------- keyboard
   useEffect(() => {
-    if (!canEdit) return;
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return;
@@ -139,67 +244,50 @@ export function TacticEditor({
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
         e.preventDefault();
         redo();
+      } else if (e.key === " " && el.tagName !== "BUTTON") {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.key === "ArrowRight" && !e.ctrlKey) {
+        goToFrame(current + 1);
+      } else if (e.key === "ArrowLeft" && !e.ctrlKey) {
+        goToFrame(current - 1);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [canEdit, selectedId, deleteSelected, undo, redo]);
+  });
 
-  // Warn before leaving with unsaved changes
+  // Unsaved-changes warning (only for those who can save)
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty || !canEdit) return;
     const handler = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
-  }, [dirty]);
+  }, [dirty, canEdit]);
 
-  const stopPlayback = useCallback(() => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = null;
-    setPlayback(null);
+  // Fullscreen
+  useEffect(() => {
+    const onChange = () => setFullscreen(document.fullscreenElement === boardWrapRef.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
-  useEffect(() => stopPlayback, [stopPlayback]);
-
-  const play = () => {
-    if (frames.length < 2) return;
-    setSelectedId(null);
-    let i = 0;
-    let startTs: number | null = null;
-    const step = (ts: number) => {
-      if (startTs == null) startTs = ts;
-      const dur = frames[i + 1].duration_ms;
-      const tt = (ts - startTs) / dur;
-      setPlayback(interpolate(frames[i].data, frames[i + 1].data, Math.min(1, tt)));
-      if (tt >= 1) {
-        i += 1;
-        startTs = ts;
-        setCurrent(i);
-        if (i >= frames.length - 1) {
-          rafRef.current = null;
-          setPlayback(null);
-          return;
-        }
-      }
-      rafRef.current = requestAnimationFrame(step);
-    };
-    setCurrent(0);
-    rafRef.current = requestAnimationFrame(step);
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void boardWrapRef.current?.requestFullscreen?.();
   };
 
+  // ---------------------------------------------------------------- actions
   const addFrame = () => {
     const copy: Frame = structuredClone({ ...frames[current], caption: null });
-    // Arrows describe one step; a new frame starts without them.
     copy.data.arrows = [];
-    const next = [...frames.slice(0, current + 1), copy, ...frames.slice(current + 1)];
-    commit(next);
-    setCurrent(current + 1);
+    commit([...frames.slice(0, current + 1), copy, ...frames.slice(current + 1)]);
+    goToFrame(current + 1);
   };
   const deleteFrame = () => {
     if (frames.length < 2) return;
     commit(frames.filter((_, i) => i !== current));
-    setCurrent(Math.max(0, current - 1));
+    goToFrame(Math.max(0, current - 1));
   };
-
   const save = () =>
     start(async () => {
       const r = await saveTactic(tacticId, meta, frames);
@@ -221,32 +309,25 @@ export function TacticEditor({
     a.download = `${meta.name.replace(/[^\p{L}\p{N}_-]+/gu, "_")}-${current + 1}.png`;
     a.click();
   };
+  const setMetaField = <K extends keyof TacticMeta>(k: K, v: TacticMeta[K]) => {
+    setMeta({ ...meta, [k]: v });
+    setDirty(true);
+  };
 
   const frame = frames[current];
-  const shown = playback ?? frame.data;
+  const shown = time != null ? frameAt(frames, time).data : frame.data;
+  const inTimeline = time != null;
+  const fmt = (ms: number) => (ms / 1000).toFixed(1);
 
   return (
     <div className="flex flex-col gap-3">
       {/* Meta */}
       <div className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr]">
-        <Input
-          aria-label={t("name")}
-          value={meta.name}
-          maxLength={120}
-          disabled={!canEdit}
-          onChange={(e) => {
-            setMeta({ ...meta, name: e.target.value });
-            setDirty(true);
-          }}
-        />
+        <Input aria-label={t("name")} value={meta.name} maxLength={120} onChange={(e) => setMetaField("name", e.target.value)} />
         <Select
           aria-label={t("situation")}
           value={meta.situation}
-          disabled={!canEdit}
-          onChange={(e) => {
-            setMeta({ ...meta, situation: e.target.value as TacticMeta["situation"] });
-            setDirty(true);
-          }}
+          onChange={(e) => setMetaField("situation", e.target.value as TacticMeta["situation"])}
         >
           {SITUATIONS.map((s) => (
             <option key={s} value={s}>
@@ -257,11 +338,7 @@ export function TacticEditor({
         <Select
           aria-label={t("folder")}
           value={meta.folder_id ?? ""}
-          disabled={!canEdit}
-          onChange={(e) => {
-            setMeta({ ...meta, folder_id: e.target.value || null });
-            setDirty(true);
-          }}
+          onChange={(e) => setMetaField("folder_id", e.target.value || null)}
         >
           <option value="">{t("noFolder")}</option>
           {folders.map((f) => (
@@ -274,164 +351,244 @@ export function TacticEditor({
           aria-label={tc("drills.visibility")}
           value={meta.visibility}
           disabled={!canEdit}
-          onChange={(e) => {
-            setMeta({ ...meta, visibility: e.target.value as TacticMeta["visibility"] });
-            setDirty(true);
-          }}
+          onChange={(e) => setMetaField("visibility", e.target.value as TacticMeta["visibility"])}
         >
           <option value="organization">{tc("drills.visibilityOrg")}</option>
           <option value="private">{tc("drills.visibilityPrivate")}</option>
         </Select>
       </div>
 
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label={t("boardLabel")}>
-        {canEdit
-          ? TOOLS.map(({ tool: tl, icon: Icon }) => (
-              <button
-                key={tl}
-                type="button"
-                aria-pressed={tool === tl}
-                title={t(`tool.${tl}`)}
-                aria-label={t(`tool.${tl}`)}
-                onClick={() => setTool(tl)}
-                className={cn(
-                  "flex size-11 items-center justify-center rounded-md border",
-                  tool === tl
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-background hover:bg-surface",
-                  tl === "opp" && tool !== tl && "text-info",
-                  tl === "pass" && "[&_svg]:stroke-[3] [&_svg]:[stroke-dasharray:3_3]",
-                  tl === "shot" && tool !== tl && "text-danger",
-                )}
-              >
-                <Icon className="size-5" />
-              </button>
-            ))
-          : null}
-        <span className="bg-border mx-1 h-8 w-px" />
-        {canEdit ? (
-          <>
-            <Button variant="ghost" size="icon" aria-label={t("undo")} title={t("undo")} disabled={!past.length} onClick={undo}>
-              <Undo2 />
-            </Button>
-            <Button variant="ghost" size="icon" aria-label={t("redo")} title={t("redo")} disabled={!future.length} onClick={redo}>
-              <Redo2 />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("deleteSelected")}
-              title={t("deleteSelected")}
-              disabled={!selectedId}
-              onClick={deleteSelected}
+      {!canEdit ? <Alert tone="info">{t("sandbox")}</Alert> : null}
+
+      <div ref={boardWrapRef} className={cn("flex flex-col gap-3", fullscreen && "bg-background overflow-auto p-4")}>
+        {/* Toolbar */}
+        <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label={t("boardLabel")}>
+          {TOOLS.map(({ tool: tl, icon: Icon }) => (
+            <button
+              key={tl}
+              type="button"
+              aria-pressed={tool === tl}
+              title={t(`tool.${tl}`)}
+              aria-label={t(`tool.${tl}`)}
+              disabled={inTimeline}
+              onClick={() => setTool(tl)}
+              className={cn(
+                "flex size-11 items-center justify-center rounded-md border disabled:opacity-40",
+                tool === tl
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-background hover:bg-surface",
+                tl === "opp" && tool !== tl && "text-info",
+                tl === "pass" && "[&_svg]:[stroke-dasharray:3_3]",
+                tl === "shot" && tool !== tl && "text-danger",
+              )}
             >
-              <Trash2 />
-            </Button>
-          </>
-        ) : null}
-        <Button variant="ghost" size="icon" aria-label={t("exportPng")} title={t("exportPng")} onClick={exportPng}>
-          <Download />
-        </Button>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          {dirty ? <Badge tone="warning">{t("unsaved")}</Badge> : null}
-          <Button variant="secondary" size="sm" disabled={pending} onClick={duplicate}>
-            <Copy aria-hidden /> {t("duplicate")}
-          </Button>
-          {canEdit ? (
-            <Button size="sm" disabled={pending || !meta.name.trim()} onClick={save}>
-              <Save aria-hidden /> {t("save")}
-            </Button>
-          ) : null}
-        </div>
-      </div>
-      {message ? <Alert tone={message.ok ? "success" : "danger"}>{message.text}</Alert> : null}
-      {!canEdit ? <Alert tone="info">{t("readOnly")}</Alert> : null}
-
-      <PoolBoard
-        length={meta.pool_length_m}
-        width={meta.pool_width_m}
-        data={shown}
-        tool={playback ? "select" : tool}
-        readOnly={!canEdit || playback != null}
-        selectedId={selectedId}
-        onSelect={setSelectedId}
-        onChange={updateCurrent}
-        stageRef={stageRef}
-        ariaLabel={t("boardLabel")}
-        textPrompt={t("textPrompt")}
-      />
-      {canEdit ? <p className="text-muted-foreground text-xs">{t("help")}</p> : null}
-
-      {/* Frames */}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant={playback ? "danger" : "default"}
-          size="sm"
-          disabled={frames.length < 2}
-          onClick={() => (playback ? stopPlayback() : play())}
-        >
-          {playback ? <Pause aria-hidden /> : <Play aria-hidden />} {playback ? t("stop") : t("play")}
-        </Button>
-        <ol className="flex flex-wrap gap-1">
-          {frames.map((_, i) => (
-            <li key={i}>
-              <button
-                type="button"
-                aria-current={i === current ? "step" : undefined}
-                onClick={() => {
-                  stopPlayback();
-                  setCurrent(i);
-                  setSelectedId(null);
-                }}
-                className={cn(
-                  "tabular h-9 min-w-9 rounded-md border px-2 text-sm",
-                  i === current ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-surface",
-                )}
-              >
-                {i + 1}
-              </button>
-            </li>
+              <Icon className="size-5" />
+            </button>
           ))}
-        </ol>
-        {canEdit ? (
-          <>
-            <Button variant="secondary" size="sm" onClick={addFrame} disabled={frames.length >= 50}>
-              <Plus aria-hidden /> {t("addFrame")}
+          <span className="bg-border mx-1 h-8 w-px" />
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("undo")}
+            title={t("undo")}
+            disabled={!past.length || inTimeline}
+            onClick={undo}
+          >
+            <Undo2 />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("redo")}
+            title={t("redo")}
+            disabled={!future.length || inTimeline}
+            onClick={redo}
+          >
+            <Redo2 />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("deleteSelected")}
+            title={t("deleteSelected")}
+            disabled={!selectedId || inTimeline}
+            onClick={deleteSelected}
+          >
+            <Trash2 />
+          </Button>
+          <Button variant="ghost" size="icon" aria-label={t("exportPng")} title={t("exportPng")} onClick={exportPng}>
+            <Download />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={fullscreen ? t("exitFullscreen") : t("fullscreen")}
+            title={fullscreen ? t("exitFullscreen") : t("fullscreen")}
+            onClick={toggleFullscreen}
+          >
+            {fullscreen ? <Minimize2 /> : <Maximize2 />}
+          </Button>
+          <Button variant="secondary" size="sm" title={t("animateArrowsHelp")} disabled={inTimeline} onClick={animateArrows}>
+            <Sparkles aria-hidden /> {t("animateArrows")}
+          </Button>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {dirty && canEdit ? <Badge tone="warning">{t("unsaved")}</Badge> : null}
+            <Button variant="secondary" size="sm" disabled={pending} onClick={duplicate}>
+              <Copy aria-hidden /> {t("duplicate")}
             </Button>
-            <Button variant="ghost" size="sm" onClick={deleteFrame} disabled={frames.length < 2}>
-              {t("deleteFrame")}
-            </Button>
-          </>
-        ) : null}
-      </div>
-      <div className="grid gap-2 sm:grid-cols-[3fr_1fr]">
-        <Input
-          aria-label={t("caption")}
-          placeholder={`${t("frame", { n: current + 1 })} — ${t("caption")}`}
-          value={frame.caption ?? ""}
-          maxLength={200}
-          disabled={!canEdit}
-          onChange={(e) => {
-            setFrames(frames.map((f, i) => (i === current ? { ...f, caption: e.target.value || null } : f)));
-            setDirty(true);
-          }}
+            {canEdit ? (
+              <Button size="sm" disabled={pending || !meta.name.trim()} onClick={save}>
+                <Save aria-hidden /> {t("save")}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+        {message ? <Alert tone={message.ok ? "success" : "danger"}>{message.text}</Alert> : null}
+
+        <PoolBoard
+          length={meta.pool_length_m}
+          width={meta.pool_width_m}
+          data={shown}
+          tool={inTimeline ? "select" : tool}
+          readOnly={inTimeline}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          onChange={updateCurrent}
+          stageRef={stageRef}
+          ariaLabel={t("boardLabel")}
+          textPrompt={t("textPrompt")}
         />
-        <Input
-          aria-label={t("duration")}
-          type="number"
-          min={0.3}
-          max={10}
-          step={0.1}
-          value={frame.duration_ms / 1000}
-          disabled={!canEdit || current === 0}
-          onChange={(e) => {
-            const ms = Math.round(Math.min(10, Math.max(0.3, Number(e.target.value) || 1.5)) * 1000);
-            setFrames(frames.map((f, i) => (i === current ? { ...f, duration_ms: ms } : f)));
-            setDirty(true);
-          }}
-        />
+
+        {/* Playback */}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("prevStep")}
+            title={t("prevStep")}
+            disabled={current === 0 && !inTimeline}
+            onClick={() => goToFrame(current - 1)}
+          >
+            <SkipBack />
+          </Button>
+          <Button size="sm" variant={playing ? "danger" : "default"} disabled={frames.length < 2} onClick={togglePlay}>
+            {playing ? <Pause aria-hidden /> : <Play aria-hidden />} {playing ? t("stop") : t("play")}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("nextStep")}
+            title={t("nextStep")}
+            disabled={current >= frames.length - 1 && !inTimeline}
+            onClick={() => goToFrame(inTimeline ? current : current + 1)}
+          >
+            <SkipForward />
+          </Button>
+          <input
+            type="range"
+            aria-label={t("timeline")}
+            min={0}
+            max={Math.max(1, total)}
+            step={10}
+            value={time ?? frameStart(frames, current)}
+            disabled={frames.length < 2}
+            onChange={(e) => {
+              stop();
+              const v = Number(e.target.value);
+              setTime(v);
+              setCurrent(frameAt(frames, v).index);
+            }}
+            onPointerUp={() => {
+              if (time == null) return;
+              // Snap to the nearest frame to continue editing
+              const starts = frames.map((_, i) => frameStart(frames, i));
+              const nearest = starts.reduce((best, s, i) => (Math.abs(s - time) < Math.abs(starts[best] - time) ? i : best), 0);
+              goToFrame(nearest);
+            }}
+            className="min-w-40 flex-1 accent-[var(--primary)]"
+          />
+          <span className="tabular text-muted-foreground w-24 text-xs">
+            {t("seconds", { now: fmt(time ?? frameStart(frames, current)), total: fmt(total) })}
+          </span>
+          <Select aria-label={t("speed")} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="h-9 w-20">
+            {SPEEDS.map((s) => (
+              <option key={s} value={s}>
+                {s}×
+              </option>
+            ))}
+          </Select>
+          <button
+            type="button"
+            aria-pressed={loop}
+            aria-label={t("loop")}
+            title={t("loop")}
+            onClick={() => setLoop(!loop)}
+            className={cn(
+              "flex size-9 items-center justify-center rounded-md border",
+              loop ? "border-primary bg-primary text-primary-foreground" : "border-border",
+            )}
+          >
+            <Repeat className="size-4" />
+          </button>
+        </div>
+
+        {/* Frames */}
+        <div className="flex flex-wrap items-center gap-2">
+          <ol className="flex flex-wrap gap-1">
+            {frames.map((f, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  aria-current={i === current ? "step" : undefined}
+                  title={f.caption ?? t("frame", { n: i + 1 })}
+                  onClick={() => goToFrame(i)}
+                  className={cn(
+                    "tabular h-9 min-w-9 rounded-md border px-2 text-sm",
+                    i === current ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-surface",
+                  )}
+                >
+                  {i + 1}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <Button variant="secondary" size="sm" onClick={addFrame} disabled={frames.length >= 50 || inTimeline}>
+            <Plus aria-hidden /> {t("addFrame")}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={deleteFrame} disabled={frames.length < 2 || inTimeline}>
+            {t("deleteFrame")}
+          </Button>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-[3fr_1fr]">
+          <Input
+            aria-label={t("caption")}
+            placeholder={`${t("frame", { n: current + 1 })} — ${t("caption")}`}
+            value={frame.caption ?? ""}
+            maxLength={200}
+            onChange={(e) => {
+              setFrames(frames.map((f, i) => (i === current ? { ...f, caption: e.target.value || null } : f)));
+              setDirty(true);
+            }}
+          />
+          <Input
+            aria-label={t("duration")}
+            type="number"
+            min={0.3}
+            max={10}
+            step={0.1}
+            value={frame.duration_ms / 1000}
+            disabled={current === 0}
+            onChange={(e) => {
+              const ms = Math.round(Math.min(10, Math.max(0.3, Number(e.target.value) || 1.5)) * 1000);
+              setFrames(frames.map((f, i) => (i === current ? { ...f, duration_ms: ms } : f)));
+              setDirty(true);
+            }}
+          />
+        </div>
+        {frame.caption && inTimeline ? <p className="text-center text-sm font-medium">{frame.caption}</p> : null}
+        <p className="text-muted-foreground text-xs">{t("help")}</p>
       </div>
+
       {canEdit ? (
         <div>
           <Button

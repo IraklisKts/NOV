@@ -6,6 +6,8 @@ import { Badge, EmptyState, PageHeader } from "@/components/ui/display";
 import { Select } from "@/components/ui/form-controls";
 import { getUserContext } from "@/lib/auth/context";
 import { getFolders, getTactics } from "@/features/tactics/server/queries";
+import { TacticPreview } from "@/features/tactics/components/tactic-preview";
+import { frameDataSchema } from "@/features/tactics/domain/frame";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("tactics"))("title") };
@@ -53,6 +55,21 @@ export default async function TacticsPage({ searchParams }: { searchParams: Prom
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {tactics.map((tc) => (
             <li key={tc.id} className="border-border hover:border-primary flex flex-col gap-2 rounded-md border p-3">
+              <Link href={`/tactics/${tc.id}`} aria-hidden tabIndex={-1}>
+                <TacticPreview
+                  label={tc.name}
+                  length={Number(tc.pool_length_m) === 30 ? 30 : 25}
+                  frames={[...(tc.frames ?? [])]
+                    .sort((a, b) => a.position - b.position)
+                    .map((f) => {
+                      const d = frameDataSchema.safeParse(f.data);
+                      return {
+                        duration_ms: f.duration_ms,
+                        data: d.success ? d.data : { tokens: [], arrows: [], texts: [], zones: [] },
+                      };
+                    })}
+                />
+              </Link>
               <Link href={`/tactics/${tc.id}`} className="font-medium hover:underline">
                 {tc.name}
               </Link>

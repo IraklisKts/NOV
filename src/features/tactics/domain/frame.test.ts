@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { frameDataSchema, interpolate, nextCap, type FrameData } from "./frame";
+import { applyArrows, frameAt, frameDataSchema, frameStart, interpolate, nextCap, totalDuration, type FrameData } from "./frame";
 import { presetFrame, SITUATIONS } from "./presets";
 
 describe("tactical frames", () => {
@@ -60,5 +60,60 @@ describe("tactical frames", () => {
       frameDataSchema.safeParse({ tokens: Array.from({ length: 31 }, (_, i) => ({ id: `t${i}`, kind: "own", x: 0, y: 0 })) })
         .success,
     ).toBe(false);
+  });
+});
+
+describe("playback timeline", () => {
+  const f = (x: number, duration_ms = 1000) => ({
+    duration_ms,
+    data: { tokens: [{ id: "a", kind: "own" as const, cap: 2, x, y: 0 }], arrows: [], texts: [], zones: [] },
+  });
+  const frames = [f(0), f(10, 1000), f(20, 2000)];
+
+  it("computes total length and frame start times", () => {
+    expect(totalDuration(frames)).toBe(3000);
+    expect(frameStart(frames, 0)).toBe(0);
+    expect(frameStart(frames, 1)).toBe(1000);
+    expect(frameStart(frames, 2)).toBe(3000);
+  });
+
+  it("returns the interpolated board at any time", () => {
+    expect(frameAt(frames, 0).data.tokens[0].x).toBe(0);
+    expect(frameAt(frames, 500).data.tokens[0].x).toBeCloseTo(5);
+    expect(frameAt(frames, 500).index).toBe(1);
+    expect(frameAt(frames, 2000).data.tokens[0].x).toBeCloseTo(15);
+    expect(frameAt(frames, 99_999).data.tokens[0].x).toBe(20);
+  });
+});
+
+describe("applyArrows", () => {
+  it("moves the nearest player along a movement arrow and the ball along a pass", () => {
+    const next = applyArrows({
+      tokens: [
+        { id: "p2", kind: "own", cap: 2, x: 0, y: 0 },
+        { id: "p3", kind: "own", cap: 3, x: 5, y: 0 },
+        { id: "ball", kind: "ball", cap: null, x: 5, y: 0 },
+      ],
+      arrows: [
+        { id: "m", kind: "move", points: [0.5, 0.3, 3, 4] },
+        { id: "p", kind: "pass", points: [5, 0, 3, 4] },
+      ],
+      texts: [],
+      zones: [],
+    });
+    expect(next.tokens.find((t) => t.id === "p2")).toMatchObject({ x: 3, y: 4 });
+    expect(next.tokens.find((t) => t.id === "p3")).toMatchObject({ x: 5, y: 0 });
+    expect(next.tokens.find((t) => t.id === "ball")).toMatchObject({ x: 3, y: 4 });
+    expect(next.arrows).toEqual([]);
+  });
+
+  it("ignores movement arrows that start far from any player", () => {
+    const data = {
+      tokens: [{ id: "p2", kind: "own" as const, cap: 2, x: 0, y: 0 }],
+      arrows: [{ id: "m", kind: "move" as const, points: [9, 9, 1, 1] }],
+      texts: [],
+      zones: [],
+    };
+    expect(applyArrows(data).tokens[0]).toMatchObject({ x: 0, y: 0 });
   });
 });
