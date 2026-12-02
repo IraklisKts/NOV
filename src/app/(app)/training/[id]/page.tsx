@@ -7,6 +7,8 @@ import { getUserContext } from "@/lib/auth/context";
 import { getSession, getSessionAttendance, getSessionNotes } from "@/features/training/server/queries";
 import { AttendanceList } from "@/features/training/components/attendance-list";
 import { AddNoteForm, SessionStatusControls } from "@/features/training/components/session-controls";
+import { getDrillOptions, getSessionBlocks, getTemplates } from "@/features/training/planner/queries";
+import { SessionPlan } from "@/features/training/planner/session-plan";
 
 export default async function SessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,9 +18,13 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
 
   const access = ctx.teamSeasons.find((ts) => ts.id === session.team_season_id);
   const canCoach = Boolean(access?.canCoach);
-  const [rows, notes] = await Promise.all([
+  const orgId = access?.organizationId ?? ctx.organizations[0]?.id ?? "";
+  const [rows, notes, blocks, drills, templates] = await Promise.all([
     getSessionAttendance(session.id, session.team_season_id, session.starts_at),
     getSessionNotes(session.id),
+    getSessionBlocks(session.id),
+    canCoach ? getDrillOptions(orgId) : Promise.resolve([]),
+    canCoach ? getTemplates(orgId) : Promise.resolve([]),
   ]);
 
   const start = new Date(session.starts_at);
@@ -75,6 +81,18 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           <SessionStatusControls sessionId={session.id} status={session.status} inSeries={Boolean(session.series_id)} />
         </div>
       ) : null}
+
+      <Card className="mb-6">
+        <CardTitle>{t("planner.title")}</CardTitle>
+        <SessionPlan
+          sessionId={session.id}
+          initialBlocks={blocks}
+          drills={drills}
+          templates={templates.map((tp) => ({ id: tp.id, name: tp.name }))}
+          canEdit={canCoach && session.status !== "cancelled"}
+          sessionMinutes={Math.round((end.getTime() - start.getTime()) / 60000)}
+        />
+      </Card>
 
       <Card className="mb-6">
         <CardTitle>{t("training.attendance")}</CardTitle>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { ChevronLeft, ChevronRight, Download, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardList, Download, Plus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, EmptyState, PageHeader } from "@/components/ui/display";
 import { getUserContext } from "@/lib/auth/context";
@@ -37,6 +37,9 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
         description={`${ts.teamName} · ${ts.seasonName}`}
         actions={
           <>
+            <ButtonLink href="/training/plans" variant="secondary">
+              <ClipboardList aria-hidden /> {t("planner.templates")}
+            </ButtonLink>
             <ButtonLink href={`/training/export?week=${week.days[0]}`} variant="secondary" prefetch={false}>
               <Download aria-hidden /> {t("training.exportAttendance")}
             </ButtonLink>

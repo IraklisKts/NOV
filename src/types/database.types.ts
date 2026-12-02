@@ -553,6 +553,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"plan_blocks": {
+                  Row: {
+                    "drill_id": string | null,"id": string,"minutes": number,"notes": string | null,"plan_id": string,"position": number,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "drill_id"?: string | null,"id"?: string,"minutes": number,"notes"?: string | null,"plan_id": string,"position": number,"title": string
+                  }
+                  Update: {
+                    "drill_id"?: string | null,"id"?: string,"minutes"?: number,"notes"?: string | null,"plan_id"?: string,"position"?: number,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plan_blocks_drill_id_fkey"
+      columns: ["drill_id"]
+isOneToOne: false
+      referencedRelation: "drills"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plan_blocks_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "training_plans"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"platform_admins": {
                   Row: {
                     "created_at": string,"created_by": string | null,"user_id": string
@@ -610,6 +636,44 @@ isOneToOne: true
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"session_blocks": {
+                  Row: {
+                    "drill_id": string | null,"id": string,"minutes": number,"notes": string | null,"organization_id": string,"position": number,"session_id": string,"team_season_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "drill_id"?: string | null,"id"?: string,"minutes": number,"notes"?: string | null,"organization_id"?: string,"position": number,"session_id": string,"team_season_id"?: string,"title": string
+                  }
+                  Update: {
+                    "drill_id"?: string | null,"id"?: string,"minutes"?: number,"notes"?: string | null,"organization_id"?: string,"position"?: number,"session_id"?: string,"team_season_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "session_blocks_drill_id_fkey"
+      columns: ["drill_id"]
+isOneToOne: false
+      referencedRelation: "drills"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "session_blocks_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "session_blocks_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "training_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "session_blocks_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
       referencedColumns: ["id"]
     }
                   ]
@@ -797,6 +861,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"training_plans": {
+                  Row: {
+                    "created_at": string,"description": string | null,"id": string,"name": string,"organization_id": string,"owner_id": string | null,"updated_at": string,"visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"name": string,"organization_id": string,"owner_id"?: string | null,"updated_at"?: string,"visibility"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string,"organization_id"?: string,"owner_id"?: string | null,"updated_at"?: string,"visibility"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "training_plans_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_plans_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"training_series": {
                   Row: {
                     "created_at": string,"created_by": string | null,"end_time": string,"id": string,"objectives": string | null,"organization_id": string,"start_time": string,"starts_on": string,"team_season_id": string,"title": string | null,"until": string,"updated_at": string,"venue_id": string | null,"weekdays": (number)[]
@@ -943,7 +1033,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "cancel_series_from":
+            "apply_plan_to_session":
+{ Args: { "p_plan_id": string,"p_session_id": string }; Returns: number
+                           },
+"cancel_series_from":
 { Args: { "p_from": string,"p_series_id": string }; Returns: number
                            },
 "create_athlete_with_assignment":
@@ -972,6 +1065,12 @@ isOneToOne: false
                            },
 "save_match_plan":
 { Args: { "p_match_id": string,"p_opponent_notes": string,"p_players": Json,"p_pre_match_notes": string }; Returns: string
+                           },
+"save_session_blocks":
+{ Args: { "p_blocks": Json,"p_session_id": string }; Returns: number
+                           },
+"save_training_plan":
+{ Args: { "p_blocks": Json,"p_description": string,"p_id": string,"p_name": string,"p_organization_id": string,"p_visibility": string }; Returns: string
                            },
 "validate_match_plan":
 { Args: { "p_plan_id": string }; Returns: Json
