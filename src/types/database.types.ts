@@ -715,6 +715,90 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tactic_folders": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"organization_id": string,"owner_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"organization_id": string,"owner_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"organization_id"?: string,"owner_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tactic_folders_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tactic_folders_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tactic_frames": {
+                  Row: {
+                    "caption": string | null,"data": NonNullable<Json>,"duration_ms": number,"id": string,"position": number,"tactic_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "caption"?: string | null,"data": NonNullable<Json>,"duration_ms"?: number,"id"?: string,"position": number,"tactic_id": string
+                  }
+                  Update: {
+                    "caption"?: string | null,"data"?: NonNullable<Json>,"duration_ms"?: number,"id"?: string,"position"?: number,"tactic_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tactic_frames_tactic_id_fkey"
+      columns: ["tactic_id"]
+isOneToOne: false
+      referencedRelation: "tactics"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tactics": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"description": string | null,"duplicated_from_id": string | null,"folder_id": string | null,"id": string,"name": string,"organization_id": string,"owner_id": string | null,"pool_length_m": number,"pool_width_m": number,"schema_version": number,"situation": string,"updated_at": string,"visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"description"?: string | null,"duplicated_from_id"?: string | null,"folder_id"?: string | null,"id"?: string,"name": string,"organization_id": string,"owner_id"?: string | null,"pool_length_m"?: number,"pool_width_m"?: number,"schema_version"?: number,"situation"?: string,"updated_at"?: string,"visibility"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"description"?: string | null,"duplicated_from_id"?: string | null,"folder_id"?: string | null,"id"?: string,"name"?: string,"organization_id"?: string,"owner_id"?: string | null,"pool_length_m"?: number,"pool_width_m"?: number,"schema_version"?: number,"situation"?: string,"updated_at"?: string,"visibility"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tactics_duplicated_from_id_fkey"
+      columns: ["duplicated_from_id"]
+isOneToOne: false
+      referencedRelation: "tactics"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tactics_folder_id_fkey"
+      columns: ["folder_id"]
+isOneToOne: false
+      referencedRelation: "tactic_folders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tactics_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tactics_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"team_seasons": {
                   Row: {
                     "created_at": string,"default_venue_id": string | null,"id": string,"label": string | null,"organization_id": string,"season_id": string,"team_id": string,"updated_at": string
@@ -1068,6 +1152,9 @@ isOneToOne: false
                            },
 "save_session_blocks":
 { Args: { "p_blocks": Json,"p_session_id": string }; Returns: number
+                           },
+"save_tactic":
+{ Args: { "p_frames": Json,"p_id": string,"p_meta": Json,"p_organization_id": string }; Returns: string
                            },
 "save_training_plan":
 { Args: { "p_blocks": Json,"p_description": string,"p_id": string,"p_name": string,"p_organization_id": string,"p_visibility": string }; Returns: string
