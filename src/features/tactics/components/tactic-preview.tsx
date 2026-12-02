@@ -82,8 +82,8 @@ export function TacticPreview({
       ))}
       {data?.tokens.map((tok) => {
         const isBall = tok.kind === "ball";
-        const fill = isBall ? "#ffd600" : tok.kind.endsWith("gk") ? "#d32f2f" : tok.kind === "own" ? "#ffffff" : "#0b2a5b";
-        const textFill = tok.kind === "own" ? "#0b2a5b" : "#fff";
+        const fill = isBall ? "#ffd600" : tok.kind.endsWith("gk") ? "#d32f2f" : tok.kind === "own" ? "#ffffff" : "#211452";
+        const textFill = tok.kind === "own" ? "#211452" : "#fff";
         return (
           <g key={tok.id} style={{ transform: `translate(${X(tok.x)}px, ${Y(tok.y)}px)`, transition }}>
             <circle r={isBall ? 0.32 : 0.6} fill={fill} stroke={isBall ? "#7a5d00" : "#fff"} strokeWidth={0.08} />

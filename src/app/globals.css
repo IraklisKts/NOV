@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
-/* Design tokens — docs/06-design-system.md §2. Neutral navy palette until the
-   club confirms official colours. */
+/* Design tokens — docs/06-design-system.md §2. Club colours from the NOV
+   crest: navy #211452 and red #E30613 (red is reserved for brand accents and
+   danger states). */
 :root {
   --background: #ffffff;
   --surface: #f5f7fa;
   --border: #e2e8f0;
   --foreground: #0f172a;
   --muted-foreground: #5b6779;
-  --primary: #0b2a5b;
+  --primary: #211452;
   --primary-foreground: #ffffff;
-  --primary-deep: #071c3d;
+  --primary-deep: #170e3b;
+  --brand-red: #e30613;
   --accent: #0ea5b7;
   --success: #15803d;
   --warning: #b45309;
@@ -26,9 +28,10 @@
     --border: #1e2a44;
     --foreground: #e6ebf5;
     --muted-foreground: #93a0b8;
-    --primary: #4c7fd9;
+    --primary: #8f86f0;
     --primary-foreground: #0b1220;
-    --primary-deep: #071c3d;
+    --primary-deep: #120a30;
+    --brand-red: #ff3b47;
     --accent: #22c3d6;
     --success: #22c55e;
     --warning: #f59e0b;
@@ -47,6 +50,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-deep: var(--primary-deep);
+  --color-brand-red: var(--brand-red);
   --color-accent: var(--accent);
   --color-success: var(--success);
   --color-warning: var(--warning);

@@ -15,10 +15,14 @@ npm install
 npx supabase start          # first run pulls Docker images (several GB)
 Copy-Item .env.example .env.local
 npx supabase status -o env  # copy ANON_KEY and SERVICE_ROLE_KEY into .env.local
-npm run dev                 # http://localhost:3000
+npm run dev                 # http://nov-waterpolo.localhost:3000 (or http://localhost:3000)
 ```
 
 `npx supabase start` applies all migrations in `supabase/migrations` and loads `supabase/seed.sql`.
+
+## Local address
+
+The app is reachable at **http://nov-waterpolo.localhost:3000**. Browsers resolve every `*.localhost` name to this computer, and the Next.js dev server accepts `localhost` subdomains, so no hosts-file change is needed. Auth redirects (sign-in links, invitations) use this address (`NEXT_PUBLIC_SITE_URL`, `supabase/config.jsonc` → `site_url`). A real domain (e.g. a club subdomain) is configured only when a hosted environment exists.
 
 ## Synthetic development accounts (local only)
 

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { LogOut } from "lucide-react";
 import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
@@ -32,9 +33,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
       <aside className="bg-primary-deep hidden w-64 shrink-0 flex-col gap-6 p-4 text-white lg:flex print:hidden">
-        <div>
-          <p className="text-lg font-semibold">{t("app.name")}</p>
-          <p className="text-xs text-white/60">{t("app.tagline")}</p>
+        <div className="flex items-center gap-3">
+          <Image
+            src="/brand/nov-logo.png"
+            alt={t("app.logoAlt")}
+            width={52}
+            height={52}
+            priority
+            className="rounded-full bg-white p-0.5"
+          />
+          <div>
+            <p className="text-lg leading-tight font-semibold">{t("app.name")}</p>
+            <p className="text-xs text-white/60">{t("app.tagline")}</p>
+          </div>
         </div>
         <TeamSeasonSwitcher options={options} activeId={ctx.activeTeamSeason?.id ?? null} />
         <nav aria-label={t("nav.menu")} className="flex-1">
@@ -62,7 +73,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       {/* Mobile / tablet top bar */}
       <header className="bg-primary-deep flex items-center justify-between gap-3 px-4 py-3 text-white lg:hidden print:hidden">
-        <p className="font-semibold">{t("app.name")}</p>
+        <p className="flex items-center gap-2 font-semibold">
+          <Image
+            src="/brand/nov-logo.png"
+            alt={t("app.logoAlt")}
+            width={36}
+            height={36}
+            className="rounded-full bg-white p-0.5"
+          />
+          {t("app.name")}
+        </p>
         <div className="w-48">
           <TeamSeasonSwitcher options={options} activeId={ctx.activeTeamSeason?.id ?? null} />
         </div>

@@ -18,8 +18,8 @@ const COLORS = {
   two: "#e53935", // 2 m line
   five: "#fdd835", // 5 m line
   six: "#43a047", // 6 m line
-  own: { fill: "#ffffff", stroke: "#0b2a5b", text: "#0b2a5b" },
-  opp: { fill: "#0b2a5b", stroke: "#ffffff", text: "#ffffff" },
+  own: { fill: "#ffffff", stroke: "#211452", text: "#211452" },
+  opp: { fill: "#211452", stroke: "#ffffff", text: "#ffffff" },
   gk: { fill: "#d32f2f", stroke: "#ffffff", text: "#ffffff" },
   ball: "#ffd600",
   arrow: { move: "#ffffff", pass: "#ffd600", shot: "#ff5252" },

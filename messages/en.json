@@ -2,7 +2,8 @@
   "app": {
     "name": "NOV Water Polo",
     "tagline": "Team & performance management",
-    "syntheticBanner": "Development environment — synthetic data only"
+    "syntheticBanner": "Development environment — synthetic data only",
+    "logoAlt": "Nautical Club of Vouliagmeni crest"
   },
   "nav": {
     "dashboard": "Dashboard",

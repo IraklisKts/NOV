@@ -6,7 +6,7 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 3000,
-      "url": "http://localhost:3000"
+      "url": "http://nov-waterpolo.localhost:3000"
     }
   ]
 }
