@@ -1,0 +1,185 @@
+import Link from "next/link";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { CalendarPlus, Trophy, UserPlus } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
+import { Badge, Card, CardTitle, EmptyState, PageHeader, StatCard } from "@/components/ui/display";
+import { getUserContext } from "@/lib/auth/context";
+import { createClient } from "@/lib/supabase/server";
+import { getRoster } from "@/features/athletes/server/queries";
+import { getAttendanceRecords, getSessionsBetween } from "@/features/training/server/queries";
+import { getMatches } from "@/features/matches/server/queries";
+import { attendanceRate } from "@/features/training/domain/attendance";
+
+export async function generateMetadata() {
+  return { title: (await getTranslations("dashboard"))("title") };
+}
+
+export default async function DashboardPage() {
+  const [t, format, ctx] = await Promise.all([getTranslations(), getFormatter(), getUserContext()]);
+  const ts = ctx.activeTeamSeason;
+  if (!ts) {
+    return (
+      <>
+        <PageHeader title={t("dashboard.welcome", { name: ctx.fullName })} />
+        <EmptyState title={t("dashboard.noTeam")} />
+      </>
+    );
+  }
+
+  const now = new Date();
+  const in14 = new Date(now.getTime() + 14 * 86400_000).toISOString();
+  const ago30 = new Date(now.getTime() - 30 * 86400_000).toISOString();
+  const supabase = await createClient();
+
+  const [roster, sessions, matches, attendance, staffRes] = await Promise.all([
+    getRoster(ts.id),
+    getSessionsBetween(ts.id, now.toISOString(), in14),
+    getMatches(ts.id),
+    getAttendanceRecords(ts.id, ago30, now.toISOString()),
+    supabase.from("team_staff").select("role, ends_on, user:profiles(full_name)").eq("team_season_id", ts.id).is("ends_on", null),
+  ]);
+
+  const upcomingSessions = sessions.filter((s) => s.status === "scheduled").slice(0, 5);
+  const upcomingMatches = matches.filter((m) => new Date(m.starts_at) >= now && m.status === "scheduled").slice(0, 3);
+  const results = matches
+    .filter((m) => m.status === "finished" && m.own_score != null)
+    .slice(-3)
+    .reverse();
+  const counts = { present: 0, late: 0, absent: 0, excused: 0 };
+  for (const a of attendance) if (a.session?.status !== "cancelled") counts[a.status] += 1;
+  const rate = attendanceRate(counts);
+  const nextSession = upcomingSessions[0];
+  const nextMatch = upcomingMatches[0];
+
+  return (
+    <>
+      <PageHeader
+        title={t("dashboard.welcome", { name: ctx.fullName.split(" ")[0] })}
+        description={`${ts.teamName} · ${ts.seasonName}`}
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label={t("dashboard.athletes")} value={roster.filter((r) => r.athlete.status !== "left_club").length} />
+        <StatCard
+          label={t("dashboard.nextSession")}
+          value={nextSession ? format.dateTime(new Date(nextSession.starts_at), "weekday") : t("common.none")}
+          hint={nextSession ? format.dateTime(new Date(nextSession.starts_at), "time") : t("dashboard.noUpcoming")}
+        />
+        <StatCard
+          label={t("dashboard.nextMatch")}
+          value={nextMatch ? format.dateTime(new Date(nextMatch.starts_at), "weekday") : t("common.none")}
+          hint={nextMatch ? (nextMatch.opponent?.short_name ?? nextMatch.opponent?.club_name) : t("dashboard.noUpcoming")}
+        />
+        <StatCard
+          label={t("dashboard.attendance30")}
+          value={rate.rate == null ? t("common.none") : format.number(rate.rate, { style: "percent" })}
+          hint={rate.rate == null ? t("dashboard.noData") : `${rate.attended}/${rate.total}`}
+        />
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardTitle>{t("dashboard.upcomingSessions")}</CardTitle>
+          {upcomingSessions.length === 0 ? (
+            <p className="text-muted-foreground text-sm">{t("dashboard.noUpcoming")}</p>
+          ) : (
+            <ul className="divide-border flex flex-col divide-y">
+              {upcomingSessions.map((s) => (
+                <li key={s.id}>
+                  <Link
+                    href={`/training/${s.id}`}
+                    className="hover:text-primary flex items-center justify-between gap-3 py-2 text-sm"
+                  >
+                    <span className="tabular">
+                      {format.dateTime(new Date(s.starts_at), "weekday")} · {format.dateTime(new Date(s.starts_at), "time")}–
+                      {format.dateTime(new Date(s.ends_at), "time")}
+                    </span>
+                    <span className="text-muted-foreground truncate">{s.title ?? s.venue?.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card>
+          <CardTitle>{t("dashboard.quickActions")}</CardTitle>
+          <div className="flex flex-col gap-2">
+            {ts.canCoach ? (
+              <ButtonLink href="/training/new" variant="secondary">
+                <CalendarPlus aria-hidden /> {t("dashboard.newSession")}
+              </ButtonLink>
+            ) : null}
+            {ts.canManage ? (
+              <>
+                <ButtonLink href="/matches/new" variant="secondary">
+                  <Trophy aria-hidden /> {t("dashboard.newMatch")}
+                </ButtonLink>
+                <ButtonLink href="/athletes/new" variant="secondary">
+                  <UserPlus aria-hidden /> {t("dashboard.newAthlete")}
+                </ButtonLink>
+              </>
+            ) : null}
+          </div>
+          <CardTitle className="mt-6">{t("team.staff")}</CardTitle>
+          <ul className="flex flex-col gap-1 text-sm">
+            {(staffRes.data ?? []).map((s, i) => (
+              <li key={i}>
+                {s.user?.full_name} · <span className="text-muted-foreground">{t(`staffRole.${s.role}`)}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <CardTitle>{t("dashboard.upcomingMatches")}</CardTitle>
+          {upcomingMatches.length === 0 ? (
+            <p className="text-muted-foreground text-sm">{t("dashboard.noUpcoming")}</p>
+          ) : (
+            <ul className="divide-border flex flex-col divide-y">
+              {upcomingMatches.map((m) => {
+                const plan = m.plans?.[0]?.status;
+                return (
+                  <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                    <Link href={`/matches/${m.id}`} className="hover:text-primary">
+                      <span className="tabular">{format.dateTime(new Date(m.starts_at), "dateTime")}</span> · {t("matches.vs")}{" "}
+                      {m.opponent?.short_name ?? m.opponent?.club_name}
+                    </Link>
+                    <Link href={`/matches/${m.id}/prepare`}>
+                      <Badge tone={plan === "final" ? "success" : plan ? "info" : "warning"}>
+                        {plan ? t(`prep.${plan}`) : t("matches.noPlan")}
+                      </Badge>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+
+        <Card>
+          <CardTitle>{t("dashboard.recentResults")}</CardTitle>
+          {results.length === 0 ? (
+            <p className="text-muted-foreground text-sm">{t("dashboard.noData")}</p>
+          ) : (
+            <ul className="flex flex-col gap-2 text-sm">
+              {results.map((m) => (
+                <li key={m.id} className="flex items-center justify-between gap-2">
+                  <Link href={`/matches/${m.id}`} className="hover:text-primary truncate">
+                    {m.opponent?.short_name ?? m.opponent?.club_name}
+                  </Link>
+                  <Badge
+                    tone={m.own_score! > m.opponent_score! ? "success" : m.own_score! < m.opponent_score! ? "danger" : "neutral"}
+                    className="tabular"
+                  >
+                    {m.own_score} – {m.opponent_score}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+    </>
+  );
+}

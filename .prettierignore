@@ -1,0 +1,5 @@
+.next
+node_modules
+src/types/database.types.ts
+supabase/.temp
+package-lock.json

@@ -1,0 +1,38 @@
+"use client";
+
+import { useTransition } from "react";
+import { useTranslations } from "next-intl";
+import { selectTeamSeason } from "../actions";
+
+type Option = { id: string; label: string };
+
+export function TeamSeasonSwitcher({ options, activeId }: { options: Option[]; activeId: string | null }) {
+  const t = useTranslations("nav");
+  const [pending, startTransition] = useTransition();
+
+  if (options.length === 0) {
+    return <p className="text-xs text-white/70">{t("noTeamSeason")}</p>;
+  }
+
+  return (
+    <label className="flex flex-col gap-1 text-xs text-white/70">
+      {t("teamSeason")}
+      <select
+        className="h-10 rounded-md border border-white/20 bg-white/10 px-2 text-sm text-white disabled:opacity-60 [&>option]:text-black"
+        value={activeId ?? undefined}
+        disabled={pending || options.length < 2}
+        onChange={(e) => {
+          const fd = new FormData();
+          fd.set("teamSeasonId", e.target.value);
+          startTransition(() => selectTeamSeason(fd));
+        }}
+      >
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}

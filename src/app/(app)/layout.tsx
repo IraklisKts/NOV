@@ -1,0 +1,77 @@
+import { getTranslations } from "next-intl/server";
+import { LogOut } from "lucide-react";
+import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
+import { NavLinks, type NavItem } from "@/features/shell/components/nav-links";
+import { TeamSeasonSwitcher } from "@/features/shell/components/team-season-switcher";
+import { setLocale, signOut } from "@/features/shell/actions";
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const ctx = await getUserContext();
+  const t = await getTranslations();
+  const isProduction = process.env.NEXT_PUBLIC_APP_ENV === "production";
+
+  const items: NavItem[] = [
+    { href: "/dashboard", label: t("nav.dashboard"), icon: "dashboard" },
+    { href: "/training", label: t("nav.training"), icon: "training" },
+    { href: "/matches", label: t("nav.matches"), icon: "matches" },
+    { href: "/athletes", label: t("nav.athletes"), icon: "athletes" },
+  ];
+  if (isOrgAdmin(ctx)) items.push({ href: "/admin", label: t("nav.admin"), icon: "admin" });
+  items.push({ href: "/settings", label: t("nav.settings"), icon: "settings" });
+
+  const options = ctx.teamSeasons.map((ts) => ({ id: ts.id, label: `${ts.teamName} · ${ts.seasonName}` }));
+  const otherLocale = ctx.locale === "el" ? "en" : "el";
+
+  return (
+    <div className="flex min-h-dvh flex-col lg:flex-row">
+      <aside className="bg-primary-deep hidden w-64 shrink-0 flex-col gap-6 p-4 text-white lg:flex">
+        <div>
+          <p className="text-lg font-semibold">{t("app.name")}</p>
+          <p className="text-xs text-white/60">{t("app.tagline")}</p>
+        </div>
+        <TeamSeasonSwitcher options={options} activeId={ctx.activeTeamSeason?.id ?? null} />
+        <nav aria-label={t("nav.menu")} className="flex-1">
+          <NavLinks items={items} />
+        </nav>
+        <div className="flex flex-col gap-2 border-t border-white/10 pt-4 text-sm">
+          <p className="truncate text-white/80" title={ctx.fullName}>
+            {ctx.fullName}
+          </p>
+          <div className="flex items-center justify-between">
+            <form action={setLocale}>
+              <input type="hidden" name="locale" value={otherLocale} />
+              <button className="rounded px-2 py-1 text-xs text-white/80 hover:bg-white/10" aria-label={t("nav.language")}>
+                {otherLocale === "en" ? "EN" : "ΕΛ"}
+              </button>
+            </form>
+            <form action={signOut}>
+              <button className="flex items-center gap-1 rounded px-2 py-1 text-xs text-white/80 hover:bg-white/10">
+                <LogOut className="size-4" aria-hidden /> {t("nav.signOut")}
+              </button>
+            </form>
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile / tablet top bar */}
+      <header className="bg-primary-deep flex items-center justify-between gap-3 px-4 py-3 text-white lg:hidden">
+        <p className="font-semibold">{t("app.name")}</p>
+        <div className="w-48">
+          <TeamSeasonSwitcher options={options} activeId={ctx.activeTeamSeason?.id ?? null} />
+        </div>
+      </header>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {!isProduction ? (
+          <div className="bg-warning/15 text-warning px-4 py-1 text-center text-xs">{t("app.syntheticBanner")}</div>
+        ) : null}
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-6">{children}</main>
+      </div>
+
+      {/* Mobile bottom navigation */}
+      <nav aria-label={t("nav.menu")} className="border-border bg-background fixed inset-x-0 bottom-0 border-t lg:hidden">
+        <NavLinks items={items.filter((i) => i.icon !== "admin")} orientation="horizontal" />
+      </nav>
+    </div>
+  );
+}

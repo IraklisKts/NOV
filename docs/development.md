@@ -1,0 +1,74 @@
+# Development guide
+
+## Prerequisites
+
+- Node.js ≥ 20.9 (developed on 20.19), npm 10
+- Docker Desktop (runs the local Supabase stack)
+- Git
+
+> **OneDrive note.** The project currently lives in a OneDrive folder. `node_modules` and `.next` contain tens of thousands of files and make OneDrive sync (and installs/builds) very slow. Recommended: move the repository to a non-synced folder (e.g. `C:\dev\nov-polo`) and rely on Git for backup.
+
+## First run
+
+```powershell
+npm install
+npx supabase start          # first run pulls Docker images (several GB)
+Copy-Item .env.example .env.local
+npx supabase status -o env  # copy ANON_KEY and SERVICE_ROLE_KEY into .env.local
+npm run dev                 # http://localhost:3000
+```
+
+`npx supabase start` applies all migrations in `supabase/migrations` and loads `supabase/seed.sql`.
+
+## Synthetic development accounts (local only)
+
+All seed data is **fictional**. The `.test` domain is reserved and never receives email. Local emails (invitations, sign-in links) arrive in Mailpit at http://127.0.0.1:54324.
+
+| Account | Role | Notes |
+|---------|------|-------|
+| `super.admin@example.test` | SUPER_ADMIN (platform) | developer |
+| `club.admin@example.test` | CLUB_ADMIN, NOV | placeholder until the club designates its admin |
+| `head.coach@example.test` | HEAD_COACH, Κορασίδες 2026-27 | placeholder for Isidora |
+| `assistant.coach@example.test` | ASSISTANT_COACH, Κορασίδες 2026-27 | placeholder |
+
+Shared local password: `NovPolo-dev-2026` (defined in `supabase/seed.sql`; local stack only, never used anywhere else).
+
+## Everyday commands
+
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | Next.js dev server |
+| `npm run typecheck` | `tsc --noEmit` (strict) |
+| `npm run lint` | ESLint (includes the service-role import restriction) |
+| `npm test` | Vitest unit tests (domain logic, dates, CSV, i18n key parity) |
+| `npm run test:db` | pgTAP tests in `supabase/tests` (RLS & business rules) against the local DB |
+| `npm run check` | all of the above |
+| `npm run db:reset` | drop local DB, re-apply migrations, re-seed |
+| `npm run db:types` | regenerate `src/types/database.types.ts` after a migration |
+| `npx supabase migration new <name>` | create a new migration file |
+
+## Working rules
+
+- **Every schema change is a migration** in `supabase/migrations`, followed by `npm run db:types`. Never edit a migration after it has been merged.
+- **Every new table**: RLS enabled, policies per command, pgTAP tests for at least head coach / assistant / other team / other organisation / anonymous.
+- **No hardcoded user-facing text**: add keys to both `messages/el.json` and `messages/en.json` (a unit test checks they match).
+- **No real athlete data** anywhere until the club's written approval (see docs/00-README.md, Q1).
+- **No new athlete fields** without a club decision (data minimisation, docs/01-prd.md §5.B).
+- Competition rules and age eligibility are **data** (competitions table); never hardcode roster sizes, periods, caps or birth years.
+- The service-role key is only for `src/features/admin/server/actions.ts` (ESLint enforces it).
+
+## Project layout
+
+```
+src/app/(auth)/…            login, auth/confirm (email links), auth/set-password
+src/app/(app)/…             authenticated pages (dashboard, training, matches, athletes, admin, settings)
+src/features/<feature>/     components/, server/ (queries.ts, actions.ts), domain/ (pure logic + tests), schemas.ts
+src/components/ui/          shadcn-style primitives (owned in repo)
+src/lib/                    supabase clients, auth context, dates, csv, utils
+src/i18n/                   next-intl config (cookie-based locale, Greek default)
+messages/el.json, en.json   all UI text
+supabase/migrations/        versioned SQL (schema, RLS, triggers, RPCs)
+supabase/seed.sql           synthetic data (local/staging only)
+supabase/tests/             pgTAP tests
+supabase/templates/         auth email templates (Greek, token_hash links)
+```

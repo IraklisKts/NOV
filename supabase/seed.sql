@@ -1,0 +1,223 @@
+-- =============================================================================
+-- SYNTHETIC DEVELOPMENT DATA — LOCAL / STAGING ONLY. NEVER RUN IN PRODUCTION.
+--
+-- Pilot: NOV, one season, one team (Κορασίδες). All athletes, opponents and
+-- rule values are fictional. Accounts use the reserved .test domain and a
+-- shared local-only password documented in docs/development.md.
+-- =============================================================================
+
+do $$
+declare
+  dev_password constant text := 'NovPolo-dev-2026';
+
+  u_super     constant uuid := '00000000-0000-4000-8000-000000000001';
+  u_admin     constant uuid := '00000000-0000-4000-8000-000000000002';
+  u_head      constant uuid := '00000000-0000-4000-8000-000000000003';
+  u_assistant constant uuid := '00000000-0000-4000-8000-000000000004';
+
+  v_org     constant uuid := '10000000-0000-4000-8000-000000000001';
+  v_dept    constant uuid := '10000000-0000-4000-8000-000000000002';
+  v_season  constant uuid := '10000000-0000-4000-8000-000000000003';
+  v_age     constant uuid := '10000000-0000-4000-8000-000000000004';
+  v_venue   constant uuid := '10000000-0000-4000-8000-000000000005';
+  v_team    constant uuid := '10000000-0000-4000-8000-000000000006';
+  v_ts      constant uuid := '10000000-0000-4000-8000-000000000007';
+  v_league  constant uuid := '10000000-0000-4000-8000-000000000008';
+  v_friendly constant uuid := '10000000-0000-4000-8000-000000000009';
+
+  r record;
+  v_athlete uuid;
+  v_opponents uuid[] := array[]::uuid[];
+  v_opp uuid;
+  v_match uuid;
+  v_plan_players jsonb := '[]'::jsonb;
+  i int := 0;
+begin
+  perform setseed(0.42); -- deterministic random attendance
+
+  -- ---------------------------------------------------------------- accounts
+  for r in
+    select * from (values
+      (u_super,     'super.admin@example.test',     'Super admin (συνθετικός)'),
+      (u_admin,     'club.admin@example.test',      'Διαχειριστής ομίλου (συνθετικός)'),
+      (u_head,      'head.coach@example.test',      'Ισιδώρα — προπονήτρια (συνθετικός)'),
+      (u_assistant, 'assistant.coach@example.test', 'Βοηθός προπονήτρια (συνθετικός)')
+    ) as t(id, email, full_name)
+  loop
+    insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                            raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                            confirmation_token, email_change, email_change_token_new, recovery_token)
+    values ('00000000-0000-0000-0000-000000000000', r.id, 'authenticated', 'authenticated', r.email,
+            extensions.crypt(dev_password, extensions.gen_salt('bf')), now(),
+            '{"provider":"email","providers":["email"]}', jsonb_build_object('full_name', r.full_name, 'locale', 'el'),
+            now(), now(), '', '', '', '');
+    insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (gen_random_uuid(), r.id, r.id::text,
+            jsonb_build_object('sub', r.id::text, 'email', r.email, 'email_verified', true),
+            'email', now(), now(), now());
+  end loop;
+
+  insert into public.platform_admins (user_id) values (u_super);
+
+  -- ---------------------------------------------------------- organisation
+  insert into public.organizations (id, name, name_en, short_name, slug)
+  values (v_org, 'Ναυτικός Όμιλος Βουλιαγμένης', 'Nautical Club of Vouliagmeni', 'ΝΟΒ', 'nov');
+  insert into public.departments (id, organization_id, name, name_en)
+  values (v_dept, v_org, 'Τμήμα υδατοσφαίρισης', 'Water polo department');
+
+  insert into public.organization_members (organization_id, user_id, role) values
+    (v_org, u_admin, 'club_admin'),
+    (v_org, u_head, 'member'),
+    (v_org, u_assistant, 'member');
+
+  insert into public.seasons (id, organization_id, name, starts_on, ends_on, status)
+  values (v_season, v_org, '2026-27', '2026-09-01', '2027-06-30', 'active');
+
+  insert into public.age_groups (id, organization_id, code, name_el, name_en, gender_scope, description, sort_order)
+  values (v_age, v_org, 'KORASIDES', 'Κορασίδες', 'Korasides (girls)', 'female', 'Κορίτσια 15–17 (περιγραφικό, όχι κανόνας)', 10);
+
+  insert into public.venues (id, organization_id, name, address, pool_length_m, pool_width_m, is_home)
+  values (v_venue, v_org, 'Κολυμβητήριο ΝΟΒ (συνθετικό)', 'Συνθετική διεύθυνση', 25, 20, true);
+
+  insert into public.teams (id, organization_id, department_id, name, name_en, short_name, gender, age_group_id, color)
+  values (v_team, v_org, v_dept, 'Κορασίδες', 'Korasides', 'ΚΟΡ', 'female', v_age, '#0EA5B7');
+
+  insert into public.team_seasons (id, organization_id, team_id, season_id, default_venue_id)
+  values (v_ts, v_org, v_team, v_season, v_venue);
+
+  insert into public.team_staff (team_season_id, user_id, role, starts_on, organization_id) values
+    (v_ts, u_head, 'head_coach', '2026-09-01', v_org),
+    (v_ts, u_assistant, 'assistant_coach', '2026-09-01', v_org);
+
+  -- ---------------------------------------------------------------- athletes
+  for r in
+    select * from (values
+      ('Δανάη',     'Αλεξίου',      date '2010-03-14', 'goalkeeper'::public.playing_position, 1),
+      ('Ελπίδα',    'Βασιλείου',    date '2011-07-02', 'goalkeeper',     13),
+      ('Μυρτώ',     'Γεωργαντά',    date '2009-11-21', 'goalkeeper',     15),
+      ('Ιφιγένεια', 'Δημάκη',       date '2010-01-09', 'centre_forward',  2),
+      ('Ναταλία',   'Ευαγγέλου',    date '2009-05-30', 'centre_forward',  7),
+      ('Ραφαέλα',   'Ζαχαρίου',     date '2010-08-18', 'centre_back',     3),
+      ('Σοφία',     'Ηλιοπούλου',   date '2011-02-26', 'centre_back',     9),
+      ('Θεοπίστη',  'Θεοδωρίδου',   date '2010-06-11', 'driver',          4),
+      ('Κλεοπάτρα', 'Ιωαννίδου',    date '2009-09-03', 'driver',          5),
+      ('Λυδία',     'Καραγιάννη',   date '2011-04-15', 'driver',          6),
+      ('Μελίνα',    'Λαμπράκη',     date '2010-12-01', 'wing',            8),
+      ('Νεφέλη',    'Μαυρίδου',     date '2010-10-27', 'wing',           10),
+      ('Ξανθή',     'Νικολάου',     date '2011-01-19', 'wing',           11),
+      ('Ολυμπία',   'Ξενάκη',       date '2009-08-08', 'utility',        12),
+      ('Πηνελόπη',  'Οικονόμου',    date '2010-05-22', 'utility',        14),
+      ('Ρόδω',      'Παπαδοπούλου', date '2011-09-12', 'driver',         16),
+      ('Σταυρούλα', 'Ρήγα',         date '2010-02-05', 'wing',           17),
+      ('Τερψιχόρη', 'Σταματίου',    date '2009-12-17', 'centre_back',    18)
+    ) as t(first_name, last_name, dob, pos, cap)
+  loop
+    v_athlete := gen_random_uuid();
+    insert into public.athletes (id, organization_id, first_name, last_name, date_of_birth, position, default_cap_number,
+                                 status, created_by)
+    values (v_athlete, v_org, r.first_name, r.last_name, r.dob, r.pos, r.cap,
+            case when r.cap = 17 then 'injured'::public.athlete_status else 'active' end, u_head);
+    insert into public.athlete_team_assignments (athlete_id, team_season_id, roster_role, cap_number, starts_on, organization_id)
+    values (v_athlete, v_ts, 'regular', r.cap, '2026-09-01', v_org);
+  end loop;
+
+  -- ---------------------------------------------------------------- training
+  perform public.create_training_series(v_ts, array[1,2,4,5]::smallint[], '2026-09-07', '2027-06-18',
+                                        '18:00', '20:00', v_venue, 'Προπόνηση', 'Τεχνική, κολύμβηση, τακτική');
+
+  update public.training_sessions set status = 'completed' where team_season_id = v_ts and ends_at < now();
+  update public.training_sessions set status = 'cancelled', is_series_exception = true
+   where team_season_id = v_ts and (starts_at at time zone 'Europe/Athens')::date = '2026-10-28'; -- national holiday
+
+  -- attendance for completed sessions (as the assistant coach, for audit realism)
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', u_assistant, 'role', 'authenticated')::text, true);
+  with base as (
+    select s.id as sid, a.athlete_id as aid, random() as r1, random() as r2
+    from public.training_sessions s
+    cross join public.athlete_team_assignments a
+    where s.team_season_id = v_ts and s.status = 'completed' and a.team_season_id = v_ts
+  ), graded as (
+    select sid, aid,
+           case when r1 < 0.82 then 'present'::public.attendance_status
+                when r2 < 0.35 then 'late'
+                when r2 < 0.65 then 'excused'
+                else 'absent' end as status,
+           r2
+    from base
+  )
+  insert into public.training_attendance (session_id, athlete_id, status, minutes_late, organization_id, team_season_id)
+  select sid, aid, status, case when status = 'late' then 5 + floor(r2 * 40)::int end, v_org, v_ts
+  from graded;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------------------ competitions
+  insert into public.competitions (id, organization_id, season_id, name, level, gender, birth_year_from, birth_year_to,
+                                   roster_min, roster_max, field_players, periods, period_seconds, overtime_rule,
+                                   shootout_shooters, timeouts_per_team, cap_number_min, cap_number_max, goalkeeper_caps, rules_notes)
+  values (v_league, v_org, v_season, 'Πρωτάθλημα Κορασίδων (συνθετικό)', 'youth', 'female', 2009, 2011,
+          7, 13, 6, 4, 420, 'penalty_shootout', 5, 2, 1, 15, '{1,13}',
+          'SYNTHETIC — confirm all rules with the club before real use.');
+
+  insert into public.competitions (id, organization_id, season_id, name, level, gender,
+                                   roster_min, roster_max, field_players, periods, period_seconds, overtime_rule,
+                                   cap_number_min, cap_number_max, goalkeeper_caps, rules_notes)
+  values (v_friendly, v_org, v_season, 'Φιλικοί αγώνες (συνθετικό)', 'friendly', 'female',
+          7, 15, 6, 4, 420, 'none', 1, 20, '{1,13}', 'SYNTHETIC — friendly matches, relaxed roster.');
+
+  -- --------------------------------------------------------------- opponents
+  for r in
+    select * from (values
+      ('Ναυτικός Όμιλος Ακτής', 'Ν.Ο. Ακτής', 'Ακτή'),
+      ('Αθλητικός Όμιλος Λιμένος', 'Α.Ο. Λιμένος', 'Λιμένας'),
+      ('Όμιλος Φιλάθλων Πευκών', 'Ο.Φ. Πευκών', 'Πεύκα'),
+      ('Κολυμβητικός Σύλλογος Αμμουδιάς', 'Κ.Σ. Αμμουδιάς', 'Αμμουδιά')
+    ) as t(club, short, city)
+  loop
+    v_opp := gen_random_uuid();
+    insert into public.opponents (id, organization_id, club_name, team_name, short_name, city, country, notes)
+    values (v_opp, v_org, r.club || ' (συνθετικός)', 'Κορασίδες', r.short, r.city, 'GR', null);
+    v_opponents := v_opponents || v_opp;
+  end loop;
+
+  -- ----------------------------------------------------------------- matches
+  for i in 0..7 loop
+    v_match := gen_random_uuid();
+    insert into public.matches (id, organization_id, team_season_id, opponent_id, competition_id, round_label, starts_at,
+                                venue_id, venue_text, is_home, status, own_score, opponent_score, created_by)
+    values (
+      v_match, v_org, v_ts, v_opponents[(i % 4) + 1],
+      case when i = 3 then v_friendly else v_league end,
+      case when i = 3 then null else 'Αγωνιστική ' || (i + 1) end,
+      (date '2026-10-03' + (i * 14) + time '17:00') at time zone 'Europe/Athens',
+      case when i % 2 = 0 then v_venue end,
+      case when i % 2 = 1 then 'Κολυμβητήριο αντιπάλου' end,
+      i % 2 = 0,
+      case when (date '2026-10-03' + (i * 14)) < current_date then 'finished'::public.match_status else 'scheduled' end,
+      case when (date '2026-10-03' + (i * 14)) < current_date then 8 + (i % 4) end,
+      case when (date '2026-10-03' + (i * 14)) < current_date then 5 + ((i * 3) % 6) end,
+      u_head
+    );
+  end loop;
+
+  -- One upcoming league match with a draft preparation plan
+  select m.id into v_match from public.matches m
+   where m.team_season_id = v_ts and m.status = 'scheduled' and m.competition_id = v_league
+   order by m.starts_at limit 1;
+
+  if v_match is not null then
+    select jsonb_agg(jsonb_build_object(
+             'athlete_id', a.id,
+             'cap_number', a.default_cap_number,
+             'is_starter', a.default_cap_number in (1, 2, 3, 4, 5, 6, 7),
+             'is_goalkeeper', a.position = 'goalkeeper'))
+      into v_plan_players
+    from public.athletes a
+    where a.organization_id = v_org and a.default_cap_number <= 13 and a.status = 'active';
+
+    perform public.save_match_plan(v_match,
+      'Συνθετικές σημειώσεις: έμφαση στην άμυνα ζώνης και στις αντεπιθέσεις.',
+      'Συνθετικός αντίπαλος: γρήγορες αντεπιθέσεις, δυνατό κέντρο.',
+      v_plan_players);
+  end if;
+end;
+$$;
