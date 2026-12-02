@@ -1,8 +1,11 @@
--- Admin rights require an aal2 (MFA-verified) session.
+-- Admin rights require an aal2 (MFA-verified) session when the platform switch is ON.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(9);
+select plan(11);
+
+-- Enforcement is tested with the platform switch ON.
+update platform_settings set value = 'true' where key = 'require_admin_mfa';
 
 insert into auth.users (instance_id, id, aud, role, email) values
   ('00000000-0000-0000-0000-000000000000', 'b4000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'mfa.admin@example.test'),
@@ -45,6 +48,16 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"b4000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
 select ok((select count(*) from organizations) >= 1, 'aal2 super admin sees organisations');
+reset role;
+
+-- Switch OFF (pilot default): password-only admins have admin rights.
+update platform_settings set value = 'false' where key = 'require_admin_mfa';
+select set_config('request.jwt.claims', '{"sub":"b4000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}', true);
+set local role authenticated;
+select is((select count(*) from athletes), 1::bigint, 'with MFA switched off, aal1 admin has admin access');
+select results_eq(
+  $$ with u as (update platform_settings set value = 'true' returning 1) select count(*)::int from u $$,
+  $$ values (0) $$, 'the MFA switch cannot be changed from the app');
 reset role;
 
 select * from finish();

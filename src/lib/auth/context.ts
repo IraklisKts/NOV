@@ -49,7 +49,7 @@ export const getUserContext = cache(async (): Promise<UserContext> => {
 
   const today = new Date().toISOString().slice(0, 10);
 
-  const [profileRes, superRes, membershipsRes, teamSeasonsRes, staffRes] = await Promise.all([
+  const [profileRes, superRes, membershipsRes, teamSeasonsRes, staffRes, mfaSettingRes] = await Promise.all([
     supabase.from("profiles").select("full_name, locale").eq("id", userId).single(),
     supabase.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle(),
     supabase
@@ -62,12 +62,16 @@ export const getUserContext = cache(async (): Promise<UserContext> => {
       .select("id, organization_id, team:teams(id, name), season:seasons(id, name, status, starts_on)")
       .order("created_at"),
     supabase.from("team_staff").select("team_season_id, role, ends_on").eq("user_id", userId),
+    supabase.from("platform_settings").select("value").eq("key", "require_admin_mfa").maybeSingle(),
   ]);
 
   // Admin rights count only in an MFA-verified session (aal2), mirroring app.is_org_admin in the database.
   const mfaVerified = claimsData?.claims?.aal === "aal2";
+  // Platform switch (platform_settings.require_admin_mfa); OFF during the synthetic-data pilot.
+  const mfaSwitchOn = mfaSettingRes.data?.value === true;
+  const adminAssuranceOk = !mfaSwitchOn || mfaVerified;
   const hasAdminRole = Boolean(superRes.data) || (membershipsRes.data ?? []).some((m) => m.role === "club_admin");
-  const isSuperAdmin = Boolean(superRes.data) && mfaVerified;
+  const isSuperAdmin = Boolean(superRes.data) && adminAssuranceOk;
 
   const organizations = (membershipsRes.data ?? [])
     .filter((m) => m.organization)
@@ -75,7 +79,7 @@ export const getUserContext = cache(async (): Promise<UserContext> => {
       id: m.organization!.id,
       name: m.organization!.name,
       shortName: m.organization!.short_name,
-      isAdmin: isSuperAdmin || (m.role === "club_admin" && mfaVerified),
+      isAdmin: isSuperAdmin || (m.role === "club_admin" && adminAssuranceOk),
       settings: (m.organization!.settings ?? {}) as Record<string, unknown>,
     }));
   const adminOrgs = new Set(organizations.filter((o) => o.isAdmin).map((o) => o.id));
@@ -114,7 +118,7 @@ export const getUserContext = cache(async (): Promise<UserContext> => {
     fullName: profileRes.data?.full_name ?? "",
     locale: profileRes.data?.locale === "en" ? "en" : "el",
     isSuperAdmin,
-    mfaRequired: hasAdminRole && !mfaVerified,
+    mfaRequired: hasAdminRole && !adminAssuranceOk,
     mfaVerified,
     organizations,
     teamSeasons,
