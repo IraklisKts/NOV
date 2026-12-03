@@ -414,3 +414,14 @@ cross join (values
   (4, 'Διπλό παιχνίδι', 30, null, null),
   (5, 'Αποθεραπεία', 10, null, 'Χαλαρό κολύμπι και διατάσεις.')
 ) as b(pos, title, minutes, drill, notes);
+
+-- ------------------------------------------------------------------ ergometric targets (synthetic club standards)
+insert into public.ergo_targets (test_id, age_group_id, target_value, basic_value)
+select et.id, tm.age_group_id, x.target, x.basic
+from public.teams tm
+join public.ergo_tests et on et.organization_id = tm.organization_id
+join (values
+  ('swim_25_free', 14.80, 15.60), ('swim_50_free', 32.50, 34.50), ('swim_200_free', 155.00, 165.00),
+  ('water_jump', 45, 40), ('shot_velocity', 50, 46)
+) as x(code, target, basic) on x.code = et.code
+where tm.name = 'Κορασίδες';

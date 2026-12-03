@@ -6,8 +6,16 @@ import { Select } from "@/components/ui/form-controls";
 import { getUserContext } from "@/lib/auth/context";
 import { athensToday } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import { getErgoSessions, getErgoTests, getRosterOn, getSeasonResults } from "@/features/ergometrics/server/queries";
-import { bestOf, formatValue, improvement, mean } from "@/features/ergometrics/domain/values";
+import {
+  getErgoSessions,
+  getErgoTests,
+  getRosterOn,
+  getSeasonResults,
+  getTargets,
+  getTeamAgeGroup,
+} from "@/features/ergometrics/server/queries";
+import { bestOf, formatValue, improvement, mean, targetLevel } from "@/features/ergometrics/domain/values";
+import { LEVEL_TINT } from "@/features/ergometrics/components/level-legend";
 import { ProgressChart, type Series } from "@/features/ergometrics/components/progress-chart";
 
 export async function generateMetadata() {
@@ -16,7 +24,11 @@ export async function generateMetadata() {
 
 const isUuid = (v?: string) => (v && /^[0-9a-f-]{36}$/i.test(v) ? v : undefined);
 
-export default async function ErgometricsPage({ searchParams }: { searchParams: Promise<{ test?: string; athlete?: string }> }) {
+export default async function ErgometricsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ test?: string; athlete?: string; vs?: string }>;
+}) {
   const [t, format, locale, ctx, sp] = await Promise.all([
     getTranslations(),
     getFormatter(),
@@ -27,17 +39,20 @@ export default async function ErgometricsPage({ searchParams }: { searchParams: 
   const ts = ctx.activeTeamSeason;
   if (!ts) return <EmptyState title={t("dashboard.noTeam")} />;
 
-  const [sessions, tests, results, roster] = await Promise.all([
+  const [sessions, tests, results, roster, ageGroup] = await Promise.all([
     getErgoSessions(ts.id),
     getErgoTests(ts.organizationId, true),
     getSeasonResults(ts.id),
     getRosterOn(ts.id, athensToday()),
+    getTeamAgeGroup(ts.id),
   ]);
+  const targets = await getTargets(ageGroup?.id);
   const testName = (x: { name_el: string; name_en: string }) => (locale === "en" ? x.name_en : x.name_el);
   const testedIds = new Set(results.map((r) => r.test_id));
   const testedTests = tests.filter((x) => testedIds.has(x.id));
   const test = testedTests.find((x) => x.id === isUuid(sp.test)) ?? testedTests[0];
   const athleteId = isUuid(sp.athlete);
+  const vsId = athleteId ? isUuid(sp.vs) : undefined;
   const fmtDate = (d: string) => format.dateTime(new Date(`${d}T12:00:00Z`), { day: "numeric", month: "short" });
 
   const actions = (
@@ -80,15 +95,15 @@ export default async function ErgometricsPage({ searchParams }: { searchParams: 
         )!,
       })),
     };
-    const athleteSeries: Series[] = athleteId
-      ? [
-          {
-            label: names.get(athleteId)?.name ?? t("ergo.athlete"),
-            color: "#e30613",
-            points: (byAthlete.get(athleteId) ?? []).map((r) => ({ date: r.test_date, value: r.value })),
-          },
-        ]
-      : [];
+    const target = targets[test.id];
+    const picked: [string, string][] = [];
+    if (athleteId) picked.push([athleteId, "#e30613"]);
+    if (vsId && vsId !== athleteId) picked.push([vsId, "#2563eb"]);
+    const athleteSeries: Series[] = picked.map(([id, color]) => ({
+      label: names.get(id)?.name ?? t("ergo.athlete"),
+      color,
+      points: (byAthlete.get(id) ?? []).map((r) => ({ date: r.test_date, value: r.value })),
+    }));
     const table = [...byAthlete.entries()]
       .map(([id, list]) => {
         const first = list[0].value;
@@ -115,6 +130,7 @@ export default async function ErgometricsPage({ searchParams }: { searchParams: 
     const meanChange =
       latestMean != null && prevMean != null ? improvement(latestMean, prevMean, test.better, test.decimals) : null;
     const improvedCount = table.filter((r) => (r.change ?? 0) > 0).length;
+    const atTargetCount = target ? table.filter((r) => targetLevel(r.latest, target, test.better) === "target").length : 0;
 
     progress = (
       <Card>
@@ -136,13 +152,25 @@ export default async function ErgometricsPage({ searchParams }: { searchParams: 
                 </option>
               ))}
             </Select>
+            {athleteId ? (
+              <Select name="vs" defaultValue={vsId ?? ""} aria-label={t("ergo.compareWith")} className="h-9 w-56">
+                <option value="">{t("ergo.compareNone")}</option>
+                {roster
+                  .filter((a) => a.id !== athleteId)
+                  .map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {t("ergo.compareWith")}: {a.name}
+                    </option>
+                  ))}
+              </Select>
+            ) : null}
             <Button type="submit" variant="secondary" size="sm" className="h-9">
               {t("common.search")}
             </Button>
           </form>
         </div>
 
-        <div className="mb-4 grid gap-3 sm:grid-cols-3">
+        <div className={cn("mb-4 grid gap-3", target ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
           <StatCard label={t("ergo.latestAverage")} value={fmt(latestMean)} hint={latestDate ? fmtDate(latestDate) : undefined} />
           <StatCard
             label={t("ergo.vsPrevious")}
@@ -162,6 +190,13 @@ export default async function ErgometricsPage({ searchParams }: { searchParams: 
             value={`${improvedCount}/${table.filter((r) => r.change != null).length}`}
             hint={t("ergo.improvedHint")}
           />
+          {target ? (
+            <StatCard
+              label={t("ergo.atTarget")}
+              value={`${atTargetCount}/${table.length}`}
+              hint={`${t("ergo.targetShort")} ${fmt(target.target)}`}
+            />
+          ) : null}
         </div>
 
         <ProgressChart
@@ -170,6 +205,7 @@ export default async function ErgometricsPage({ searchParams }: { searchParams: 
           format={(v) => fmt(v)}
           formatDate={fmtDate}
           label={`${t("ergo.progress")}: ${testName(test)}`}
+          reference={target ? { value: target.target, label: t("ergo.targetLine") } : undefined}
         />
         <p className="text-muted-foreground mt-1 flex flex-wrap gap-4 text-xs">
           {[teamMean, teamBest, ...athleteSeries].map((s) => (
@@ -194,15 +230,22 @@ export default async function ErgometricsPage({ searchParams }: { searchParams: 
             </thead>
             <tbody>
               {table.map((r, i) => (
-                <tr key={r.id} className={cn(r.id === athleteId && "bg-surface")}>
+                <tr key={r.id} className={cn((r.id === athleteId || r.id === vsId) && "bg-surface")}>
                   <Td className="tabular">{i + 1}</Td>
                   <Td>
-                    <Link href={`/ergometrics?test=${test.id}&athlete=${r.id}`} className="hover:underline">
+                    <Link
+                      href={
+                        athleteId && athleteId !== r.id
+                          ? `/ergometrics?test=${test.id}&athlete=${athleteId}&vs=${r.id}`
+                          : `/ergometrics?test=${test.id}&athlete=${r.id}`
+                      }
+                      className="hover:underline"
+                    >
                       {r.name}
                     </Link>
                   </Td>
                   <Td className="tabular text-right font-semibold">{fmt(r.best)}</Td>
-                  <Td className="tabular text-right">
+                  <Td className={cn("tabular text-right", target && LEVEL_TINT[targetLevel(r.latest, target, test.better)!])}>
                     {fmt(r.latest)} <span className="text-muted-foreground text-xs">({fmtDate(r.latestDate)})</span>
                   </Td>
                   <Td

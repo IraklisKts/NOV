@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { Better, Unit } from "../domain/values";
+import type { Better, Target, Unit } from "../domain/values";
 
 export type ErgoTest = {
   id: string;
@@ -170,4 +170,32 @@ export async function getPriorResults(athleteIds: string[], tests: { id: string;
     priorBest[k] = b == null ? v : better.get(r.test_id) === "lower" ? Math.min(b, v) : Math.max(b, v);
   }
   return { previous, priorBest };
+}
+
+/** Age group of a team season (targets are set per age group). */
+export async function getTeamAgeGroup(teamSeasonId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("team_seasons")
+    .select("team:teams(age_group:age_groups(id, name_el, name_en))")
+    .eq("id", teamSeasonId)
+    .maybeSingle();
+  return data?.team?.age_group ?? null;
+}
+
+/** Targets of one age group, keyed by test id. */
+export async function getTargets(ageGroupId: string | null | undefined): Promise<Record<string, Target>> {
+  if (!ageGroupId) return {};
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("ergo_targets")
+    .select("test_id, target_value, basic_value")
+    .eq("age_group_id", ageGroupId);
+  if (error) throw error;
+  return Object.fromEntries(
+    (data ?? []).map((r) => [
+      r.test_id,
+      { target: Number(r.target_value), basic: r.basic_value == null ? null : Number(r.basic_value) },
+    ]),
+  );
 }

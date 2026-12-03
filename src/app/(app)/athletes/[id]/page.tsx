@@ -8,8 +8,10 @@ import { getAthlete, getAthleteAttendanceSummary, getAthleteHistory } from "@/fe
 import { AthleteForm } from "@/features/athletes/components/athlete-form";
 import { ArchiveButton, EndAssignmentButton } from "@/features/athletes/components/athlete-actions";
 import { attendanceRate } from "@/features/training/domain/attendance";
-import { getAthleteResults } from "@/features/ergometrics/server/queries";
-import { bestOf, formatValue, improvement } from "@/features/ergometrics/domain/values";
+import { getAthleteResults, getTargets, getTeamAgeGroup } from "@/features/ergometrics/server/queries";
+import { bestOf, formatValue, improvement, targetLevel } from "@/features/ergometrics/domain/values";
+import { LEVEL_TINT, LevelLegend } from "@/features/ergometrics/components/level-legend";
+import { cn } from "@/lib/utils";
 
 export default async function AthletePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -50,6 +52,12 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
   const currentAssignments = history.filter((h) => !h.ends_on);
   const canEdit = admin || currentAssignments.some((h) => ctx.teamSeasons.find((ts) => ts.id === h.team_season?.id)?.canManage);
   const rate = attendanceRate(attendance);
+  // Targets of the athlete's current team (the active one if she is on it).
+  const ergoTeam =
+    currentAssignments.find((h) => h.team_season?.id === ctx.activeTeamSeason?.id)?.team_season?.id ??
+    currentAssignments[0]?.team_season?.id;
+  const targets = ergoTeam && ergoByTest.length ? await getTargets((await getTeamAgeGroup(ergoTeam))?.id) : {};
+  const hasTargets = ergoByTest.some((x) => targets[x.test.id]);
 
   return (
     <>
@@ -154,7 +162,14 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
               {ergoByTest.map(({ test, latest, best, delta }) => (
                 <tr key={test.id}>
                   <Td>{locale === "en" ? test.name_en : test.name_el}</Td>
-                  <Td className="tabular text-right">{formatValue(latest.value, test.unit, test.decimals, locale)}</Td>
+                  <Td
+                    className={cn(
+                      "tabular text-right",
+                      targets[test.id] && LEVEL_TINT[targetLevel(latest.value, targets[test.id], test.better)!],
+                    )}
+                  >
+                    {formatValue(latest.value, test.unit, test.decimals, locale)}
+                  </Td>
                   <Td
                     className={
                       delta == null || delta === 0
@@ -179,6 +194,7 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
             </tbody>
           </Table>
         )}
+        {hasTargets ? <LevelLegend className="mt-3" /> : null}
       </Card>
 
       {admin ? (

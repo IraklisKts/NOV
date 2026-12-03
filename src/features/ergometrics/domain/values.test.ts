@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bestOf, formatValue, improvement, improvementPct, parseValue, rank } from "./values";
+import { bestOf, formatValue, improvement, improvementPct, parseValue, rank, targetLevel } from "./values";
 
 describe("parseValue", () => {
   it("parses seconds with dot or comma", () => {
@@ -56,5 +56,17 @@ describe("improvement with precision", () => {
   it("treats sub-precision changes as no change", () => {
     expect(improvement(15.446, 15.448, "lower", 2)).toBe(0);
     expect(improvement(15.2, 15.448, "lower", 2)).toBe(0.25);
+  });
+});
+
+describe("targetLevel", () => {
+  it("compares against target and minimum in the right direction", () => {
+    const swim = { target: 32.5, basic: 34.5 };
+    expect(targetLevel(32.4, swim, "lower")).toBe("target");
+    expect(targetLevel(33.9, swim, "lower")).toBe("basic");
+    expect(targetLevel(35, swim, "lower")).toBe("below");
+    expect(targetLevel(46, { target: 45, basic: 40 }, "higher")).toBe("target");
+    expect(targetLevel(39, { target: 45, basic: null }, "higher")).toBe("below");
+    expect(targetLevel(39, undefined, "higher")).toBeNull();
   });
 });

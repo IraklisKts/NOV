@@ -4,9 +4,11 @@ import { Badge, Card, CardTitle, PageHeader } from "@/components/ui/display";
 import { getUserContext } from "@/lib/auth/context";
 import { setLocale } from "@/features/shell/actions";
 import { PasswordForm } from "@/features/auth/components/password-form";
+import { getCalendarFeed } from "@/features/calendar/server/queries";
+import { CalendarFeedCard } from "@/features/calendar/components/calendar-feed-card";
 
 export default async function SettingsPage() {
-  const [t, ctx] = await Promise.all([getTranslations(), getUserContext()]);
+  const [t, ctx, feed] = await Promise.all([getTranslations(), getUserContext(), getCalendarFeed()]);
   return (
     <>
       <PageHeader title={t("settings.title")} description={ctx.fullName} />
@@ -31,6 +33,10 @@ export default async function SettingsPage() {
         <Card>
           <CardTitle>{t("settings.changePassword")}</CardTitle>
           <PasswordForm />
+        </Card>
+        <Card>
+          <CardTitle>{t("calendar.title")}</CardTitle>
+          <CalendarFeedCard feed={feed} />
         </Card>
       </div>
     </>

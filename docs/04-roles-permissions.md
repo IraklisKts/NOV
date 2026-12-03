@@ -54,6 +54,8 @@ Legend: **C** create · **R** read · **U** update · **D** delete/archive · �
 | Opponents & players | CRUD | CRUD | C R U (org) | C R U (org) | C R U (org) | — | — |
 | Opponent reports | CRUD | R | CRUD | C R U | C R U | — | — |
 | Ergometric test catalogue | CRUD | C R U (archive) | C R U (archive) | R | R | — | — |
+| Ergometric targets (per age group) | CRUD | CRUD | CRUD | R | R | — | — |
+| Calendar feed link (own) | C R D | C R D | C R D | C R D | C R D | — | — |
 | Ergometric testing days & results | CRUD | CRUD | CRUD (team) | C R U (team) | R (team) | — | — |
 | Statistics & analytics | R | R (org) | R (team + history) | R (team) | R (team) | R (own, when published) | R (child, when published) |
 | Reports export | ✓ | ✓ | ✓ (team) | ✓ (team, attendance) | ✓ (team) | — | — |

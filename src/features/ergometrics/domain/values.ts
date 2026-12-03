@@ -82,3 +82,18 @@ export function rank<T extends { value: number }>(rows: T[], better: Better): (T
 export function mean(values: number[]): number | null {
   return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 }
+
+export type TargetLevel = "target" | "basic" | "below";
+export type Target = { target: number; basic: number | null };
+
+/**
+ * Where a value sits against the club standard of the athlete's age group:
+ * "target" (meets the target), "basic" (meets the minimum only), "below".
+ */
+export function targetLevel(value: number, t: Target | undefined, better: Better): TargetLevel | null {
+  if (!t) return null;
+  const meets = (ref: number) => (better === "lower" ? value <= ref : value >= ref);
+  if (meets(t.target)) return "target";
+  if (t.basic != null && meets(t.basic)) return "basic";
+  return "below";
+}

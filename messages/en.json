@@ -75,7 +75,8 @@
     "notFoundBody": "The page doesn't exist or you don't have access to it.",
     "photosDisabled": "Photos are disabled until the club approves them.",
     "mfaInvalidCode": "Wrong verification code.",
-    "noFinalPlan": "Finalise the preparation plan first."
+    "noFinalPlan": "Finalise the preparation plan first.",
+    "targetOrder": "The minimum must be easier than the target."
   },
   "auth": {
     "title": "Sign in",
@@ -960,7 +961,30 @@
       "reps": "repetitions",
       "kg": "kilograms",
       "points": "points"
-    }
+    },
+    "targetValue": "Target",
+    "targetShort": "Target",
+    "basicValue": "Minimum",
+    "basicShort": "Min",
+    "targetsFor": "Targets · {group}",
+    "targetsHelp": "Target and minimum per test for the team's age group. Results are coloured against them.",
+    "atTarget": "At target",
+    "printSheet": "Paper sheet",
+    "level": {
+      "legend": "Level against the target",
+      "target": "At target",
+      "basic": "Above minimum",
+      "below": "Below minimum"
+    },
+    "sheet": {
+      "title": "Recording sheet",
+      "hint": "Print it for the pool deck. The previous value is shown in small type.",
+      "print": "Print",
+      "notes": "Notes"
+    },
+    "compareWith": "Compare with",
+    "compareNone": "No comparison",
+    "targetLine": "Target"
   },
   "run": {
     "title": "Session mode",
@@ -986,5 +1010,36 @@
     "upNext": "Up next",
     "lastBlock": "Last block",
     "help": "Space: start/pause · ← →: blocks. Beeps 10″ before and at the end of each block. The screen stays on while running. Nothing is saved."
+  },
+  "alerts": {
+    "title": "Needs attention",
+    "none": "All clear — nothing pending for the next 7 days.",
+    "absences": "{name}: {count} unexcused absences in a row",
+    "loadSpike": "This week's planned load is +{pct}% compared with last week",
+    "ergoMissing": "Testing day {date} {title} has no results entered",
+    "matchPlanNone": "Match vs {opponent} ({when}) has no preparation plan",
+    "matchPlanDraft": "The plan for the match vs {opponent} ({when}) is not finalised",
+    "sessionPlan": "Session {when} has no plan or objectives",
+    "more": "and {count} more"
+  },
+  "calendar": {
+    "title": "Calendar sync",
+    "help": "Private link for Google, Apple or Outlook Calendar with the sessions and matches of your teams. It contains no athlete data. Don't share it: anyone with the link can see the schedule.",
+    "create": "Create link",
+    "regenerate": "New link",
+    "revoke": "Revoke",
+    "regenerateConfirm": "The old link will stop working. Continue?",
+    "revokeConfirm": "The link will stop working. Continue?",
+    "shownOnce": "Copy it now: for security it is shown only once.",
+    "link": "Calendar link",
+    "copy": "Copy",
+    "copied": "Copied",
+    "active": "Link active since {date}",
+    "lastUsed": "last synced {date}",
+    "neverUsed": "not used yet",
+    "calendarName": "NOV Water Polo",
+    "training": "Training",
+    "trainingSummary": "{team}: {title}",
+    "matchSummary": "{team}: Match vs {opponent}"
   }
 }

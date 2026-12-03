@@ -10,8 +10,11 @@ export function ProgressChart({
   format,
   formatDate,
   label,
+  reference,
 }: {
   series: Series[];
+  /** horizontal line, e.g. the club target */
+  reference?: { value: number; label: string };
   better: "lower" | "higher";
   format: (v: number) => string;
   formatDate: (d: string) => string;
@@ -20,7 +23,7 @@ export function ProgressChart({
   const all = series.flatMap((s) => s.points);
   if (all.length === 0) return null;
   const dates = [...new Set(all.map((p) => p.date))].sort();
-  const values = all.map((p) => p.value);
+  const values = [...all.map((p) => p.value), ...(reference ? [reference.value] : [])];
   let lo = Math.min(...values);
   let hi = Math.max(...values);
   if (lo === hi) {
@@ -70,6 +73,23 @@ export function ProgressChart({
           </text>
         ) : null,
       )}
+      {reference ? (
+        <g>
+          <line
+            x1={L}
+            x2={W - R}
+            y1={y(reference.value)}
+            y2={y(reference.value)}
+            stroke="#16a34a"
+            strokeOpacity={0.7}
+            strokeDasharray="2 4"
+            strokeWidth={1.5}
+          />
+          <text x={W - R} y={y(reference.value) - 4} textAnchor="end" fontSize={11} fill="#16a34a">
+            {`${reference.label} ${format(reference.value)}`}
+          </text>
+        </g>
+      ) : null}
       {series.map((s) => {
         const pts = [...s.points].sort((a, b) => a.date.localeCompare(b.date));
         return (

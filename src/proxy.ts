@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/auth"];
+// /calendar serves the private iCal feed, authorised by its secret token (see the route).
+const PUBLIC_PATHS = ["/login", "/auth", "/calendar"];
 
 /**
  * Refreshes the Supabase session on every request and redirects anonymous

@@ -56,6 +56,9 @@
 | 2026-12-02 | Production accounts will belong to NOV; the developer gets appropriate access (Q5) | Product owner |
 | 2026-12-05 | Admin MFA switched OFF for the synthetic-data pilot; kept as a platform switch (`platform_settings.require_admin_mfa`) to turn on before real data | Product owner |
 | 2026-12-03 | Repository hosted on GitHub (`IraklisKts/NOV`), commits authored as Iraklis-Kotsi | Product owner |
+| 2026-12-10 | Private calendar feed (iCal) for staff: one secret, read-only, revocable link per user with the sessions and matches of the teams they currently coach. **No athlete data** in the feed. Only a SHA-256 hash of the token is stored; the link is shown once. The token sits in the URL (inherent to calendar subscriptions), so anyone holding the link sees the schedule until it is revoked or regenerated | Product owner |
+| 2026-12-10 | Dashboard "needs attention" card for coaches: 3+ unexcused absences in a row, planned load spike (> 30 % week on week), testing days of the last 30 days without results, matches in the next 7 days without a final plan, sessions in the next 7 days without a plan or objectives. Computed on page load with the user's session (RLS), nothing stored | Product owner |
+| 2026-12-09 | Ergometric targets (στόχος / ελάχιστο) are set per test and **age group** by head coaches; results are coloured against them. Targets are club standards, not individual goals | Product owner |
 | 2026-12-08 | Training load is planned team load (minutes × coach-set intensity); no per-athlete RPE or wellness data, which would need a club decision on health data (Q23) | Product owner |
 | 2026-12-07 | NOV crest used as the platform logo; club colours navy #211452 and red #E30613 (sampled from the crest) | Product owner |
 | 2026-12-07 | Greek wording: no anglicisms where a Greek term exists («τεχνικό επιτελείο», «αποστολή αγώνα»); sport terms in common use stay (σουτ, πέναλτι, τάιμ άουτ, ασίστ, μπλοκ) | Product owner |

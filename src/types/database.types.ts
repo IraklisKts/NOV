@@ -179,6 +179,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"calendar_feeds": {
+                  Row: {
+                    "created_at": string,"last_used_at": string | null,"token_hash": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"last_used_at"?: string | null,"token_hash": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"last_used_at"?: string | null,"token_hash"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_feeds_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"competitions": {
                   Row: {
                     "archived_at": string | null,"birth_year_from": number | null,"birth_year_to": number | null,"cap_number_max": number,"cap_number_min": number,"created_at": string,"field_players": number,"gender": Database["public"]['Enums']["team_gender"],"goalkeeper_caps": (number)[],"id": string,"level": string,"name": string,"organization_id": string,"overtime_period_seconds": number | null,"overtime_periods": number | null,"overtime_rule": Database["public"]['Enums']["overtime_rule"],"period_seconds": number,"periods": number,"roster_max": number,"roster_min": number,"rules_notes": string | null,"season_id": string,"shootout_shooters": number | null,"timeouts_per_team": number | null,"updated_at": string
@@ -460,6 +480,44 @@ isOneToOne: false
       columns: ["team_season_id"]
 isOneToOne: false
       referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ergo_targets": {
+                  Row: {
+                    "age_group_id": string,"basic_value": number | null,"id": string,"organization_id": string,"target_value": number,"test_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "age_group_id": string,"basic_value"?: number | null,"id"?: string,"organization_id"?: string,"target_value": number,"test_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "age_group_id"?: string,"basic_value"?: number | null,"id"?: string,"organization_id"?: string,"target_value"?: number,"test_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ergo_targets_age_group_id_fkey"
+      columns: ["age_group_id"]
+isOneToOne: false
+      referencedRelation: "age_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ergo_targets_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ergo_targets_test_id_fkey"
+      columns: ["test_id"]
+isOneToOne: false
+      referencedRelation: "ergo_tests"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ergo_targets_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -1418,6 +1476,11 @@ isOneToOne: false
             "apply_plan_to_session":
 { Args: { "p_plan_id": string,"p_session_id": string }; Returns: number
                            },
+"calendar_feed":
+{ Args: { "p_token": string }; Returns: {
+              "ends_at": string,"id": string,"kind": string,"location": string,"starts_at": string,"status": string,"team": string,"title": string,"updated_at": string
+            }[]
+                           },
 "cancel_series_from":
 { Args: { "p_from": string,"p_series_id": string }; Returns: number
                            },
@@ -1426,6 +1489,9 @@ isOneToOne: false
                            },
 "create_athlete_with_assignment":
 { Args: { "p_date_of_birth": string,"p_default_cap_number"?: number,"p_first_name": string,"p_last_name": string,"p_position": Database["public"]['Enums']["playing_position"],"p_roster_role"?: Database["public"]['Enums']["roster_role"],"p_status"?: Database["public"]['Enums']["athlete_status"],"p_team_season_id": string }; Returns: string
+                           },
+"create_calendar_feed":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "create_ergo_session":
 { Args: { "p_notes": string,"p_team_season_id": string,"p_test_date": string,"p_test_ids": (string)[],"p_title": string }; Returns: string

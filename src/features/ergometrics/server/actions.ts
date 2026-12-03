@@ -130,3 +130,28 @@ export async function setErgoTestArchived(id: string, archived: boolean): Promis
   revalidatePath("/ergometrics/tests");
   return ok(null);
 }
+
+/** Sets (or clears, with target = null) the club standard of a test for an age group. */
+export async function saveErgoTarget(
+  testId: string,
+  ageGroupId: string,
+  target: number | null,
+  basic: number | null,
+): Promise<ActionResult<null>> {
+  if (!uuid.safeParse(testId).success || !uuid.safeParse(ageGroupId).success) return fail("notFound");
+  const num = z.number().min(0).max(99999).nullable();
+  if (!num.safeParse(target).success || !num.safeParse(basic).success) return fail("validation");
+  const supabase = await createClient();
+  const { error } =
+    target == null
+      ? await supabase.from("ergo_targets").delete().eq("test_id", testId).eq("age_group_id", ageGroupId)
+      : await supabase
+          .from("ergo_targets")
+          .upsert(
+            { test_id: testId, age_group_id: ageGroupId, target_value: target, basic_value: basic },
+            { onConflict: "test_id,age_group_id" },
+          );
+  if (error) return fail(error.code === "23514" ? "targetOrder" : dbErrorKey(error));
+  revalidatePath("/ergometrics", "layout");
+  return ok(null);
+}

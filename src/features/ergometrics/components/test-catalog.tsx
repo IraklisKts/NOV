@@ -9,6 +9,8 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
 import { CATEGORIES, UNITS, type ErgoTestInput } from "../schemas";
 import { saveErgoTest, setErgoTestArchived } from "../server/actions";
 import type { ErgoTest } from "../server/queries";
+import type { Target } from "../domain/values";
+import { TargetCell } from "./target-cell";
 
 const EMPTY: ErgoTestInput = {
   name_el: "",
@@ -20,7 +22,17 @@ const EMPTY: ErgoTestInput = {
   protocol: "",
 };
 
-export function TestCatalog({ tests, canEdit }: { tests: ErgoTest[]; canEdit: boolean }) {
+export function TestCatalog({
+  tests,
+  canEdit,
+  ageGroup,
+  targets,
+}: {
+  tests: ErgoTest[];
+  canEdit: boolean;
+  ageGroup: { id: string; name: string } | null;
+  targets: Record<string, Target>;
+}) {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
@@ -155,6 +167,7 @@ export function TestCatalog({ tests, canEdit }: { tests: ErgoTest[]; canEdit: bo
             <Th>{t("ergo.categoryLabel")}</Th>
             <Th>{t("ergo.unitLabel")}</Th>
             <Th>{t("ergo.betterLabel")}</Th>
+            {ageGroup ? <Th>{t("ergo.targetsFor", { group: ageGroup.name })}</Th> : null}
             {canEdit ? <Th>{t("common.actions")}</Th> : null}
           </tr>
         </thead>
@@ -173,6 +186,18 @@ export function TestCatalog({ tests, canEdit }: { tests: ErgoTest[]; canEdit: bo
               <Td>{t(`ergo.category.${x.category}` as "ergo.category.other")}</Td>
               <Td>{t(`ergo.unit.${x.unit}`)}</Td>
               <Td>{x.better === "lower" ? t("ergo.lowerBetter") : t("ergo.higherBetter")}</Td>
+              {ageGroup ? (
+                <Td>
+                  <TargetCell
+                    testId={x.id}
+                    ageGroupId={ageGroup.id}
+                    unit={x.unit}
+                    decimals={x.decimals}
+                    value={targets[x.id]}
+                    canEdit={canEdit && !x.archived_at}
+                  />
+                </Td>
+              ) : null}
               {canEdit ? (
                 <Td className="whitespace-nowrap">
                   <Button variant="ghost" size="sm" onClick={() => open(x)}>

@@ -19,7 +19,8 @@ Sidebar on desktop, collapsible on tablet, bottom bar + "More" sheet on mobile. 
 | 8 | Τακτική | Tactics | `/[locale]/tactics` | Staff | P2 |
 | 9 | Αντίπαλοι | Opponents | `/[locale]/opponents` | Staff | P2 (basic list P1) |
 | 3a | Φόρτος προπόνησης · Αναφορά παρουσιών · Λειτουργία προπόνησης | Training load · Attendance report · Session mode | `/training/load`, `/training/attendance`, `/training/[id]/run` | Staff | P2 |
-| 9a | Εργομετρικά | Ergometric tests | `/[locale]/ergometrics` (+ `/new`, `/[id]`, `/tests`, `/export`) | Staff | P3 |
+| 9a | Εργομετρικά | Ergometric tests | `/[locale]/ergometrics` (+ `/new`, `/[id]`, `/[id]/sheet`, `/tests`, `/export`) | Staff | P3 |
+| — | Ημερολόγιο (iCal) | Calendar feed | `/calendar/<token>.ics` — public route, authorised by the token; link managed in Ρυθμίσεις | Staff | P3 |
 | 10 | Στατιστικά | Analytics | `/[locale]/analytics` | Staff | P3 |
 | 11 | Αναφορές | Reports | `/[locale]/reports` | Staff | P3 (attendance CSV P1) |
 | 12 | Ανακοινώσεις | Announcements | `/[locale]/announcements` | All | P1 |

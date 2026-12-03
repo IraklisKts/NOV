@@ -11,6 +11,8 @@ import { getRoster } from "@/features/athletes/server/queries";
 import { getAttendanceRecords, getSessionsBetween } from "@/features/training/server/queries";
 import { getMatches } from "@/features/matches/server/queries";
 import { attendanceRate } from "@/features/training/domain/attendance";
+import { getDashboardAlerts } from "@/features/dashboard/server/alerts";
+import { AlertsCard } from "@/features/dashboard/components/alerts-card";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("dashboard"))("title") };
@@ -33,13 +35,15 @@ export default async function DashboardPage() {
   const ago30 = new Date(now.getTime() - 30 * 86400_000).toISOString();
   const supabase = await createClient();
 
-  const [roster, sessions, matches, attendance, staffRes, announcements] = await Promise.all([
+  const [roster, sessions, matches, attendance, staffRes, announcements, alerts] = await Promise.all([
     getRoster(ts.id),
     getSessionsBetween(ts.id, now.toISOString(), in14),
     getMatches(ts.id),
     getAttendanceRecords(ts.id, ago30, now.toISOString()),
     supabase.from("team_staff").select("role, ends_on, user:profiles(full_name)").eq("team_season_id", ts.id).is("ends_on", null),
     getAnnouncements(ts.organizationId, 3),
+    // Alerts are a coach to-do list; other roles don't see them.
+    ts.canCoach ? getDashboardAlerts(ts.id) : Promise.resolve(null),
   ]);
 
   const upcomingSessions = sessions.filter((s) => s.status === "scheduled").slice(0, 5);
@@ -81,6 +85,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        {alerts ? <AlertsCard alerts={alerts} /> : null}
         <Card className="lg:col-span-2">
           <CardTitle>{t("dashboard.upcomingSessions")}</CardTitle>
           {upcomingSessions.length === 0 ? (
@@ -141,7 +146,7 @@ export default async function DashboardPage() {
           ) : (
             <ul className="divide-border flex flex-col divide-y">
               {upcomingMatches.map((m) => {
-                const plan = m.plans?.[0]?.status;
+                const plan = m.plans?.some((p) => p.status === "final") ? "final" : m.plans?.[0]?.status;
                 return (
                   <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                     <Link href={`/matches/${m.id}`} className="hover:text-primary">

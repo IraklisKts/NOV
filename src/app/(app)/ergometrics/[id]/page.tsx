@@ -3,9 +3,17 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardTitle, PageHeader, Table, Td, Th } from "@/components/ui/display";
 import { getUserContext } from "@/lib/auth/context";
-import { getErgoSession, getErgoTests, getPriorResults, getRosterOn } from "@/features/ergometrics/server/queries";
+import {
+  getErgoSession,
+  getErgoTests,
+  getPriorResults,
+  getRosterOn,
+  getTargets,
+  getTeamAgeGroup,
+} from "@/features/ergometrics/server/queries";
 import { createClient } from "@/lib/supabase/server";
-import { bestOf, formatValue, mean } from "@/features/ergometrics/domain/values";
+import { bestOf, formatValue, mean, targetLevel } from "@/features/ergometrics/domain/values";
+import { LevelLegend } from "@/features/ergometrics/components/level-legend";
 import { EntryGrid } from "@/features/ergometrics/components/entry-grid";
 import { AddTestToSession, DeleteSessionButton, SessionDetailsForm } from "@/features/ergometrics/components/session-actions";
 
@@ -29,11 +37,14 @@ export default async function ErgoSessionPage({ params }: { params: Promise<{ id
   const canManage = Boolean(access?.canManage) && access?.seasonStatus !== "archived";
 
   const supabase = await createClient();
-  const [roster, resultsRes, catalog] = await Promise.all([
+  const [roster, resultsRes, catalog, ageGroup] = await Promise.all([
     getRosterOn(session.team_season_id, session.test_date),
     supabase.from("ergo_results").select("athlete_id, test_id, value").eq("session_id", id),
     access ? getErgoTests(access.organizationId) : Promise.resolve([]),
+    getTeamAgeGroup(session.team_season_id),
   ]);
+  const targets = await getTargets(ageGroup?.id);
+  const hasTargets = session.tests.some((x) => targets[x.id]);
   const initial = Object.fromEntries((resultsRes.data ?? []).map((r) => [`${r.athlete_id}:${r.test_id}`, Number(r.value)]));
   const { previous, priorBest } = await getPriorResults(
     roster.map((a) => a.id),
@@ -50,9 +61,14 @@ export default async function ErgoSessionPage({ params }: { params: Promise<{ id
         title={session.title ?? t("ergo.title")}
         description={date}
         actions={
-          <ButtonLink href="/ergometrics" variant="secondary">
-            {t("common.back")}
-          </ButtonLink>
+          <div className="flex gap-2">
+            <ButtonLink href={`/ergometrics/${id}/sheet`} variant="secondary">
+              {t("ergo.printSheet")}
+            </ButtonLink>
+            <ButtonLink href="/ergometrics" variant="secondary">
+              {t("common.back")}
+            </ButtonLink>
+          </div>
         }
       />
       <div className="flex flex-col gap-6">
@@ -76,7 +92,9 @@ export default async function ErgoSessionPage({ params }: { params: Promise<{ id
             initial={initial}
             previous={previous}
             priorBest={priorBest}
+            targets={targets}
           />
+          {hasTargets ? <LevelLegend className="mt-3" /> : null}
         </Card>
 
         <Card>
@@ -88,6 +106,7 @@ export default async function ErgoSessionPage({ params }: { params: Promise<{ id
                 <Th className="text-right">{t("ergo.tested")}</Th>
                 <Th className="text-right">{t("ergo.average")}</Th>
                 <Th className="text-right">{t("ergo.best")}</Th>
+                {hasTargets ? <Th className="text-right">{t("ergo.atTarget")}</Th> : null}
               </tr>
             </thead>
             <tbody>
@@ -108,6 +127,13 @@ export default async function ErgoSessionPage({ params }: { params: Promise<{ id
                     <Td className="tabular text-right font-semibold">
                       {formatValue(bestOf(vals, x.better), x.unit, x.decimals, locale)}
                     </Td>
+                    {hasTargets ? (
+                      <Td className="tabular text-right">
+                        {targets[x.id]
+                          ? `${vals.filter((v) => targetLevel(v, targets[x.id], x.better) === "target").length}/${vals.length}`
+                          : "—"}
+                      </Td>
+                    ) : null}
                   </tr>
                 );
               })}

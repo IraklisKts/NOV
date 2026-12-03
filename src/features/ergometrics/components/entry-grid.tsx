@@ -5,7 +5,18 @@ import { useLocale, useTranslations } from "next-intl";
 import { Check, Loader2, AlertCircle, Trophy } from "lucide-react";
 import { CapToken } from "@/components/ui/display";
 import { cn } from "@/lib/utils";
-import { bestOf, formatValue, improvement, parseValue, rank, type Better, type Unit } from "../domain/values";
+import {
+  bestOf,
+  formatValue,
+  improvement,
+  parseValue,
+  rank,
+  targetLevel,
+  type Better,
+  type Target,
+  type Unit,
+} from "../domain/values";
+import { LEVEL_TINT } from "./level-legend";
 import { saveErgoResult } from "../server/actions";
 
 export type GridTest = { id: string; name: string; unit: Unit; better: Better; decimals: number };
@@ -26,6 +37,7 @@ export function EntryGrid({
   initial,
   previous,
   priorBest,
+  targets = {},
   canEdit,
 }: {
   sessionId: string;
@@ -36,6 +48,8 @@ export function EntryGrid({
   previous: Record<string, number>;
   /** best value before this session, per athlete:test */
   priorBest: Record<string, number>;
+  /** club standard per test for the team's age group */
+  targets?: Record<string, Target>;
   canEdit: boolean;
 }) {
   const t = useTranslations("ergo");
@@ -116,6 +130,14 @@ export function EntryGrid({
                 <span className="text-muted-foreground font-normal">
                   {t(`unit.${test.unit}`)} · {test.better === "lower" ? t("lowerBetter") : t("higherBetter")}
                 </span>
+                {targets[test.id] ? (
+                  <span className="text-success block font-normal">
+                    {t("targetShort")} {formatValue(targets[test.id].target, test.unit, test.decimals, locale)}
+                    {targets[test.id].basic != null
+                      ? ` · ${t("basicShort")} ${formatValue(targets[test.id].basic, test.unit, test.decimals, locale)}`
+                      : ""}
+                  </span>
+                ) : null}
               </th>
             ))}
           </tr>
@@ -138,8 +160,9 @@ export function EntryGrid({
                 const delta = value != null && prev != null ? improvement(value, prev, test.better, test.decimals) : null;
                 const isPb = value != null && (pb == null ? false : improvement(value, pb, test.better, test.decimals) > 0);
                 const isSessionBest = value != null && value === sessionBest[test.id] && (ranks[k] ?? 0) === 1;
+                const level = value != null ? targetLevel(value, targets[test.id], test.better) : null;
                 return (
-                  <td key={test.id} className="p-1.5 align-top">
+                  <td key={test.id} className={cn("p-1.5 align-top", level && LEVEL_TINT[level])} data-level={level ?? undefined}>
                     <div className="flex items-center gap-1">
                       <input
                         data-cell={`${row}-${col}`}
