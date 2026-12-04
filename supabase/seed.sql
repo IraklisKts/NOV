@@ -384,6 +384,56 @@ begin
 end;
 $$;
 
+-- A synthetic CSS & RSA testing day: 100 m + 300 m (or 400 m) for CSS, and
+-- 5 × 20 m with a 5″ stop for RSA (club protocol; demo values only).
+do $$
+declare
+  v_ts uuid;
+  v_s uuid := gen_random_uuid();
+  a record;
+  v_100 numeric;
+  v_base numeric;
+  k int;
+  codes text[] := array['swim_100_free', 'swim_300_free', 'swim_400_free', 'rsa_20_1', 'rsa_20_2', 'rsa_20_3', 'rsa_20_4', 'rsa_20_5'];
+begin
+  select ts.id into v_ts from public.team_seasons ts join public.teams tm on tm.id = ts.team_id where tm.name = 'Κορασίδες' limit 1;
+  if v_ts is null then return; end if;
+  perform setseed(0.17);
+  insert into public.ergo_sessions (id, team_season_id, test_date, title, notes)
+  values (v_s, v_ts, date '2026-12-01', 'CSS & RSA', 'Συνθετικά δεδομένα επίδειξης. 100μ + 300/400μ και 5 × 20μ (5″ στάση).');
+  insert into public.ergo_session_tests (session_id, test_id, position)
+  select v_s, et.id, (array_position(codes, et.code) - 1)::smallint
+  from public.ergo_tests et join public.team_seasons ts on ts.organization_id = et.organization_id
+  where ts.id = v_ts and et.code = any (codes);
+
+  for a in
+    select ath.id, ath.default_cap_number as cap
+    from public.athlete_team_assignments ata join public.athletes ath on ath.id = ata.athlete_id
+    where ata.team_season_id = v_ts and ath.status = 'active'
+  loop
+    v_100 := 72 + (a.cap % 7) * 2.2 + random()::numeric * 2;
+    insert into public.ergo_results (session_id, test_id, athlete_id, value)
+    select v_s, et.id, a.id, round(v_100, 2) from public.ergo_tests et
+    join public.team_seasons ts on ts.organization_id = et.organization_id
+    where ts.id = v_ts and et.code = 'swim_100_free';
+    -- most swim 300 m, every third cap number swims 400 m
+    insert into public.ergo_results (session_id, test_id, athlete_id, value)
+    select v_s, et.id, a.id,
+           round(case when a.cap % 3 = 0 then v_100 * 4.55 else v_100 * 3.45 end + random()::numeric * 6, 2)
+    from public.ergo_tests et join public.team_seasons ts on ts.organization_id = et.organization_id
+    where ts.id = v_ts and et.code = case when a.cap % 3 = 0 then 'swim_400_free' else 'swim_300_free' end;
+
+    v_base := 12.3 + (a.cap % 7) * 0.35;
+    for k in 1..5 loop
+      insert into public.ergo_results (session_id, test_id, athlete_id, value)
+      select v_s, et.id, a.id, round(v_base + (k - 1) * (0.15 + (a.cap % 4) * 0.08) + random()::numeric * 0.4, 2)
+      from public.ergo_tests et join public.team_seasons ts on ts.organization_id = et.organization_id
+      where ts.id = v_ts and et.code = 'rsa_20_' || k;
+    end loop;
+  end loop;
+end;
+$$;
+
 -- ------------------------------------------------------------------ training focus, intensity, ratings (synthetic)
 update public.training_sessions s set
   focus = case extract(isodow from s.starts_at at time zone 'Europe/Athens')

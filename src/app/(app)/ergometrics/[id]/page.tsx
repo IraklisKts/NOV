@@ -14,6 +14,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { bestOf, formatValue, mean, targetLevel } from "@/features/ergometrics/domain/values";
 import { LevelLegend } from "@/features/ergometrics/components/level-legend";
+import { EnduranceAnalysis } from "@/features/ergometrics/components/endurance-analysis";
 import { EntryGrid } from "@/features/ergometrics/components/entry-grid";
 import { AddTestToSession, DeleteSessionButton, SessionDetailsForm } from "@/features/ergometrics/components/session-actions";
 
@@ -96,6 +97,8 @@ export default async function ErgoSessionPage({ params }: { params: Promise<{ id
           />
           {hasTargets ? <LevelLegend className="mt-3" /> : null}
         </Card>
+
+        <EnduranceAnalysis tests={session.tests} athletes={roster} results={initial} />
 
         <Card>
           <CardTitle>{t("ergo.summary")}</CardTitle>

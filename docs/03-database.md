@@ -523,6 +523,14 @@ RPC `create_ergo_session(team_season, date, title, notes, test_ids[])` creates a
 
 **ergo_targets** — `test_id`, `age_group_id`, `target_value`, `basic_value` (optional minimum), unique per test × age group; organisation derived from the test. A trigger checks the age group belongs to the same organisation and that the minimum is on the easier side of the target (23514). Members read; head coaches (any team of the club) and club admins write. Levels (TS, `targetLevel`): *target* if the result meets the target, *basic* if it meets the minimum, otherwise *below*. 6 pgTAP tests.
 
+### 5.9e CSS & RSA tests (migration `20261211000100_ergo_css_rsa`)
+
+Catalogue additions (all organisations): `swim_300_free` and `rsa_20_1` … `rsa_20_5` (one test per sprint so they can be entered in the grid). Derived in TS (`features/ergometrics/domain/endurance.ts`), nothing stored:
+
+- **CSS** = (d_long − d_short) / (t_long − t_short) m/s from the shortest and longest of 100 / 200 / 300 / 400 m the athlete swam that day; pace over d m at p % = d / (CSS × p); zone table at 90–110 %.
+- **RSA** (≥ 2 valid sprints): best, worst, mean; fatigue index = (worst − best) / best × 100; decrement = (sum / (best × n) − 1) × 100.
+- Coaching groups (club template v12.2 defaults): speed S1 ≤ 12.5″ / S2 ≤ 14.0″ / S3 by best 20 m; aerobic A1 ≤ 41.5″ / A2 ≤ 46.5″ / A3 by 40 m pace at CSS; decrement < 8 % good, ≤ 14 % fair, else poor.
+
 ### 5.9d Private calendar feed (migration `20261210000100_calendar_feed`)
 
 **calendar_feeds** — `user_id` (PK), `token_hash` (SHA-256 hex, unique), `created_at`, `last_used_at`. RLS: the owner selects and deletes; there is no insert/update policy and anon has no table grants. `create_calendar_feed()` (security definer, authenticated) creates or replaces the caller's link and returns the plain token once (32 random bytes, hex). `calendar_feed(token)` (security definer, **callable by anon**) hashes the token, records `last_used_at` and returns training sessions and matches from 30 days back to 180 days ahead for the team-seasons the owner is *currently* active staff of (active membership, assignment not ended, season not archived). Columns: kind, id, start, end, status, title, team, location, updated_at — no athlete data. An unknown token returns no rows. 11 pgTAP tests.

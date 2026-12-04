@@ -35,7 +35,7 @@ insert into athlete_team_assignments (athlete_id, team_season_id, starts_on) val
   ('ca000000-0000-4000-8000-000000000001', 'aa000000-0000-4000-8000-000000000006', current_date - 30),
   ('ca000000-0000-4000-8000-000000000002', 'aa000000-0000-4000-8000-000000000016', current_date - 30);
 
-select is((select count(*) from ergo_tests where organization_id = 'aa000000-0000-4000-8000-000000000001'), 12::bigint,
+select is((select count(*) from ergo_tests where organization_id = 'aa000000-0000-4000-8000-000000000001'), 18::bigint,
   'new organisations get the default (performance-only) test catalogue');
 
 select set_config('request.jwt.claims', '{"sub":"ba000000-0000-4000-8000-000000000003","role":"authenticated"}', true);

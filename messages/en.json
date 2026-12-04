@@ -984,7 +984,37 @@
     },
     "compareWith": "Compare with",
     "compareNone": "No comparison",
-    "targetLine": "Target"
+    "targetLine": "Target",
+    "endurance": {
+      "title": "CSS & RSA analysis",
+      "help": "Calculated from the day's times. CSS = (long − short distance) / (time difference). RSA: 5 × 20 m with a 5″ stop.",
+      "athlete": "Athlete",
+      "css": "CSS (m/s)",
+      "pace100": "100 m pace",
+      "pace80": "80 m pace",
+      "pace40": "40 m pace",
+      "aerobicGroup": "Aerobic group",
+      "best20": "Best 20 m",
+      "mean20": "Mean 20 m",
+      "fatigue": "Fatigue index",
+      "decrement": "Decrement",
+      "speedGroup": "Speed group",
+      "cssMissing": "Two distances are needed for CSS",
+      "rsaMissing": "At least two sprints are needed",
+      "teamCss": "Team CSS",
+      "teamBest20": "Mean best 20 m",
+      "teamDecrement": "Mean decrement",
+      "zones": "Training paces per 100 m (90–110% of CSS)",
+      "zonesHelp": "Time per 100 m at each intensity. 100% = threshold pace.",
+      "group": {
+        "A1": "A1 Fast",
+        "A2": "A2 Medium",
+        "A3": "A3 Aerobic base",
+        "S1": "S1 Explosive",
+        "S2": "S2 Medium",
+        "S3": "S3 Developing"
+      }
+    }
   },
   "run": {
     "title": "Session mode",
