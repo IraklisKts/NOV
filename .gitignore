@@ -44,6 +44,8 @@ next-env.d.ts
 # local-only personal accounts and credentials (never commit)
 *.local.txt
 supabase/seed.local*.sql
+# local database backups (may contain real data — never commit)
+/backups/
 supabase/.temp
 .next-build
 

@@ -41,6 +41,20 @@ Shared local password: `NovPolo-dev-2026` (defined in `supabase/seed.sql`; local
 
 Personal logins for your own machine go in `supabase/seed.local.sql` (loaded after `seed.sql` on every `db reset`) and are listed in `LOGINS.local.txt`. Both match `.gitignore` patterns and must never be committed. If the file is missing, `db reset` simply prints `no files matched pattern`.
 
+### Local real-data mode (one machine only)
+
+The app is used by the head coach on one computer, not deployed. On that machine only, `supabase/seed.local2.athletes.sql` (git-ignored, generated from the club's test sheets outside the repo) runs last on `db reset` and:
+
+1. removes every synthetic record of `seed.sql` (athletes, sessions, matches, opponents, testing days, targets, announcements) and the synthetic coaches' team roles; club structure, drills, tactics and the test catalogue stay;
+2. adds the real Κορασίδες roster to the existing Κορασίδες team and a Μίνι Παίδων (12–14) team, with first name + initial of the surname, birth date or year, position, and the October CSS / RSA times. No body measurements.
+
+Set `NOV_LOCAL_REAL_DATA=true` in `.env.local` so the top banner says so. In this mode:
+
+- **`npm run db:reset` wipes everything entered in the app.** Take a backup first: `npm run db:backup` (auth + app data to `backups/`, git-ignored). Restore with `npm run db:restore -- backups/<file>.sql` (resets to an empty, migrated database, then loads the file).
+- Apply new migrations without losing data with `npm run db:migrate`.
+- The e2e suite needs the synthetic seed; run it only on a machine without the local file. pgTAP and unit tests are unaffected.
+- Nothing from `seed.local*.sql`, `backups/` or `LOGINS.local.txt` is ever committed or pushed.
+
 ## Repository & CI
 
 - GitHub: `IraklisKts/NOV`, branch `main`. Commit author for this repo: Iraklis-Kotsi.
@@ -57,7 +71,10 @@ Personal logins for your own machine go in `supabase/seed.local.sql` (loaded aft
 | `npm run test:e2e` | Playwright end-to-end tests (run `npm run db:reset` first; uses the dev server on :3000 and synthetic accounts) |
 | `npm run test:db` | pgTAP tests in `supabase/tests` (RLS & business rules) against the local DB |
 | `npm run check` | all of the above |
-| `npm run db:reset` | drop local DB, re-apply migrations, re-seed |
+| `npm run db:reset` | drop local DB, re-apply migrations, re-seed (**wipes entered data** — back up first) |
+| `npm run db:migrate` | apply pending migrations, keep the data |
+| `npm run db:backup` | data-only dump of the `auth` and `public` schemas to `backups/` (git-ignored) |
+| `npm run db:restore -- <file>` | reset to an empty migrated DB and load a backup |
 | `npm run db:types` | regenerate `src/types/database.types.ts` after a migration |
 | `npx supabase migration new <name>` | create a new migration file |
 

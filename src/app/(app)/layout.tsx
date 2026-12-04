@@ -13,6 +13,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (ctx.mfaRequired) redirect("/auth/mfa");
   const t = await getTranslations();
   const isProduction = process.env.NEXT_PUBLIC_APP_ENV === "production";
+  /** Local install with the club's real rosters (git-ignored seed file); see docs/development.md. */
+  const realDataLocal = process.env.NOV_LOCAL_REAL_DATA === "true";
 
   const items: NavItem[] = [
     { href: "/dashboard", label: t("nav.dashboard"), icon: "dashboard" },
@@ -91,7 +93,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       <div className="flex min-w-0 flex-1 flex-col">
         {!isProduction ? (
-          <div className="bg-warning/15 text-warning px-4 py-1 text-center text-xs print:hidden">{t("app.syntheticBanner")}</div>
+          <div className="bg-warning/15 text-warning px-4 py-1 text-center text-xs print:hidden">
+            {t(realDataLocal ? "app.realDataBanner" : "app.syntheticBanner")}
+          </div>
         ) : null}
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-6 print:max-w-none print:p-0">
           {children}

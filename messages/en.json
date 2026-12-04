@@ -3,6 +3,7 @@
     "name": "NOV Water Polo",
     "tagline": "Team & performance management",
     "syntheticBanner": "Development environment — synthetic data only",
+    "realDataBanner": "Local install with real athlete data — this computer only, do not share",
     "logoAlt": "Nautical Club of Vouliagmeni crest"
   },
   "nav": {
