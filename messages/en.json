@@ -148,7 +148,11 @@
     "attendanceSummary": "{rate} attendance ({attended}/{total} sessions)",
     "count": "{count, plural, one {# athlete} other {# athletes}}",
     "removeFromRoster": "Remove from roster",
-    "removeConfirm": "The assignment ends today. History is kept."
+    "removeConfirm": "The assignment ends today. History is kept.",
+    "team": "Team",
+    "assign": "Assign",
+    "assignTitle": "Assign to a team",
+    "assignHelp": "The athlete joins the chosen team's roster too. To move teams, remove them from the old one afterwards."
   },
   "positions": {
     "goalkeeper": "Goalkeeper",

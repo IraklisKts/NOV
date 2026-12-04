@@ -18,9 +18,16 @@ import {
 } from "../schemas";
 import { createAthlete, updateAthlete } from "../server/actions";
 
+type TeamOption = { id: string; label: string };
 type Props =
-  | { mode: "create"; defaultValues?: undefined; athleteId?: undefined }
-  | { mode: "edit"; athleteId: string; defaultValues: Omit<CreateAthleteInput, "roster_role"> };
+  | { mode: "create"; teams: TeamOption[]; defaultTeamId?: string; defaultValues?: undefined; athleteId?: undefined }
+  | {
+      mode: "edit";
+      athleteId: string;
+      defaultValues: Omit<CreateAthleteInput, "roster_role" | "team_season_id">;
+      teams?: undefined;
+      defaultTeamId?: undefined;
+    };
 
 export function AthleteForm(props: Props) {
   const t = useTranslations();
@@ -33,10 +40,13 @@ export function AthleteForm(props: Props) {
     resolver: zodResolver(
       props.mode === "create"
         ? createAthleteSchema
-        : athleteSchema.extend({ roster_role: createAthleteSchema.shape.roster_role.optional() }),
+        : athleteSchema.extend({
+            roster_role: createAthleteSchema.shape.roster_role.optional(),
+            team_season_id: createAthleteSchema.shape.team_season_id.optional(),
+          }),
     ) as never,
     defaultValues: props.defaultValues
-      ? { ...props.defaultValues, roster_role: "regular" }
+      ? { ...props.defaultValues, roster_role: "regular", team_season_id: "" }
       : {
           first_name: "",
           last_name: "",
@@ -45,6 +55,7 @@ export function AthleteForm(props: Props) {
           default_cap_number: null,
           status: "active",
           roster_role: "regular",
+          team_season_id: props.defaultTeamId ?? props.teams?.[0]?.id ?? "",
         },
   });
   const { register, handleSubmit, formState, setError } = form;
@@ -127,6 +138,17 @@ export function AthleteForm(props: Props) {
             ))}
           </Select>
         </Field>
+        {props.mode === "create" ? (
+          <Field label={t("athletes.team")} htmlFor="team_season_id" error={err("team_season_id")}>
+            <Select id="team_season_id" {...register("team_season_id")}>
+              {props.teams.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        ) : null}
         {props.mode === "create" ? (
           <Field label={t("athletes.rosterRole")} htmlFor="roster_role">
             <Select id="roster_role" {...register("roster_role")}>

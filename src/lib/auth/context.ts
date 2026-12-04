@@ -14,6 +14,8 @@ export type TeamSeasonAccess = {
   organizationId: string;
   teamId: string;
   teamName: string;
+  /** drives gendered Greek wording (Αθλήτριες / Αθλητές) */
+  teamGender: Enums<"team_gender">;
   seasonId: string;
   seasonName: string;
   seasonStatus: Enums<"season_status">;
@@ -59,7 +61,7 @@ export const getUserContext = cache(async (): Promise<UserContext> => {
       .eq("status", "active"),
     supabase
       .from("team_seasons")
-      .select("id, organization_id, team:teams(id, name), season:seasons(id, name, status, starts_on)")
+      .select("id, organization_id, team:teams(id, name, gender), season:seasons(id, name, status, starts_on)")
       .order("created_at"),
     supabase.from("team_staff").select("team_season_id, role, ends_on").eq("user_id", userId),
     supabase.from("platform_settings").select("value").eq("key", "require_admin_mfa").maybeSingle(),
@@ -96,6 +98,7 @@ export const getUserContext = cache(async (): Promise<UserContext> => {
         organizationId: ts.organization_id,
         teamId: ts.team!.id,
         teamName: ts.team!.name,
+        teamGender: ts.team!.gender,
         seasonId: ts.season!.id,
         seasonName: ts.season!.name,
         seasonStatus: ts.season!.status,
@@ -124,6 +127,13 @@ export const getUserContext = cache(async (): Promise<UserContext> => {
     teamSeasons,
     activeTeamSeason,
   };
+});
+
+/** Like getUserContext, but returns null for signed-out visitors instead of redirecting. */
+export const getOptionalUserContext = cache(async (): Promise<UserContext | null> => {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  return data?.claims?.sub ? getUserContext() : null;
 });
 
 export async function requireTeamSeason(): Promise<{ ctx: UserContext; ts: TeamSeasonAccess }> {

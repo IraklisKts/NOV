@@ -48,7 +48,7 @@ The app is used by the head coach on one computer, not deployed. On that machine
 1. removes every synthetic record of `seed.sql` (athletes, sessions, matches, opponents, testing days, targets, announcements) and the synthetic coaches' team roles; club structure, drills, tactics and the test catalogue stay;
 2. adds the real Κορασίδες roster to the existing Κορασίδες team and a Μίνι Παίδων (12–14) team, with first name + initial of the surname, birth date or year, position, and the October CSS / RSA times. No body measurements.
 
-Set `NOV_LOCAL_REAL_DATA=true` in `.env.local` so the top banner says so. In this mode:
+Set `NOV_LOCAL_REAL_DATA=true` in `.env.local` so the top banner says so. On that machine the head coach's personal account (in `seed.local.sql`) is also **club admin** (all teams, athlete archive, CSV import, admin pages); the MFA switch is off locally. In this mode:
 
 - **`npm run db:reset` wipes everything entered in the app.** Take a backup first: `npm run db:backup` (auth + app data to `backups/`, git-ignored). Restore with `npm run db:restore -- backups/<file>.sql` (resets to an empty, migrated database, then loads the file).
 - Apply new migrations without losing data with `npm run db:migrate`.

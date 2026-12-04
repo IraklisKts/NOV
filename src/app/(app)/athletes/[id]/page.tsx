@@ -6,7 +6,7 @@ import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
 import { ageOn } from "@/lib/dates";
 import { getAthlete, getAthleteAttendanceSummary, getAthleteHistory } from "@/features/athletes/server/queries";
 import { AthleteForm } from "@/features/athletes/components/athlete-form";
-import { ArchiveButton, EndAssignmentButton } from "@/features/athletes/components/athlete-actions";
+import { ArchiveButton, AssignToTeam, EndAssignmentButton } from "@/features/athletes/components/athlete-actions";
 import { attendanceRate } from "@/features/training/domain/attendance";
 import { getAthleteResults, getTargets, getTeamAgeGroup } from "@/features/ergometrics/server/queries";
 import { bestOf, formatValue, improvement, targetLevel } from "@/features/ergometrics/domain/values";
@@ -52,6 +52,17 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
   const currentAssignments = history.filter((h) => !h.ends_on);
   const canEdit = admin || currentAssignments.some((h) => ctx.teamSeasons.find((ts) => ts.id === h.team_season?.id)?.canManage);
   const rate = attendanceRate(attendance);
+  const assignable = athlete.archived_at
+    ? []
+    : ctx.teamSeasons
+        .filter(
+          (ts) =>
+            ts.canManage &&
+            ts.seasonStatus !== "archived" &&
+            ts.organizationId === athlete.organization_id &&
+            !currentAssignments.some((h) => h.team_season?.id === ts.id),
+        )
+        .map((ts) => ({ id: ts.id, label: `${ts.teamName} · ${ts.seasonName}` }));
   // Targets of the athlete's current team (the active one if she is on it).
   const ergoTeam =
     currentAssignments.find((h) => h.team_season?.id === ctx.activeTeamSeason?.id)?.team_season?.id ??
@@ -141,6 +152,13 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
             })}
           </tbody>
         </Table>
+        {assignable.length > 0 ? (
+          <div className="mt-4 border-t pt-4">
+            <p className="mb-1 text-sm font-medium">{t("athletes.assignTitle")}</p>
+            <p className="text-muted-foreground mb-2 text-xs">{t("athletes.assignHelp")}</p>
+            <AssignToTeam athleteId={athlete.id} teams={assignable} />
+          </div>
+        ) : null}
       </Card>
 
       <Card className="mt-6">

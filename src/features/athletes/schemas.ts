@@ -29,6 +29,8 @@ export type AthleteInput = z.infer<typeof athleteSchema>;
 
 export const createAthleteSchema = athleteSchema.extend({
   roster_role: z.enum(ROSTER_ROLES),
+  /** team season the new athlete joins (one the user manages) */
+  team_season_id: z.string().uuid({ message: "required" }),
 });
 export type CreateAthleteInput = z.infer<typeof createAthleteSchema>;
 

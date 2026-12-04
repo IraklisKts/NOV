@@ -7,11 +7,18 @@ export default async function NewAthletePage() {
   const t = await getTranslations();
   const ctx = await getUserContext();
   const ts = ctx.activeTeamSeason;
+  const teams = ctx.teamSeasons
+    .filter((x) => x.canManage && x.seasonStatus !== "archived")
+    .map((x) => ({ id: x.id, label: `${x.teamName} · ${x.seasonName}` }));
 
   return (
     <>
-      <PageHeader title={t("athletes.new")} description={ts ? `${ts.teamName} · ${ts.seasonName}` : undefined} />
-      {ts?.canManage ? <AthleteForm mode="create" /> : <Alert tone="warning">{t("errors.forbidden")}</Alert>}
+      <PageHeader title={t("athletes.new")} />
+      {teams.length > 0 ? (
+        <AthleteForm mode="create" teams={teams} defaultTeamId={teams.some((x) => x.id === ts?.id) ? ts?.id : undefined} />
+      ) : (
+        <Alert tone="warning">{t("errors.forbidden")}</Alert>
+      )}
     </>
   );
 }

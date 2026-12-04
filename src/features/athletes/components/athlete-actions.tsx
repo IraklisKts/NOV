@@ -65,6 +65,43 @@ export function EndAssignmentButton({ assignmentId }: { assignmentId: string }) 
   );
 }
 
+/** Athlete page: put this athlete on another team season roster (keeps current ones). */
+export function AssignToTeam({ athleteId, teams }: { athleteId: string; teams: { id: string; label: string }[] }) {
+  const t = useTranslations();
+  const { pending, error, run } = useAction();
+  const [teamId, setTeamId] = useState(teams[0]?.id ?? "");
+  const [role, setRole] = useState<(typeof ROSTER_ROLES)[number]>("regular");
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Select aria-label={t("athletes.team")} value={teamId} onChange={(e) => setTeamId(e.target.value)}>
+          {teams.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.label}
+            </option>
+          ))}
+        </Select>
+        <Select
+          aria-label={t("athletes.rosterRole")}
+          value={role}
+          onChange={(e) => setRole(e.target.value as typeof role)}
+          className="sm:w-48"
+        >
+          {ROSTER_ROLES.map((r) => (
+            <option key={r} value={r}>
+              {t(`rosterRole.${r}`)}
+            </option>
+          ))}
+        </Select>
+        <Button disabled={!teamId || pending} onClick={() => run(() => addExistingToRoster(athleteId, role, teamId))}>
+          {t("athletes.assign")}
+        </Button>
+      </div>
+      {error ? <Alert tone="danger">{t(`errors.${error}` as "errors.unexpected")}</Alert> : null}
+    </div>
+  );
+}
+
 export function AddExistingAthlete({ athletes }: { athletes: { id: string; first_name: string; last_name: string }[] }) {
   const t = useTranslations();
   const { pending, error, run } = useAction();

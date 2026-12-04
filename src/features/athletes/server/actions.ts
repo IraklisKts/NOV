@@ -16,18 +16,18 @@ import {
 
 const uuid = z.string().uuid();
 
-/** Creates an athlete on the active team season (head coach or admin; enforced by the RPC). */
+/** Creates an athlete on the chosen team season (head coach or admin; enforced by the RPC). */
 export async function createAthlete(input: CreateAthleteInput): Promise<ActionResult<{ id: string }>> {
   const parsed = createAthleteSchema.safeParse(input);
   if (!parsed.success) return fail("validation", fieldErrorsFrom(parsed.error));
 
   const ctx = await getUserContext();
-  if (!ctx.activeTeamSeason) return fail("forbidden");
+  const v = parsed.data;
+  if (!ctx.teamSeasons.some((ts) => ts.id === v.team_season_id && ts.canManage)) return fail("forbidden");
 
   const supabase = await createClient();
-  const v = parsed.data;
   const { data, error } = await supabase.rpc("create_athlete_with_assignment", {
-    p_team_season_id: ctx.activeTeamSeason.id,
+    p_team_season_id: v.team_season_id,
     p_first_name: v.first_name,
     p_last_name: v.last_name,
     p_date_of_birth: v.date_of_birth,
@@ -72,22 +72,29 @@ export async function setAthleteArchived(id: string, archived: boolean): Promise
   return ok(null);
 }
 
-/** Adds an existing athlete to the active team season roster. */
-export async function addExistingToRoster(athleteId: string, rosterRole: string): Promise<ActionResult<null>> {
+/** Adds an existing athlete to a team season roster (the active one unless given). */
+export async function addExistingToRoster(
+  athleteId: string,
+  rosterRole: string,
+  teamSeasonId?: string,
+): Promise<ActionResult<null>> {
   const role = z.enum(ROSTER_ROLES).safeParse(rosterRole);
   if (!uuid.safeParse(athleteId).success || !role.success) return fail("validation");
+  if (teamSeasonId !== undefined && !uuid.safeParse(teamSeasonId).success) return fail("validation");
   const ctx = await getUserContext();
-  if (!ctx.activeTeamSeason) return fail("forbidden");
+  const target = teamSeasonId ? ctx.teamSeasons.find((ts) => ts.id === teamSeasonId) : ctx.activeTeamSeason;
+  if (!target?.canManage) return fail("forbidden");
   const supabase = await createClient();
   const { data: athlete } = await supabase.from("athletes").select("default_cap_number").eq("id", athleteId).maybeSingle();
   const { error } = await supabase.from("athlete_team_assignments").insert({
     athlete_id: athleteId,
-    team_season_id: ctx.activeTeamSeason.id,
+    team_season_id: target.id,
     roster_role: role.data,
     cap_number: athlete?.default_cap_number ?? null,
   });
   if (error) return fail(dbErrorKey(error));
   revalidatePath("/athletes");
+  revalidatePath(`/athletes/${athleteId}`);
   return ok(null);
 }
 
