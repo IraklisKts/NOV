@@ -32,6 +32,7 @@ import {
   Undo2,
   Users,
 } from "lucide-react";
+import { useLeaveGuard } from "@/components/ui/leave-guard";
 import { Button } from "@/components/ui/button";
 import { Alert, Badge } from "@/components/ui/display";
 import { Input, Select } from "@/components/ui/form-controls";
@@ -123,20 +124,27 @@ export function TacticEditor({
   );
   const updateCurrent = (data: FrameData) => commit(frames.map((f, i) => (i === current ? { ...f, data } : f)));
 
+  /** Undo / redo may change the number of frames: keep the current frame in range. */
+  const restore = useCallback((next: Frame[]) => {
+    setFrames(next);
+    framesRef.current = next;
+    setCurrent((c) => Math.min(c, next.length - 1));
+    setTime(null);
+    setSelectedId(null);
+    setDirty(true);
+  }, []);
   const undo = useCallback(() => {
     if (!past.length) return;
     setFuture((f) => [frames, ...f]);
-    setFrames(past[past.length - 1]);
+    restore(past[past.length - 1]);
     setPast((p) => p.slice(0, -1));
-    setDirty(true);
-  }, [past, frames]);
+  }, [past, frames, restore]);
   const redo = useCallback(() => {
     if (!future.length) return;
     setPast((p) => [...p, frames]);
-    setFrames(future[0]);
+    restore(future[0]);
     setFuture((f) => f.slice(1));
-    setDirty(true);
-  }, [future, frames]);
+  }, [future, frames, restore]);
 
   const deleteSelected = useCallback(() => {
     if (!selectedId) return;
@@ -268,14 +276,6 @@ export function TacticEditor({
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  // Unsaved-changes warning (only for those who can save)
-  useEffect(() => {
-    if (!dirty || !canEdit) return;
-    const handler = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [dirty, canEdit]);
-
   // Fullscreen
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === boardWrapRef.current);
@@ -306,13 +306,22 @@ export function TacticEditor({
     updateCurrent({ ...frames[current].data, tokens: preset.tokens });
     setSelectedId(null);
   };
+  const persist = async () => {
+    const r = await saveTactic(tacticId, meta, framesRef.current);
+    if (!r.ok) {
+      setMessage({ ok: false, text: tc(`errors.${r.error}` as "errors.unexpected") });
+      return false;
+    }
+    setDirty(false);
+    setMessage({ ok: true, text: t("saved") });
+    return true;
+  };
   const save = () =>
     start(async () => {
-      const r = await saveTactic(tacticId, meta, frames);
-      if (!r.ok) return setMessage({ ok: false, text: tc(`errors.${r.error}` as "errors.unexpected") });
-      setDirty(false);
-      setMessage({ ok: true, text: t("saved") });
+      await persist();
     });
+  // Ask before leaving with unsaved changes (only for those who can save).
+  const leaveGuard = useLeaveGuard({ when: dirty && canEdit, onSave: persist });
   const duplicate = () =>
     start(async () => {
       const r = await duplicateTactic(tacticId, { ...meta, name: t("copyName", { name: meta.name }).slice(0, 120) }, frames);
@@ -332,13 +341,14 @@ export function TacticEditor({
     setDirty(true);
   };
 
-  const frame = frames[current];
+  const frame = frames[Math.min(current, frames.length - 1)];
   const shown = time != null ? frameAt(frames, time).data : frame.data;
   const inTimeline = time != null;
   const fmt = (ms: number) => (ms / 1000).toFixed(1);
 
   return (
     <>
+      {leaveGuard}
       <div className="flex flex-col gap-3 print:hidden">
         {/* Meta */}
         <div className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr]">

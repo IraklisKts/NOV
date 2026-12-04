@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Lock, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLeaveGuard } from "@/components/ui/leave-guard";
 import { Alert, Badge, Card, CardTitle, CapToken } from "@/components/ui/display";
 import { Checkbox, Field, Textarea } from "@/components/ui/form-controls";
 import { cn } from "@/lib/utils";
@@ -104,6 +105,15 @@ export function MatchPrepEditor(props: Props) {
       : saveMatchPlan({ match_id: props.matchId, pre_match_notes: preNotes, opponent_notes: oppNotes, players });
   };
 
+  const leaveGuard = useLeaveGuard({
+    when: dirty && editable,
+    onSave: async () => {
+      const r = await persist();
+      if (r.ok) setDirty(false);
+      return r.ok;
+    },
+  });
+
   const save = () =>
     start(async () => {
       setMessage(null);
@@ -141,6 +151,7 @@ export function MatchPrepEditor(props: Props) {
 
   return (
     <div className="flex flex-col gap-6">
+      {leaveGuard}
       {/* Status & actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-sm">

@@ -1076,5 +1076,14 @@
     "training": "Training",
     "trainingSummary": "{team}: {title}",
     "matchSummary": "{team}: Match vs {opponent}"
+  },
+  "leaveGuard": {
+    "title": "Unsaved changes",
+    "body": "You have changes that are not saved yet. What would you like to do?",
+    "saveAndLeave": "Save and leave",
+    "discard": "Leave without saving",
+    "stay": "Stay",
+    "saving": "Saving…",
+    "saveFailed": "Saving failed. Your changes are still here."
   }
 }

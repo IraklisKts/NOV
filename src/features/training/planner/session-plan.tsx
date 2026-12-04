@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { useLeaveGuard } from "@/components/ui/leave-guard";
 import { Alert } from "@/components/ui/display";
 import { Select } from "@/components/ui/form-controls";
 import { BlockEditor, type DrillOption } from "./block-editor";
@@ -37,9 +38,20 @@ export function SessionPlan({
     );
   };
   const valid = blocksSchema.safeParse(blocks).success;
+  const leaveGuard = useLeaveGuard({
+    when: dirty && canEdit,
+    onSave: valid
+      ? async () => {
+          const r = await saveSessionPlan(sessionId, blocks);
+          if (r.ok) setDirty(false);
+          return r.ok;
+        }
+      : undefined,
+  });
 
   return (
     <div className="flex flex-col gap-4">
+      {leaveGuard}
       <BlockEditor
         blocks={blocks}
         onChange={(b) => {
