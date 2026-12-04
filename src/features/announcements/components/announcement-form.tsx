@@ -63,7 +63,7 @@ export function AnnouncementForm({
         <Field label={t("announcements.expiresAt")} htmlFor="a-exp" hint={t("common.optional")}>
           <Input id="a-exp" type="date" {...form.register("expires_on", { setValueAs: (v) => (v ? v : null) })} />
         </Field>
-        <label className="flex items-center gap-2 self-end pb-2 text-sm">
+        <label className="flex h-10 cursor-pointer items-center gap-2 self-start text-sm sm:mt-[1.625rem]">
           <Checkbox {...form.register("pinned")} /> {t("announcements.pinned")}
         </label>
       </div>

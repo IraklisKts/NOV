@@ -67,7 +67,7 @@ export function DrillForm({
       <Field label={t("drills.name")} htmlFor="d-name" error={err("name")}>
         <Input id="d-name" maxLength={160} {...form.register("name")} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid items-end gap-4 sm:grid-cols-4">
         <Field label={t("drills.difficulty")} htmlFor="d-diff">
           <Select id="d-diff" {...form.register("difficulty", { setValueAs: Number })}>
             {[1, 2, 3, 4, 5].map((n) => (

@@ -18,7 +18,7 @@ export function TeamSeasonSwitcher({ options, activeId }: { options: Option[]; a
     <label className="flex flex-col gap-1 text-xs text-white/70">
       {t("teamSeason")}
       <select
-        className="h-10 rounded-md border border-white/20 bg-white/10 px-2 text-sm text-white disabled:opacity-60 [&>option]:text-black"
+        className="h-10 rounded-md border border-white/20 bg-white/10 px-2 text-sm text-white [color-scheme:dark] disabled:opacity-60 [&>option]:bg-[#170e3b] [&>option]:text-white"
         value={activeId ?? undefined}
         disabled={pending || options.length < 2}
         onChange={(e) => {

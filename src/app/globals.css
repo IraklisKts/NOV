@@ -4,6 +4,9 @@
    crest: navy #211452 and red #E30613 (red is reserved for brand accents and
    danger states). */
 :root {
+  /* native controls (dropdown lists, date pickers, scrollbars) follow the theme */
+  color-scheme: light dark;
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
   --background: #ffffff;
   --surface: #f5f7fa;
   --border: #e2e8f0;
@@ -38,6 +41,7 @@
     --danger: #ef4444;
     --info: #60a5fa;
     --ring: #22c3d6;
+    --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230b1220' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
   }
 }
 
@@ -65,6 +69,28 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+/* Number fields are typed, not clicked: hide the browser spinners. */
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Theme-aware dropdown options (Chrome/Edge honour these). */
+select option {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Drawn checkbox — components/ui/form-controls.tsx */
+.nov-checkbox:checked {
+  background-image: var(--check-mark);
 }
 
 .tabular {

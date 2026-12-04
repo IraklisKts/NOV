@@ -20,8 +20,19 @@ export function Label({ className, ...props }: ComponentProps<"label">) {
   return <label className={cn("text-foreground text-sm font-medium", className)} {...props} />;
 }
 
+/** Drawn checkbox: same look in light and dark mode and in every browser (tick: .nov-checkbox in globals.css). */
 export function Checkbox({ className, ...props }: Omit<ComponentProps<"input">, "type">) {
-  return <input type="checkbox" className={cn("border-border size-5 rounded accent-[var(--primary)]", className)} {...props} />;
+  return (
+    <input
+      type="checkbox"
+      className={cn(
+        "nov-checkbox border-muted-foreground/60 bg-background size-[1.125rem] shrink-0 cursor-pointer appearance-none rounded border-2 bg-[length:100%] bg-center bg-no-repeat transition-colors",
+        "checked:border-primary checked:bg-primary hover:border-primary disabled:cursor-not-allowed disabled:opacity-60",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 /** Label + control + hint/error, wired for accessibility. */
