@@ -6,7 +6,8 @@ import { Card, CardTitle, EmptyState, PageHeader, StatCard, Table, Td, Th } from
 import { getUserContext } from "@/lib/auth/context";
 import { athensToday, athensWeek, isoToAthens, shiftDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import { getLoadSessions } from "@/features/training/server/queries";
+import { getAthleteLoads, getLoadSessions } from "@/features/training/server/queries";
+import { AthleteLoadCard } from "@/features/training/components/athlete-load";
 import { FOCUS_AREAS, FOCUS_COLORS, LOAD_SPIKE, weeklyLoad } from "@/features/training/domain/load";
 import { mean } from "@/features/ergometrics/domain/values";
 
@@ -27,7 +28,7 @@ export default async function TrainingLoadPage({ searchParams }: { searchParams:
   const mondays = Array.from({ length: span + 2 }, (_, i) => shiftDate(thisMonday, 7 * (i - span + 1)));
   const fromIso = athensWeek(mondays[0]).start;
   const toIso = athensWeek(mondays[mondays.length - 1]).end;
-  const sessions = await getLoadSessions(ts.id, fromIso, toIso);
+  const [sessions, athleteLoads] = await Promise.all([getLoadSessions(ts.id, fromIso, toIso), getAthleteLoads(ts.id)]);
   const weekOf = (iso: string) => athensWeek(isoToAthens(iso).date).days[0];
   const weeks = weeklyLoad(
     sessions.map((s) => ({
@@ -95,6 +96,10 @@ export default async function TrainingLoadPage({ searchParams }: { searchParams:
           value={ratings4.length ? (mean(ratings4.map((s) => s.rating!)) ?? 0).toFixed(1) : "—"}
           hint={t("training.last4Weeks")}
         />
+      </div>
+
+      <div className="mb-6">
+        <AthleteLoadCard rows={athleteLoads} />
       </div>
 
       {sessions.length === 0 ? (

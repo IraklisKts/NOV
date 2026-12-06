@@ -8,7 +8,8 @@ export type Alert =
   | { kind: "loadSpike"; href: string; pct: number }
   | { kind: "ergoMissing"; href: string; date: string; title: string | null }
   | { kind: "matchPlan"; href: string; startsAt: string; opponent: string; hasDraft: boolean }
-  | { kind: "sessionPlan"; href: string; startsAt: string };
+  | { kind: "sessionPlan"; href: string; startsAt: string }
+  | { kind: "overload"; href: string; name: string; danger: boolean; ratio: number | null; hardSessions: number };
 
 export type AlertInput = {
   /** athletes with their current run of unexcused absences */
@@ -21,16 +22,28 @@ export type AlertInput = {
   ergoSessions: { id: string; test_date: string; title: string | null; testCount: number; resultCount: number }[];
   /** scheduled matches in the alert window */
   matches: { id: string; starts_at: string; opponent: string; planStatuses: string[] }[];
+  /** athletes whose recent load is flagged (from attendance × effort) */
+  overloads: { id: string; name: string; level: "danger" | "warning"; ratio: number | null; hard7: number; reasons: string[] }[];
   /** scheduled sessions in the alert window */
   sessions: { id: string; starts_at: string; blockCount: number; objectives: string | null }[];
 };
 
-const ORDER: Alert["kind"][] = ["matchPlan", "absences", "ergoMissing", "loadSpike", "sessionPlan"];
+const ORDER: Alert["kind"][] = ["matchPlan", "overload", "absences", "ergoMissing", "loadSpike", "sessionPlan"];
 
 export function buildAlerts(i: AlertInput): Alert[] {
   const out: Alert[] = [];
   for (const a of i.absentRuns) {
     if (a.run >= i.absentThreshold) out.push({ kind: "absences", href: `/athletes/${a.id}`, name: a.name, count: a.run });
+  }
+  for (const o of i.overloads) {
+    out.push({
+      kind: "overload",
+      href: "/training/load#athletes",
+      name: o.name,
+      danger: o.level === "danger",
+      ratio: o.reasons.includes("ratio") ? o.ratio : null,
+      hardSessions: o.reasons.includes("hardSessions") ? o.hard7 : 0,
+    });
   }
   if (i.loadChange != null && i.loadChange > i.loadThreshold) {
     out.push({ kind: "loadSpike", href: "/training/load", pct: Math.round(i.loadChange * 100) });

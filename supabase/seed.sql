@@ -441,9 +441,9 @@ update public.training_sessions s set
             when 2 then array['tactics', 'shooting']
             when 4 then array['physical', 'swimming']
             else array['game', 'tactics'] end,
-  intensity = case extract(isodow from s.starts_at at time zone 'Europe/Athens')
+  intensity = 2 * (case extract(isodow from s.starts_at at time zone 'Europe/Athens')
             when 1 then 3 when 2 then 4 when 4 then 5 else 3 end
-          + case when extract(week from s.starts_at) :: int % 4 = 0 then -1 else 0 end
+          + case when extract(week from s.starts_at) :: int % 4 = 0 then -1 else 0 end)
 from public.teams tm join public.team_seasons ts on ts.team_id = tm.id
 where s.team_season_id = ts.id and tm.name = 'Κορασίδες';
 update public.training_sessions

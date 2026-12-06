@@ -145,7 +145,7 @@ export function planWeekSessions(input: WeekInput): PlannedSession[] {
         joint: false,
         kind: "dryland",
         focus: ["physical", "swimming"],
-        intensity: easy ? 2 : 3,
+        intensity: easy ? 3 : 5,
         minutes: easy ? 60 : 75,
         blocks: [
           { kind: "dryland", minutes: easy ? 25 : 35 },
@@ -162,7 +162,7 @@ export function planWeekSessions(input: WeekInput): PlannedSession[] {
         joint,
         kind: "activation",
         focus: ["tactics", "swimming"],
-        intensity: 2,
+        intensity: 4,
         minutes: 60,
         blocks: [
           { kind: "warmup", minutes: 10 },
@@ -221,12 +221,12 @@ export function planWeekSessions(input: WeekInput): PlannedSession[] {
     if (recovery) focus.add("recovery");
 
     const intensityByPhase: Record<Phase, number> = {
-      general_prep: 3,
-      specific_prep: 4,
-      pre_competition: 4,
-      taper: 3,
-      competition: 2,
-      recovery: 2,
+      general_prep: 6,
+      specific_prep: 7,
+      pre_competition: 7,
+      taper: 5,
+      competition: 4,
+      recovery: 3,
     };
     const hard = theme.shortZone === "Z5" || theme.tactic === "counters";
     sessions.push({
@@ -235,7 +235,7 @@ export function planWeekSessions(input: WeekInput): PlannedSession[] {
       joint,
       kind: "training",
       focus: [...focus],
-      intensity: Math.min(5, intensityByPhase[primary.phase] + (hard && LOAD_PHASES.includes(primary.phase) ? 1 : 0)),
+      intensity: Math.min(10, intensityByPhase[primary.phase] + (hard && LOAD_PHASES.includes(primary.phase) ? 2 : 0)),
       minutes: total,
       blocks,
     });

@@ -161,7 +161,9 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
                           />
                         ))}
                         {s.intensity ? (
-                          <span className="text-muted-foreground tabular ml-auto text-[10px]">{"●".repeat(s.intensity)}</span>
+                          <span className="text-muted-foreground tabular ml-auto text-[10px]" title={t("training.intensity")}>
+                            {s.intensity}/10
+                          </span>
                         ) : null}
                       </span>
                     ) : null}

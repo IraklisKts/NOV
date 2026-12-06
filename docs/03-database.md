@@ -541,7 +541,11 @@ Catalogue additions (all organisations): `swim_300_free` and `rsa_20_1` … `rsa
 - RLS: targets and weeks — view `can_view_team_season`, write `can_manage_team_season`; groups — view `can_view_team_season`, write `can_coach_team_season`. 16 pgTAP tests.
 - Plan generation and the week template are pure TS (`features/periodization/domain`); creating a week's sessions inserts `training_sessions` + `session_blocks` with the user's session and refuses weeks that already have sessions.
 
-- **Training calendar** (`/training/calendar`, nothing stored): month grid with each day's phase, targets, scheduled sessions and the planned week template (mornings Mon/Wed/Fri, joint Thu–Sat). For every swimming block of the selected day it suggests a set from the library in `features/periodization/domain/swim-sets.ts` — same zone, volume sets in preparation/recovery and quality sets in the run-in, fewer reps when tapering, U14 sprint volume capped, repetitions scaled to the block's minutes, rotated by date — with target times per repetition from each swim group's median CSS pace.
+- **Training calendar** (`/training/calendar`, nothing stored): month grid with each day's phase, targets, scheduled sessions and the planned week template (mornings Mon/Wed/Fri, joint Thu–Sat). For every swimming block of the selected day it suggests a set from the library in `features/periodization/domain/swim-sets.ts` (20 m widths, repetitions ≤ 200 m, paddles and heavy balls) — same zone, volume sets in preparation/recovery and quality sets in the run-in, fewer reps when tapering, U14 sprint volume capped, repetitions scaled to the block's minutes, rotated by date — with target times per repetition from each swim group's median CSS pace.
+
+### 5.9g Effort scale and athlete load (migration `20261213000100_effort_scale`)
+
+`training_sessions.intensity` is now the coach-set session effort **1–10** (values from the 1–5 scale were doubled). Planned load = minutes × effort. Per-athlete load is computed in TS (`features/training/domain/athlete-load.ts`) from `training_attendance` (present / late) over the last 28 days: acute = 7-day load, chronic = 28-day load / 4, ratio = acute / chronic (judged after 14 days of history). Caution above 1.3, overload above 1.5, or 3+ sessions of effort ≥ 8 in 7 days; shown on the training load page and in the dashboard "needs attention" card. Nothing is stored.
 
 ### 5.9d Private calendar feed (migration `20261210000100_calendar_feed`)
 

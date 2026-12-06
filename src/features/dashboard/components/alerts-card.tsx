@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { AlertTriangle, CalendarClock, CheckCircle2, ClipboardList, Gauge, UserX } from "lucide-react";
+import { Activity, AlertTriangle, CalendarClock, CheckCircle2, ClipboardList, Gauge, UserX } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/display";
 import type { Alert } from "../domain/alerts";
 
@@ -10,6 +10,7 @@ const ICON = {
   ergoMissing: ClipboardList,
   matchPlan: AlertTriangle,
   sessionPlan: CalendarClock,
+  overload: Activity,
 } as const;
 
 /** Maximum alerts shown before collapsing the rest into a count. */
@@ -33,6 +34,13 @@ export async function AlertsCard({ alerts }: { alerts: Alert[] }) {
         return t(a.hasDraft ? "matchPlanDraft" : "matchPlanNone", { opponent: a.opponent, when: when(a.startsAt) });
       case "sessionPlan":
         return t("sessionPlan", { when: when(a.startsAt) });
+      case "overload": {
+        const reasons = [
+          a.ratio != null ? t("overloadRatio", { ratio: format.number(a.ratio, { maximumFractionDigits: 2 }) }) : null,
+          a.hardSessions ? t("overloadHard", { count: a.hardSessions }) : null,
+        ].filter(Boolean);
+        return t(a.danger ? "overloadDanger" : "overloadWarning", { name: a.name, reason: reasons.join(" · ") });
+      }
     }
   };
   const shown = alerts.slice(0, MAX_SHOWN);
@@ -52,7 +60,11 @@ export async function AlertsCard({ alerts }: { alerts: Alert[] }) {
               <li key={`${a.kind}-${a.href}-${i}`}>
                 <Link href={a.href} className="hover:text-primary flex items-center gap-3 py-2 text-sm" data-kind={a.kind}>
                   <Icon
-                    className={a.kind === "matchPlan" || a.kind === "absences" ? "text-danger size-4" : "text-warning size-4"}
+                    className={
+                      a.kind === "matchPlan" || a.kind === "absences" || (a.kind === "overload" && a.danger)
+                        ? "text-danger size-4"
+                        : "text-warning size-4"
+                    }
                     aria-hidden
                   />
                   <span>{text(a)}</span>

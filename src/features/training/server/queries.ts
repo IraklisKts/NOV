@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { isoToAthens } from "@/lib/dates";
+import { athensToIso, athensToday, isoToAthens, shiftDate } from "@/lib/dates";
+import { athleteLoad, type AttendedSession } from "../domain/athlete-load";
 
 export async function getSessionsBetween(teamSeasonId: string, fromIso: string, toIso: string) {
   const supabase = await createClient();
@@ -143,3 +144,52 @@ export async function getAttendanceReport(
   if (assignmentsRes.error) throw assignmentsRes.error;
   return { sessions: sessionsRes.data ?? [], assignments: assignmentsRes.data ?? [] };
 }
+
+/**
+ * Load of every rostered athlete over the last 28 days from attendance (present /
+ * late) × session minutes × effort, with overload warnings. Warnings first.
+ */
+export async function getAthleteLoads(teamSeasonId: string, today: string = athensToday()) {
+  const supabase = await createClient();
+  const from = shiftDate(today, -27);
+  const [sessions, roster] = await Promise.all([
+    supabase
+      .from("training_sessions")
+      .select("starts_at, ends_at, intensity, attendance:training_attendance(athlete_id, status)")
+      .eq("team_season_id", teamSeasonId)
+      .neq("status", "cancelled")
+      .gte("starts_at", athensToIso(from, "00:00"))
+      .lt("starts_at", athensToIso(shiftDate(today, 1), "00:00")),
+    supabase
+      .from("athlete_team_assignments")
+      .select("athlete:athletes(id, first_name, last_name)")
+      .eq("team_season_id", teamSeasonId)
+      .is("ends_on", null),
+  ]);
+  if (sessions.error) throw sessions.error;
+  if (roster.error) throw roster.error;
+  const byAthlete = new Map<string, AttendedSession[]>();
+  for (const s of sessions.data ?? []) {
+    const minutes = Math.round((new Date(s.ends_at).getTime() - new Date(s.starts_at).getTime()) / 60000);
+    const date = isoToAthens(s.starts_at).date;
+    for (const a of s.attendance ?? []) {
+      if (a.status !== "present" && a.status !== "late") continue;
+      const list = byAthlete.get(a.athlete_id) ?? [];
+      list.push({ date, minutes, intensity: s.intensity });
+      byAthlete.set(a.athlete_id, list);
+    }
+  }
+  const rank = { danger: 0, warning: 1 } as const;
+  return (roster.data ?? [])
+    .flatMap((r) => (r.athlete ? [r.athlete] : []))
+    .map((a) => ({
+      id: a.id,
+      name: `${a.first_name} ${a.last_name}`,
+      ...athleteLoad(byAthlete.get(a.id) ?? [], today),
+    }))
+    .sort(
+      (x, y) =>
+        (x.level ? rank[x.level] : 2) - (y.level ? rank[y.level] : 2) || y.acute - x.acute || x.name.localeCompare(y.name, "el"),
+    );
+}
+export type AthleteLoadRow = Awaited<ReturnType<typeof getAthleteLoads>>[number];

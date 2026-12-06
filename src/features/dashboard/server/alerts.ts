@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { athensToIso, athensToday, athensWeek, isoToAthens, shiftDate } from "@/lib/dates";
-import { getAttendanceReport } from "@/features/training/server/queries";
+import { getAthleteLoads, getAttendanceReport } from "@/features/training/server/queries";
 import { ABSENT_ALERT, summarise, type Mark } from "@/features/training/domain/attendance-report";
 import type { AttendanceStatus } from "@/features/training/domain/attendance";
 import { LOAD_SPIKE, weeklyLoad } from "@/features/training/domain/load";
@@ -24,7 +24,7 @@ export async function getDashboardAlerts(teamSeasonId: string): Promise<Alert[]>
   const lastMonday = shiftDate(thisMonday, -7);
   const from = shiftDate(today, -ATTENDANCE_BACK_DAYS);
 
-  const [report, loadRes, ergoRes, matchRes, sessionRes] = await Promise.all([
+  const [report, loadRes, ergoRes, matchRes, sessionRes, athleteLoads] = await Promise.all([
     getAttendanceReport(teamSeasonId, from, today, athensToIso(from, "00:00"), athensToIso(shiftDate(today, 1), "00:00")),
     supabase
       .from("training_sessions")
@@ -55,6 +55,7 @@ export async function getDashboardAlerts(teamSeasonId: string): Promise<Alert[]>
       .gte("starts_at", nowIso)
       .lt("starts_at", aheadIso)
       .order("starts_at"),
+    getAthleteLoads(teamSeasonId, today),
   ]);
   for (const r of [loadRes, ergoRes, matchRes, sessionRes]) if (r.error) throw r.error;
 
@@ -90,6 +91,7 @@ export async function getDashboardAlerts(teamSeasonId: string): Promise<Alert[]>
   return buildAlerts({
     absentRuns,
     absentThreshold: ABSENT_ALERT,
+    overloads: athleteLoads.flatMap((a) => (a.level ? [{ ...a, level: a.level }] : [])),
     loadChange: thisWeek.change,
     loadThreshold: LOAD_SPIKE,
     ergoSessions: (ergoRes.data ?? []).map((s) => ({

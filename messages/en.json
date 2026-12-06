@@ -197,7 +197,7 @@
     "sessionTitle": "Title",
     "objectives": "Objectives",
     "description": "Description",
-    "intensity": "Intensity (1–5)",
+    "intensity": "Effort (1–10)",
     "start": "Start",
     "end": "End",
     "weekdays": "Days",
@@ -272,7 +272,7 @@
     "change": "Change",
     "planned": "planned",
     "spike": "Sharp load increase",
-    "loadFormula": "Load = minutes × intensity (1–5) per session. Increases above {spike}% versus the previous week are flagged.",
+    "loadFormula": "Load = minutes × effort (1–10) per session. Increases above {spike}% versus the previous week are flagged.",
     "unratedSessions": "{count, plural, one {# session has no intensity and is not counted in load.} other {# sessions have no intensity and are not counted in load.}}",
     "teamRate": "Team attendance rate",
     "rateHint": "(present + late) / recorded",
@@ -293,7 +293,37 @@
     "notRecorded": "Not recorded",
     "streakHint": "Streak: sessions attended in a row up to the latest record (excused absences don't break it).",
     "periodization": "Periodisation",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "effort": {
+      "1": "very, very light",
+      "2": "very light",
+      "3": "light",
+      "4": "moderate",
+      "5": "somewhat hard",
+      "6": "hard",
+      "7": "very hard",
+      "8": "very, very hard",
+      "9": "near maximal",
+      "10": "maximal"
+    },
+    "athleteLoad": {
+      "title": "Load per athlete",
+      "hint": "From attendance: minutes × effort (1–10) of the team sessions attended. Sessions outside the team (e.g. with the women's team) are not counted.",
+      "athlete": "Athlete",
+      "sessions7": "Sessions 7 d",
+      "acute": "Load 7 d",
+      "chronic": "Weekly avg (28 d)",
+      "ratio": "Ratio",
+      "status": "Status",
+      "ok": "ok",
+      "warning": "Caution",
+      "danger": "Overload",
+      "reasonRatio": "weekly load ×{ratio} of the average",
+      "reasonHard": "{count} very hard sessions in 7 days",
+      "alertTitle": "{count, plural, one {# athlete with high load} other {# athletes with high load}}",
+      "noData": "No attendance at rated sessions in the last 4 weeks yet.",
+      "rule": "Caution when the week's load exceeds ×{warning} the 4-week weekly average, overload above ×{danger}. Also caution with {count} or more sessions of effort {hard}+ within 7 days. The ratio is judged after 2 weeks of data."
+    }
   },
   "sessionStatus": {
     "scheduled": "Scheduled",
@@ -1060,7 +1090,11 @@
     "matchPlanNone": "Match vs {opponent} ({when}) has no preparation plan",
     "matchPlanDraft": "The plan for the match vs {opponent} ({when}) is not finalised",
     "sessionPlan": "Session {when} has no plan or objectives",
-    "more": "and {count} more"
+    "more": "and {count} more",
+    "overloadDanger": "{name}: overload ({reason})",
+    "overloadWarning": "{name}: high load ({reason})",
+    "overloadRatio": "×{ratio} of the average",
+    "overloadHard": "{count} very hard sessions"
   },
   "calendar": {
     "title": "Calendar sync",
@@ -1222,7 +1256,7 @@
       "taper_individual": "Light individual work for those tapering",
       "cooldown": "Cool-down"
     },
-    "intensity": "Intensity {value}/5",
+    "intensity": "Effort {value}/10",
     "noWeekPlan": "No plan for this week.",
     "competitionDay": "Competition",
     "restDay": "Rest",
@@ -1270,7 +1304,9 @@
         "descend": "descending (each repetition faster)",
         "start": "sprint from a standstill",
         "counter": "counter-attack with change of direction",
-        "easy": "easy"
+        "easy": "easy",
+        "paddles": "with paddles",
+        "heavy_ball": "with a heavy ball"
       }
     }
   }

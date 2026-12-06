@@ -20,7 +20,7 @@ export const sessionSchema = z
     title: optionalText(120),
     objectives: optionalText(2000),
     description: optionalText(5000),
-    intensity: z.number().int().min(1).max(5).nullable(),
+    intensity: z.number().int().min(1).max(10).nullable(),
     focus: z.array(z.enum(FOCUS_AREAS)).max(6).default([]),
   })
   .refine((v) => v.end_time > v.start_time, { path: ["end_time"], message: "endBeforeStart" });

@@ -106,9 +106,9 @@ export function SessionForm({
         <Field label={t("training.intensity")} htmlFor="intensity" hint={t("common.optional")}>
           <Select id="intensity" {...form.register("intensity", { setValueAs: toNumOrNull })}>
             <option value="">{t("common.none")}</option>
-            {[1, 2, 3, 4, 5].map((n) => (
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
               <option key={n} value={n}>
-                {n}
+                {n} · {t(`training.effort.${n}` as "training.effort.1")}
               </option>
             ))}
           </Select>

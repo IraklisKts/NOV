@@ -1,6 +1,6 @@
 /**
  * Planned training load (team level, no athlete data).
- *   load (arbitrary units) = minutes × intensity (1–5)
+ *   load (arbitrary units) = minutes × intensity (session effort 1–10)
  * Sessions without an intensity count their minutes but not their load
  * (shown as "unrated"). Cancelled sessions are excluded by the caller.
  * Minutes of a session are split evenly between its focus areas.

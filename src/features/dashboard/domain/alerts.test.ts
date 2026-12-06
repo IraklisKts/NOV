@@ -9,6 +9,7 @@ const base: AlertInput = {
   ergoSessions: [],
   matches: [],
   sessions: [],
+  overloads: [],
 };
 
 describe("buildAlerts", () => {
@@ -37,6 +38,16 @@ describe("buildAlerts", () => {
     expect(alerts.map((a) => a.kind)).toEqual(["matchPlan", "absences", "ergoMissing", "loadSpike", "sessionPlan"]);
     expect(alerts[0]).toMatchObject({ hasDraft: true, href: "/matches/m/prepare" });
     expect(alerts[3]).toMatchObject({ pct: 31 });
+  });
+
+  it("lists overloaded athletes right after match plans", () => {
+    const alerts = buildAlerts({
+      ...base,
+      absentRuns: [{ id: "a", name: "A", run: 3 }],
+      overloads: [{ id: "o", name: "O", level: "danger", ratio: 1.62, hard7: 1, reasons: ["ratio"] }],
+    });
+    expect(alerts.map((a) => a.kind)).toEqual(["overload", "absences"]);
+    expect(alerts[0]).toMatchObject({ danger: true, ratio: 1.62, hardSessions: 0, href: "/training/load#athletes" });
   });
 
   it("treats objectives as a plan and ignores empty testing days", () => {

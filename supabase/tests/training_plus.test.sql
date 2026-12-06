@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(8);
+select plan(10);
 
 insert into auth.users (instance_id, id, aud, role, email) values
   ('00000000-0000-0000-0000-000000000000', 'bb100000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'tp.head@example.test'),
@@ -36,6 +36,11 @@ insert into session_blocks (session_id, position, title, minutes) values
 
 select throws_ok($$ update training_sessions set focus = '{dancing}' where id = 'ab100000-0000-4000-8000-000000000010' $$,
   '23514', null, 'unknown focus areas are rejected');
+select lives_ok($$ update training_sessions set intensity = 10 where id = 'ab100000-0000-4000-8000-000000000010' $$,
+  'session effort goes up to 10');
+select throws_ok($$ update training_sessions set intensity = 11 where id = 'ab100000-0000-4000-8000-000000000010' $$,
+  '23514', null, 'session effort above 10 is rejected');
+update training_sessions set intensity = 4 where id = 'ab100000-0000-4000-8000-000000000010';
 
 select set_config('request.jwt.claims', '{"sub":"bb100000-0000-4000-8000-000000000003","role":"authenticated"}', true);
 set local role authenticated;

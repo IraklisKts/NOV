@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adapt, formatRep, repTarget, setDistance, setMinutes, suggestSet, SWIM_SETS } from "./swim-sets";
+import { adapt, formatRep, LANE, MAX_REP, repTarget, setDistance, setMinutes, suggestSet, SWIM_SETS } from "./swim-sets";
 
 describe("swim sets", () => {
   it("has base and sharp options for every aerobic and threshold zone", () => {
@@ -9,11 +9,19 @@ describe("swim sets", () => {
     }
   });
 
+  it("uses only 20 m widths and repetitions of at most 200 m", () => {
+    for (const s of SWIM_SETS)
+      for (const part of s.parts) {
+        expect(part.dist % LANE).toBe(0);
+        expect(part.dist).toBeLessThanOrEqual(MAX_REP);
+      }
+  });
+
   it("estimates distance and duration", () => {
     const z2a = SWIM_SETS.find((s) => s.id === "z2a")!;
     expect(setDistance(z2a)).toBe(1600);
-    // 4 × (4 × 85 × 1.14 + 30) s ≈ 28 min
-    expect(setMinutes(z2a, "u16")).toBe(28);
+    // 8 × (2 × 85 × 1.14 + 20) s ≈ 28.5 min
+    expect(setMinutes(z2a, "u16")).toBe(29);
   });
 
   it("picks a set of the block's zone that fits its minutes, and rotates with the seed", () => {
@@ -30,9 +38,9 @@ describe("swim sets", () => {
 
   it("uses quality sets and less volume close to competitions", () => {
     const s = suggestSet({ zone: "Z4", minutes: 15 }, "taper", "u16")!;
-    expect(["z4d", "z4e", "z4f"]).toContain(s.set.id);
-    const z2b = SWIM_SETS.find((x) => x.id === "z2b")!;
-    expect(adapt(z2b, "taper", "u16").parts[0].reps).toBe(6);
+    expect(["z4e", "z4f", "z4g"]).toContain(s.set.id);
+    const z2a = SWIM_SETS.find((x) => x.id === "z2a")!;
+    expect(adapt(z2a, "taper", "u16").parts[0].reps).toBe(6);
   });
 
   it("caps sprint volume for U14", () => {
@@ -41,10 +49,11 @@ describe("swim sets", () => {
   });
 
   it("gives target times only where the effort is timed", () => {
-    expect(repTarget({ reps: 4, dist: 400, variant: "free", rest: 30 }, "Z2", 82.5)).toBeCloseTo(376.2, 1);
-    expect(repTarget({ reps: 8, dist: 25, variant: "free", rest: 40 }, "Z5", 82.5)).toBeNull();
-    expect(repTarget({ reps: 4, dist: 50, variant: "legs", rest: 15 }, "Z1", 82.5)).toBeNull();
-    expect(formatRep(376.2)).toBe("6:16");
+    expect(repTarget({ reps: 4, dist: 200, variant: "free", rest: 30 }, "Z2", 82.5)).toBeCloseTo(188.1, 1);
+    expect(repTarget({ reps: 8, dist: 20, variant: "free", rest: 40 }, "Z5", 82.5)).toBeNull();
+    expect(repTarget({ reps: 4, dist: 40, variant: "legs", rest: 15 }, "Z1", 82.5)).toBeNull();
+    expect(repTarget({ reps: 8, dist: 60, variant: "heavy_ball", rest: 30 }, "Z4", 82.5)).toBeNull();
+    expect(formatRep(188.1)).toBe("3:08");
     expect(formatRep(41.2)).toBe("41″");
   });
 });
