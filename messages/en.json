@@ -292,7 +292,8 @@
     "lastSessions": "Last {count} sessions",
     "notRecorded": "Not recorded",
     "streakHint": "Streak: sessions attended in a row up to the latest record (excused absences don't break it).",
-    "periodization": "Periodisation"
+    "periodization": "Periodisation",
+    "calendar": "Calendar"
   },
   "sessionStatus": {
     "scheduled": "Scheduled",
@@ -1229,6 +1230,48 @@
     "joint": "Joint",
     "thisWeek": "current",
     "phaseLabel": "Phase",
-    "noGroupMembers": "Not in a group"
+    "noGroupMembers": "Not in a group",
+    "calendar": {
+      "title": "Training calendar",
+      "hint": "The coloured bar shows the plan's phase, the dots the swimming zones. Pick a day for its sessions and suggested swimming sets.",
+      "scheduled": "Scheduled",
+      "noSessions": "No sessions scheduled on this day.",
+      "planned": "Suggested structure",
+      "swimSets": "Suggested swimming sets",
+      "noSwim": "No swimming suggested on this day.",
+      "noPlan": "No plan for this week. Generate it under Periodisation.",
+      "groupPaces": "CSS pace per swim group",
+      "team": "Team",
+      "openWeek": "Week in Periodisation",
+      "minutesShort": "{minutes}′",
+      "phaseGuide": {
+        "general_prep": "General preparation: aerobic swimming volume (Z2–Z3), swimming technique and legs, few sprints.",
+        "specific_prep": "Specific preparation: more threshold work (Z3–Z4), head-up swimming and swimming with the ball.",
+        "pre_competition": "Pre-competition: quality over volume, short sets at CSS (Z4) and counter-attack sprints.",
+        "taper": "Taper: cut volume by 30–40%, keep intensity with a few repetitions at CSS and sprints.",
+        "competition": "Competition: minimal volume, activation with short sprints and easy recovery swimming.",
+        "recovery": "Recovery: easy swimming (Z1–Z2), mixed strokes and technique, no hard sets."
+      }
+    },
+    "swim": {
+      "summary": "≈{minutes}′ · {distance}m",
+      "rounds": "{rounds} rounds, {rest}″ rest between rounds",
+      "repsDist": "{reps}×{dist}m",
+      "dist": "{dist}m",
+      "rest": "{rest}″ rest",
+      "max": "maximal effort",
+      "targets": "Time per repetition",
+      "variant": {
+        "free": "freestyle",
+        "head_up": "head-up",
+        "legs": "legs",
+        "mixed": "mixed strokes",
+        "ball": "with the ball",
+        "descend": "descending (each repetition faster)",
+        "start": "sprint from a standstill",
+        "counter": "counter-attack with change of direction",
+        "easy": "easy"
+      }
+    }
   }
 }

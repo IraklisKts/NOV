@@ -9,6 +9,7 @@ const TABS = [
   { href: "/training", key: "week" },
   { href: "/training/load", key: "load" },
   { href: "/training/attendance", key: "attendanceReport" },
+  { href: "/training/calendar", key: "calendar" },
   { href: "/training/periodization", key: "periodization" },
   { href: "/training/plans", key: "templates" },
 ] as const;

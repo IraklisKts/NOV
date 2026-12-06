@@ -161,3 +161,17 @@ export async function getLatestCss(teamSeasonId: string): Promise<Record<string,
   }
   return out;
 }
+
+/** Sessions of a team season starting in [fromIso, toIso). */
+export async function getSessionsBetween(teamSeasonId: string, fromIso: string, toIso: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("training_sessions")
+    .select("id, starts_at, ends_at, title, status")
+    .eq("team_season_id", teamSeasonId)
+    .gte("starts_at", fromIso)
+    .lt("starts_at", toIso)
+    .order("starts_at");
+  if (error) throw error;
+  return data ?? [];
+}
