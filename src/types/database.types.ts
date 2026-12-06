@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "age_groups": {
                   Row: {
-                    "archived_at": string | null,"code": string,"created_at": string,"description": string | null,"gender_scope": Database["public"]['Enums']["team_gender"],"id": string,"name_el": string,"name_en": string,"organization_id": string,"sort_order": number,"updated_at": string
+                    "archived_at": string | null,"code": string,"created_at": string,"description": string | null,"gender_scope": Database["public"]['Enums']["team_gender"],"id": string,"name_el": string,"name_en": string,"organization_id": string,"sort_order": number,"training_profile": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"code": string,"created_at"?: string,"description"?: string | null,"gender_scope": Database["public"]['Enums']["team_gender"],"id"?: string,"name_el": string,"name_en": string,"organization_id": string,"sort_order"?: number,"updated_at"?: string
+                    "archived_at"?: string | null,"code": string,"created_at"?: string,"description"?: string | null,"gender_scope": Database["public"]['Enums']["team_gender"],"id"?: string,"name_el": string,"name_en": string,"organization_id": string,"sort_order"?: number,"training_profile"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"description"?: string | null,"gender_scope"?: Database["public"]['Enums']["team_gender"],"id"?: string,"name_el"?: string,"name_en"?: string,"organization_id"?: string,"sort_order"?: number,"updated_at"?: string
+                    "archived_at"?: string | null,"code"?: string,"created_at"?: string,"description"?: string | null,"gender_scope"?: Database["public"]['Enums']["team_gender"],"id"?: string,"name_el"?: string,"name_en"?: string,"organization_id"?: string,"sort_order"?: number,"training_profile"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -925,6 +925,44 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"season_targets": {
+                  Row: {
+                    "age_group_id": string | null,"created_at": string,"created_by": string | null,"ends_on": string,"id": string,"kind": string,"notes": string | null,"organization_id": string,"priority": string,"starts_on": string,"team_season_id": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "age_group_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_on": string,"id"?: string,"kind"?: string,"notes"?: string | null,"organization_id"?: string,"priority"?: string,"starts_on": string,"team_season_id": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "age_group_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_on"?: string,"id"?: string,"kind"?: string,"notes"?: string | null,"organization_id"?: string,"priority"?: string,"starts_on"?: string,"team_season_id"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "season_targets_age_group_id_fkey"
+      columns: ["age_group_id"]
+isOneToOne: false
+      referencedRelation: "age_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_targets_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_targets_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_targets_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"seasons": {
                   Row: {
                     "created_at": string,"ends_on": string,"id": string,"name": string,"organization_id": string,"starts_on": string,"status": Database["public"]['Enums']["season_status"],"updated_at": string
@@ -1301,6 +1339,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"training_group_members": {
+                  Row: {
+                    "athlete_id": string,"group_id": string,"team_season_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "athlete_id": string,"group_id": string,"team_season_id"?: string
+                  }
+                  Update: {
+                    "athlete_id"?: string,"group_id"?: string,"team_season_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "training_group_members_athlete_id_fkey"
+      columns: ["athlete_id"]
+isOneToOne: false
+      referencedRelation: "athletes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_group_members_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "training_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_group_members_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"training_groups": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"name": string,"notes": string | null,"organization_id": string,"sort_order": number,"team_season_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"name": string,"notes"?: string | null,"organization_id"?: string,"sort_order"?: number,"team_season_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"name"?: string,"notes"?: string | null,"organization_id"?: string,"sort_order"?: number,"team_season_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "training_groups_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_groups_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"training_plans": {
                   Row: {
                     "created_at": string,"description": string | null,"id": string,"name": string,"organization_id": string,"owner_id": string | null,"updated_at": string,"visibility": string
@@ -1444,6 +1540,58 @@ isOneToOne: false
       columns: ["venue_id"]
 isOneToOne: false
       referencedRelation: "venues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"training_weeks": {
+                  Row: {
+                    "age_group_id": string | null,"games": number,"id": string,"is_manual": boolean,"load": number,"notes": string | null,"organization_id": string,"phase": string,"swim_long": number,"swim_short": number,"tactics": number,"team_season_id": string,"technique": number,"updated_at": string,"week_start": string,"z1": number,"z2": number,"z3": number,"z4": number,"z5": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "age_group_id"?: string | null,"games": number,"id"?: string,"is_manual"?: boolean,"load": number,"notes"?: string | null,"organization_id"?: string,"phase": string,"swim_long": number,"swim_short": number,"tactics": number,"team_season_id": string,"technique": number,"updated_at"?: string,"week_start": string,"z1": number,"z2": number,"z3": number,"z4": number,"z5": number
+                  }
+                  Update: {
+                    "age_group_id"?: string | null,"games"?: number,"id"?: string,"is_manual"?: boolean,"load"?: number,"notes"?: string | null,"organization_id"?: string,"phase"?: string,"swim_long"?: number,"swim_short"?: number,"tactics"?: number,"team_season_id"?: string,"technique"?: number,"updated_at"?: string,"week_start"?: string,"z1"?: number,"z2"?: number,"z3"?: number,"z4"?: number,"z5"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "training_weeks_age_group_id_fkey"
+      columns: ["age_group_id"]
+isOneToOne: false
+      referencedRelation: "age_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_weeks_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_weeks_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"training_zones": {
+                  Row: {
+                    "code": string,"content_el": string | null,"content_en": string | null,"hr_text": string | null,"id": string,"lactate_text": string | null,"name_el": string,"name_en": string,"organization_id": string,"pace_ratio_fast": number | null,"pace_ratio_slow": number | null,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"content_el"?: string | null,"content_en"?: string | null,"hr_text"?: string | null,"id"?: string,"lactate_text"?: string | null,"name_el": string,"name_en": string,"organization_id": string,"pace_ratio_fast"?: number | null,"pace_ratio_slow"?: number | null,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: string,"content_el"?: string | null,"content_en"?: string | null,"hr_text"?: string | null,"id"?: string,"lactate_text"?: string | null,"name_el"?: string,"name_en"?: string,"organization_id"?: string,"pace_ratio_fast"?: number | null,"pace_ratio_slow"?: number | null,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "training_zones_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
       referencedColumns: ["id"]
     }
                   ]

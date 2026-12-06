@@ -531,6 +531,16 @@ Catalogue additions (all organisations): `swim_300_free` and `rsa_20_1` … `rsa
 - **RSA** (≥ 2 valid sprints): best, worst, mean; fatigue index = (worst − best) / best × 100; decrement = (sum / (best × n) − 1) × 100.
 - Coaching groups (club template v12.2 defaults): speed S1 ≤ 12.5″ / S2 ≤ 14.0″ / S3 by best 20 m; aerobic A1 ≤ 41.5″ / A2 ≤ 46.5″ / A3 by 40 m pace at CSS; decrement < 8 % good, ≤ 14 % fair, else poor.
 
+### 5.9f Periodisation (migration `20261212000100_periodization`)
+
+- **training_zones** — per organisation, `code` Z1–Z5, names and content (el/en), `hr_text` / `lactate_text` (reference descriptions, not measurements), `pace_ratio_fast` / `pace_ratio_slow` (pace = CSS pace × ratio; null = open-ended). Seeded by `app.seed_training_zones` (also on organisation creation). RLS: members read, head coaches update, admins insert/delete.
+- **age_groups.training_profile** — `u14` (Z1+Z2 > 58 %, Z5 < 6 %) or `u16` (≈ 18 % Z4, ≈ 50 % aerobic).
+- **season_targets** — team season, optional `age_group_id` (planning track; null = the team's own age group), title, kind, priority A/B/C, `starts_on`–`ends_on` (≤ 30 days), notes.
+- **training_weeks** — team season, age group (track), `week_start` (Monday), phase, load 1–10, `z1`…`z5` (sum 100), `swim_long` / `swim_short` / `technique` / `tactics` / `games` (sum 100), notes, `is_manual` (kept when the plan is regenerated). Unique per (team season, age group, week).
+- **training_groups** (`level` or `swim`) and **training_group_members** — an athlete must be on the active roster and in at most one group per kind.
+- RLS: targets and weeks — view `can_view_team_season`, write `can_manage_team_season`; groups — view `can_view_team_season`, write `can_coach_team_season`. 16 pgTAP tests.
+- Plan generation and the week template are pure TS (`features/periodization/domain`); creating a week's sessions inserts `training_sessions` + `session_blocks` with the user's session and refuses weeks that already have sessions.
+
 ### 5.9d Private calendar feed (migration `20261210000100_calendar_feed`)
 
 **calendar_feeds** — `user_id` (PK), `token_hash` (SHA-256 hex, unique), `created_at`, `last_used_at`. RLS: the owner selects and deletes; there is no insert/update policy and anon has no table grants. `create_calendar_feed()` (security definer, authenticated) creates or replaces the caller's link and returns the plain token once (32 random bytes, hex). `calendar_feed(token)` (security definer, **callable by anon**) hashes the token, records `last_used_at` and returns training sessions and matches from 30 days back to 180 days ahead for the team-seasons the owner is *currently* active staff of (active membership, assignment not ended, season not archived). Columns: kind, id, start, end, status, title, team, location, updated_at — no athlete data. An unknown token returns no rows. 11 pgTAP tests.
