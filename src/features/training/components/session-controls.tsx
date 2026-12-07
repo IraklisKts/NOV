@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { CheckCircle2, RotateCcw, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/display";
 import { Textarea } from "@/components/ui/form-controls";
@@ -21,8 +22,9 @@ export function SessionStatusControls({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const run = (fn: () => Promise<{ ok: boolean; error?: string }>) =>
+  const run = (fn: () => Promise<{ ok: boolean; error?: string }>, confirmKey?: "cancelConfirm" | "cancelSeriesConfirm") =>
     start(async () => {
+      if (confirmKey && !window.confirm(t(`training.${confirmKey}`))) return;
       setError(null);
       const r = await fn();
       if (!r.ok) setError(r.error ?? "unexpected");
@@ -31,30 +33,34 @@ export function SessionStatusControls({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="border-border flex flex-wrap items-center gap-2 rounded-md border p-2">
         {status === "scheduled" ? (
           <>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={pending}
-              onClick={() => run(() => setSessionStatus(sessionId, "completed"))}
-            >
-              {t("training.markCompleted")}
+            <Button size="sm" disabled={pending} onClick={() => run(() => setSessionStatus(sessionId, "completed"))}>
+              <CheckCircle2 aria-hidden /> {t("training.markCompleted")}
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={pending}
-              onClick={() => run(() => setSessionStatus(sessionId, "cancelled"))}
-            >
-              {t("training.cancelSession")}
-            </Button>
-            {inSeries ? (
-              <Button variant="outline" size="sm" disabled={pending} onClick={() => run(() => cancelSeriesFrom(sessionId))}>
-                {t("training.cancelSeriesFuture")}
+            <span className="ml-auto flex flex-wrap gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-danger"
+                disabled={pending}
+                onClick={() => run(() => setSessionStatus(sessionId, "cancelled"), "cancelConfirm")}
+              >
+                <XCircle aria-hidden /> {t("training.cancelSession")}
               </Button>
-            ) : null}
+              {inSeries ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-danger"
+                  disabled={pending}
+                  onClick={() => run(() => cancelSeriesFrom(sessionId), "cancelSeriesConfirm")}
+                >
+                  {t("training.cancelSeriesFuture")}
+                </Button>
+              ) : null}
+            </span>
           </>
         ) : (
           <Button
@@ -63,7 +69,7 @@ export function SessionStatusControls({
             disabled={pending}
             onClick={() => run(() => setSessionStatus(sessionId, "scheduled"))}
           >
-            {t("training.reinstate")}
+            <RotateCcw aria-hidden /> {t("training.reinstate")}
           </Button>
         )}
       </div>

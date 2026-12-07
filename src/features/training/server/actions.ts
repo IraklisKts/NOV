@@ -165,6 +165,27 @@ export async function setAthleteRpe(sessionId: string, athleteId: string, rpe: n
   return ok(null);
 }
 
+/**
+ * Gives every athlete who trained (present / late) and has no RPE yet the same value,
+ * so the coach only corrects the exceptions. Returns the athletes that were updated.
+ */
+export async function setRpeForUnrated(sessionId: string, rpe: number): Promise<ActionResult<string[]>> {
+  const parsed = z.number().int().min(1).max(10).safeParse(rpe);
+  if (!uuid.safeParse(sessionId).success || !parsed.success) return fail("validation");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("training_attendance")
+    .update({ rpe: parsed.data })
+    .eq("session_id", sessionId)
+    .is("rpe", null)
+    .in("status", ["present", "late"])
+    .select("athlete_id");
+  if (error) return fail(dbErrorKey(error));
+  revalidatePath(`/training/${sessionId}`);
+  revalidatePath("/training/load");
+  return ok((data ?? []).map((r) => r.athlete_id));
+}
+
 /** Marks every roster athlete without a record as present. */
 export async function markAllPresent(sessionId: string, athleteIds: string[]): Promise<ActionResult<null>> {
   if (!uuid.safeParse(sessionId).success || !z.array(uuid).max(60).safeParse(athleteIds).success) return fail("validation");

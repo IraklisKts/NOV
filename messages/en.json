@@ -328,7 +328,10 @@
     },
     "rpe": "Athlete effort (RPE)",
     "rpeShort": "RPE",
-    "rpeHint": "After the session: how hard it was for each athlete, 1 to 10. Where recorded, it counts in her load instead of the session effort."
+    "rpeHint": "After the session: how hard it was for each athlete, 1 to 10. Where recorded, it counts in her load instead of the session effort.",
+    "rpeForAll": "RPE for all without one ({count})…",
+    "cancelConfirm": "Cancel this session? You can reinstate it later.",
+    "cancelSeriesConfirm": "Cancel this and all later sessions in the series?"
   },
   "sessionStatus": {
     "scheduled": "Scheduled",
@@ -1290,7 +1293,8 @@
         "taper": "Taper: cut volume by 30–40%, keep intensity with a few repetitions at CSS and sprints.",
         "competition": "Competition: minimal volume, activation with short sprints and easy recovery swimming.",
         "recovery": "Recovery: easy swimming (Z1–Z2), mixed strokes and technique, no hard sets."
-      }
+      },
+      "targetsOf": "Targets: {track}"
     },
     "swim": {
       "summary": "≈{minutes}′ · {distance}m",
@@ -1313,6 +1317,7 @@
         "paddles": "with paddles",
         "heavy_ball": "with a heavy ball"
       }
-    }
+    },
+    "swimSetsLink": "Swim sets and target times →"
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -136,6 +137,14 @@ export function WeekSessions({
                   </ul>
                 </div>
               ))}
+              {list.some((s) => s.blocks.some((b) => b.zone)) ? (
+                <Link
+                  href={`/training/calendar?month=${d.slice(0, 7)}&day=${d}`}
+                  className="text-primary mt-auto text-xs hover:underline"
+                >
+                  {t("periodization.swimSetsLink")}
+                </Link>
+              ) : null}
             </div>
           );
         })}

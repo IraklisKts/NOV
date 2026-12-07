@@ -116,6 +116,10 @@ export default async function TrainingCalendarPage({
   for (let d = gridStart; d <= gridEnd; d = addDays(d, 1)) days.push(d);
   const sessionsOn = (d: string) => sessions.filter((s) => s.status !== "cancelled" && isoToAthens(s.starts_at).date === d);
   const targetsOn = (d: string) => p.targets.filter((x) => overlaps(x.startsOn, x.endsOn, d, d));
+  // The team's own targets in red; other age groups' (e.g. older athletes' championships) in blue
+  const isOwnTarget = (x: { ageGroupId: string | null }) => (x.ageGroupId ?? p.ownAgeGroupId) === p.ownAgeGroupId;
+  const trackName = (x: { ageGroupId: string | null }) =>
+    tracks.find((tr) => tr.id === (x.ageGroupId ?? p.ownAgeGroupId))?.name ?? "";
   const plannedOn = (d: string) => weeks.get(mondayOf(d))?.planned.filter((s) => s.date === d) ?? [];
   const href = (m: string, d?: string) => `/training/calendar?month=${m}${d ? `&day=${d}` : ""}`;
   const fmtLong = (d: string) => format.dateTime(new Date(`${d}T12:00:00Z`), { weekday: "long", day: "numeric", month: "long" });
@@ -194,7 +198,11 @@ export default async function TrainingCalendarPage({
                   ) : null}
                 </span>
                 {targetsOn(d).map((x) => (
-                  <span key={x.id} className="bg-danger/12 text-danger truncate rounded px-1" title={x.title}>
+                  <span
+                    key={x.id}
+                    className={cn("truncate rounded px-1", isOwnTarget(x) ? "bg-danger/12 text-danger" : "bg-info/12 text-info")}
+                    title={`${trackName(x)}: ${x.title}`}
+                  >
                     <span className="sm:hidden" aria-hidden>
                       ●
                     </span>
@@ -231,6 +239,16 @@ export default async function TrainingCalendarPage({
           })}
         </div>
       </div>
+      {tracks.length > 1 ? (
+        <p className="text-muted-foreground -mt-4 mb-6 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+          {tracks.map((tr, i) => (
+            <span key={tr.id} className="flex items-center gap-1.5">
+              <span className={cn("inline-block size-2.5 rounded-sm", i === 0 ? "bg-danger" : "bg-info")} aria-hidden />
+              {t("periodization.calendar.targetsOf", { track: tr.name })}
+            </span>
+          ))}
+        </p>
+      ) : null}
 
       <Card>
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -254,7 +272,8 @@ export default async function TrainingCalendarPage({
 
         {targetsOn(day).map((x) => (
           <p key={x.id} className="mb-2 text-sm">
-            <Badge tone="danger">{x.priority}</Badge> <strong>{x.title}</strong>
+            <Badge tone={isOwnTarget(x) ? "danger" : "info"}>{x.priority}</Badge> <strong>{x.title}</strong>{" "}
+            <span className="text-muted-foreground text-xs">· {trackName(x)}</span>
           </p>
         ))}
 

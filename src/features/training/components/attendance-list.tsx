@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Alert, CapToken } from "@/components/ui/display";
 import { cn } from "@/lib/utils";
 import { ATTENDANCE_STATUSES, type AttendanceStatus } from "../domain/attendance";
-import { markAllPresent, recordAttendance, setAthleteRpe } from "../server/actions";
+import { markAllPresent, recordAttendance, setAthleteRpe, setRpeForUnrated } from "../server/actions";
 
 type Row = {
   athleteId: string;
@@ -63,6 +63,16 @@ export function AttendanceList({
 
   const present = optimistic.filter((r) => r.record?.status === "present" || r.record?.status === "late").length;
   const unrecorded = optimistic.filter((r) => !r.record).map((r) => r.athleteId);
+  const unrated = optimistic.filter(
+    (r) => (r.record?.status === "present" || r.record?.status === "late") && rpe[r.athleteId] == null,
+  ).length;
+  const rpeForAll = (value: number) =>
+    start(async () => {
+      setError(null);
+      const r = await setRpeForUnrated(sessionId, value);
+      if (!r.ok) return setError(r.error);
+      setRpe((m) => ({ ...m, ...Object.fromEntries(r.data.map((id) => [id, value])) }));
+    });
 
   const set = (athleteId: string, status: AttendanceStatus, minutes: number | null = null) =>
     start(async () => {
@@ -94,7 +104,26 @@ export function AttendanceList({
           </Button>
         ) : null}
       </div>
-      {rpeEnabled ? <p className="text-muted-foreground text-xs">{t("training.rpeHint")}</p> : null}
+      {rpeEnabled ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-muted-foreground text-xs">{t("training.rpeHint")}</p>
+          {canEdit && unrated > 0 ? (
+            <select
+              aria-label={t("training.rpeForAll", { count: unrated })}
+              value=""
+              onChange={(e) => e.target.value && rpeForAll(Number(e.target.value))}
+              className="border-border bg-background h-11 rounded-md border px-2 text-sm"
+            >
+              <option value="">{t("training.rpeForAll", { count: unrated })}</option>
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                <option key={n} value={n}>
+                  {t("training.rpeShort")} {n} · {t(`training.effort.${n}` as "training.effort.1")}
+                </option>
+              ))}
+            </select>
+          ) : null}
+        </div>
+      ) : null}
       {error ? <Alert tone="danger">{t(`errors.${error}` as "errors.unexpected")}</Alert> : null}
       <ul className="divide-border border-border flex flex-col divide-y rounded-md border">
         {optimistic.map((r) => (
