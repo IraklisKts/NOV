@@ -46,7 +46,7 @@ export default async function PreparePage({
     .filter((r) => r.athlete && !r.athlete.archived_at)
     .map((r) => ({
       athleteId: r.athlete!.id,
-      name: `${r.athlete!.last_name} ${r.athlete!.first_name}`,
+      name: `${r.athlete!.first_name} ${r.athlete!.last_name}`,
       position: r.athlete!.position,
       dateOfBirth: r.athlete!.date_of_birth,
       status: r.athlete!.status,

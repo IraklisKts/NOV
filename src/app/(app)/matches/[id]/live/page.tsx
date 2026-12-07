@@ -56,7 +56,7 @@ export default async function LivePage({ params }: { params: Promise<{ id: strin
           roster={roster.map((r) => ({
             athleteId: r.athlete_id,
             cap: r.cap_number,
-            name: r.athlete ? `${r.athlete.last_name} ${r.athlete.first_name}` : "",
+            name: r.athlete ? `${r.athlete.first_name} ${r.athlete.last_name}` : "",
             isGoalkeeper: r.is_goalkeeper,
             isStarter: r.is_starter,
           }))}

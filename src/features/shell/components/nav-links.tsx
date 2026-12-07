@@ -33,7 +33,12 @@ const ICONS = {
   settings: Settings,
 } as const;
 
-export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };
+export type NavItem = {
+  href: string;
+  label: string;
+  icon: keyof typeof ICONS;
+  /** shorter label for the mobile bar */ shortLabel?: string;
+};
 
 export function NavLinks({ items, orientation = "vertical" }: { items: NavItem[]; orientation?: "vertical" | "horizontal" }) {
   const pathname = usePathname();
@@ -47,6 +52,7 @@ export function NavLinks({ items, orientation = "vertical" }: { items: NavItem[]
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
+              aria-label={orientation === "horizontal" && item.shortLabel ? item.label : undefined}
               className={cn(
                 orientation === "vertical"
                   ? "flex h-10 items-center gap-3 rounded-md px-3 text-sm text-white/80 hover:bg-white/10 hover:text-white"
@@ -55,7 +61,7 @@ export function NavLinks({ items, orientation = "vertical" }: { items: NavItem[]
               )}
             >
               <Icon className="size-5 shrink-0" aria-hidden />
-              <span>{item.label}</span>
+              <span>{orientation === "horizontal" ? (item.shortLabel ?? item.label) : item.label}</span>
             </Link>
           </li>
         );

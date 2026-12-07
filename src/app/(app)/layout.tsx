@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const realDataLocal = process.env.NOV_LOCAL_REAL_DATA === "true";
 
   const items: NavItem[] = [
-    { href: "/dashboard", label: t("nav.dashboard"), icon: "dashboard" },
+    { href: "/dashboard", label: t("nav.dashboard"), shortLabel: t("nav.dashboardShort"), icon: "dashboard" },
     { href: "/training", label: t("nav.training"), icon: "training" },
     { href: "/matches", label: t("nav.matches"), icon: "matches" },
     { href: "/athletes", label: t("nav.athletes"), icon: "athletes" },

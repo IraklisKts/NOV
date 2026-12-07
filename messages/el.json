@@ -8,6 +8,7 @@
   },
   "nav": {
     "dashboard": "Πίνακας ελέγχου",
+    "dashboardShort": "Αρχική",
     "training": "Προπονήσεις",
     "matches": "Αγώνες",
     "athletes": "Αθλήτριες",

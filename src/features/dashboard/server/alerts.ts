@@ -73,7 +73,7 @@ export async function getDashboardAlerts(teamSeasonId: string): Promise<Alert[]>
         date: s.date,
         status: (s.att.find((r) => r.athlete_id === athlete.id)?.status ?? null) as AttendanceStatus | null,
       }));
-    return [{ id: athlete.id, name: `${athlete.last_name} ${athlete.first_name}`, run: summarise(marks).absentRun }];
+    return [{ id: athlete.id, name: `${athlete.first_name} ${athlete.last_name}`, run: summarise(marks).absentRun }];
   });
 
   const weekOf = (iso: string) => athensWeek(isoToAthens(iso).date).days[0];

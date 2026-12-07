@@ -152,9 +152,12 @@ export default async function TrainingCalendarPage({
       <p className="text-muted-foreground mb-3 text-xs">{t("periodization.calendar.hint")}</p>
 
       <div className="border-border mb-6 overflow-x-auto rounded-[var(--radius-card)] border">
-        <div className="grid min-w-[44rem] grid-cols-7">
+        <div className="grid grid-cols-7 sm:min-w-[44rem]">
           {[1, 2, 3, 4, 5, 6, 7].map((w) => (
-            <div key={w} className="text-muted-foreground border-border border-b px-2 py-1.5 text-xs font-medium">
+            <div
+              key={w}
+              className="text-muted-foreground border-border border-b px-1 py-1.5 text-center text-xs font-medium sm:px-2 sm:text-left"
+            >
               {t(`weekdays.${w}`)}
             </div>
           ))}
@@ -172,7 +175,7 @@ export default async function TrainingCalendarPage({
                 href={href(month, d)}
                 aria-current={d === day ? "date" : undefined}
                 className={cn(
-                  "border-border hover:bg-surface flex min-h-24 flex-col gap-1 border-r border-b p-1.5 text-xs",
+                  "border-border hover:bg-surface flex min-h-16 min-w-0 flex-col gap-1 border-r border-b p-1 text-xs sm:min-h-24 sm:p-1.5",
                   !inMonth && "opacity-45",
                   d === day && "bg-surface ring-primary ring-2 ring-inset",
                 )}
@@ -185,29 +188,38 @@ export default async function TrainingCalendarPage({
                   </span>
                   {week ? (
                     <span
-                      className={cn("inline-block h-1.5 w-6 rounded-full", PHASE_BG[week.phase])}
+                      className={cn("inline-block h-1.5 w-3 rounded-full sm:w-6", PHASE_BG[week.phase])}
                       title={t(`periodization.phase.${week.phase}`)}
                     />
                   ) : null}
                 </span>
                 {targetsOn(d).map((x) => (
                   <span key={x.id} className="bg-danger/12 text-danger truncate rounded px-1" title={x.title}>
-                    {x.title}
+                    <span className="sm:hidden" aria-hidden>
+                      ●
+                    </span>
+                    <span className="sr-only sm:not-sr-only">{x.title}</span>
                   </span>
                 ))}
                 {real.length ? (
-                  <span className="text-foreground">{real.map((s) => fmtTime(s.starts_at)).join(" · ")}</span>
+                  <span className="text-foreground flex flex-wrap gap-x-1 text-[10px] sm:text-xs">
+                    {real.map((s) => (
+                      <span key={s.id}>{fmtTime(s.starts_at)}</span>
+                    ))}
+                  </span>
                 ) : planned.length ? (
-                  <span className="text-muted-foreground">
-                    {planned.map((s) => t("periodization.calendar.minutesShort", { minutes: s.minutes })).join(" · ")}
+                  <span className="text-muted-foreground flex flex-wrap gap-x-1 text-[10px] sm:text-xs">
+                    {planned.map((s, i) => (
+                      <span key={i}>{t("periodization.calendar.minutesShort", { minutes: s.minutes })}</span>
+                    ))}
                   </span>
                 ) : null}
                 {swimZones.length ? (
-                  <span className="mt-auto flex gap-0.5" aria-label={swimZones.join(", ")}>
+                  <span className="mt-auto flex flex-wrap gap-0.5" aria-label={swimZones.join(", ")}>
                     {swimZones.map((z) => (
                       <span
                         key={z}
-                        className="inline-block size-2 rounded-full"
+                        className="inline-block size-1.5 rounded-full sm:size-2"
                         style={{ background: ZONE_COLORS[Number(z[1]) - 1] }}
                         title={z}
                       />

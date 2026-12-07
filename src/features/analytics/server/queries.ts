@@ -47,7 +47,7 @@ export async function getVerifiedMatchData(teamSeasonId: string, f: AnalyticsFil
     if (r.athlete && !athletes.has(r.athlete_id)) {
       athletes.set(r.athlete_id, {
         id: r.athlete_id,
-        name: `${r.athlete.last_name} ${r.athlete.first_name}`,
+        name: `${r.athlete.first_name} ${r.athlete.last_name}`,
         cap: r.athlete.default_cap_number,
       });
     }

@@ -33,7 +33,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   const athletes = roster.map((r) => ({
     id: r.athlete_id,
     cap: r.cap_number,
-    name: r.athlete ? `${r.athlete.last_name} ${r.athlete.first_name}` : "",
+    name: r.athlete ? `${r.athlete.first_name} ${r.athlete.last_name}` : "",
   }));
   const statEvents = events.map((e) => ({ ...e, location_x: null, location_y: null })) as StatEvent[];
   const { players, goalkeepers } = playerStats(

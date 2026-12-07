@@ -83,7 +83,7 @@ export async function getRosterOn(teamSeasonId: string, date: string) {
     seen.add(r.athlete.id);
     rows.push({
       id: r.athlete.id,
-      name: `${r.athlete.last_name} ${r.athlete.first_name}`,
+      name: `${r.athlete.first_name} ${r.athlete.last_name}`,
       position: r.athlete.position,
       cap: r.cap_number ?? r.athlete.default_cap_number,
     });

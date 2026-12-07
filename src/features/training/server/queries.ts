@@ -54,7 +54,7 @@ export async function getSessionAttendance(sessionId: string, teamSeasonId: stri
     .filter((a) => a.athlete)
     .map((a) => ({
       athleteId: a.athlete!.id,
-      name: `${a.athlete!.last_name} ${a.athlete!.first_name}`,
+      name: `${a.athlete!.first_name} ${a.athlete!.last_name}`,
       position: a.athlete!.position,
       athleteStatus: a.athlete!.status,
       cap: a.cap_number,

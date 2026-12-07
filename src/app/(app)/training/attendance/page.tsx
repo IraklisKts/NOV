@@ -49,7 +49,7 @@ export default async function AttendanceReportPage({ searchParams }: { searchPar
     if (!a.athlete || athletes.has(a.athlete.id)) continue;
     athletes.set(a.athlete.id, {
       id: a.athlete.id,
-      name: `${a.athlete.last_name} ${a.athlete.first_name}`,
+      name: `${a.athlete.first_name} ${a.athlete.last_name}`,
       cap: a.cap_number,
       position: a.athlete.position,
       starts: a.starts_on,
