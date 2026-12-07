@@ -42,6 +42,14 @@ describe("athleteLoad", () => {
     expect(r.level).toBeNull();
   });
 
+  it("uses the athlete's own RPE instead of the session effort when recorded", () => {
+    const own = steady.map((s) => (s.date >= "2027-01-25" ? { ...s, rpe: 9 } : s));
+    const r = athleteLoad(own, today);
+    expect(r.acute).toBe(athleteLoad(steady, today).acute * (9 / 5));
+    expect(r.rpe7).toBe(9);
+    expect(r.reasons).toContain("hardSessions");
+  });
+
   it("ignores future and unrated sessions", () => {
     const r = athleteLoad(
       [...steady, { date: "2027-02-02", minutes: 120, intensity: 9 }, { date: "2027-01-30", minutes: 60, intensity: null }],

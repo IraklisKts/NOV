@@ -136,12 +136,32 @@ export async function recordAttendance(input: AttendanceInput): Promise<ActionRe
       athlete_id: v.athlete_id,
       status: v.status,
       minutes_late: v.status === "late" ? v.minutes_late : null,
+      ...(v.status === "absent" || v.status === "excused" ? { rpe: null } : {}),
       // organization_id & team_season_id are derived from the session by a trigger
     },
     { onConflict: "session_id,athlete_id" },
   );
   if (error) return fail(dbErrorKey(error));
   revalidatePath(`/training/${v.session_id}`);
+  return ok(null);
+}
+
+/** Athlete's perceived effort (1–10) for a session she trained in; null clears it. */
+export async function setAthleteRpe(sessionId: string, athleteId: string, rpe: number | null): Promise<ActionResult<null>> {
+  const parsed = z.number().int().min(1).max(10).nullable().safeParse(rpe);
+  if (!uuid.safeParse(sessionId).success || !uuid.safeParse(athleteId).success || !parsed.success) return fail("validation");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("training_attendance")
+    .update({ rpe: parsed.data })
+    .eq("session_id", sessionId)
+    .eq("athlete_id", athleteId)
+    .in("status", ["present", "late"])
+    .select("athlete_id");
+  if (error) return fail(dbErrorKey(error));
+  if (!data?.length) return fail("forbidden");
+  revalidatePath(`/training/${sessionId}`);
+  revalidatePath("/training/load");
   return ok(null);
 }
 

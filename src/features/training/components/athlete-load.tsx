@@ -51,6 +51,7 @@ export async function AthleteLoadCard({ rows }: { rows: Row[] }) {
               <Th className="text-right">{t("sessions7")}</Th>
               <Th className="text-right">{t("acute")}</Th>
               <Th className="text-right">{t("chronic")}</Th>
+              <Th className="text-right">{t("rpe7")}</Th>
               <Th className="text-right">{t("ratio")}</Th>
               <Th>{t("status")}</Th>
             </tr>
@@ -66,6 +67,9 @@ export async function AthleteLoadCard({ rows }: { rows: Row[] }) {
                 <Td className="tabular text-right">{r.sessions7}</Td>
                 <Td className="tabular text-right">{Math.round(r.acute)}</Td>
                 <Td className="tabular text-right">{Math.round(r.chronicWeekly)}</Td>
+                <Td className="tabular text-right">
+                  {r.rpe7 == null ? "—" : format.number(r.rpe7, { maximumFractionDigits: 1 })}
+                </Td>
                 <Td className="tabular text-right">{r.ratio == null ? "—" : num(r.ratio)}</Td>
                 <Td>
                   {r.level ? (

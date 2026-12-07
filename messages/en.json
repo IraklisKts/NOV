@@ -308,7 +308,7 @@
     },
     "athleteLoad": {
       "title": "Load per athlete",
-      "hint": "From attendance: minutes × effort (1–10) of the team sessions attended. Sessions outside the team (e.g. with the women's team) are not counted.",
+      "hint": "From attendance: minutes × the athlete's RPE (or, if not recorded, × the session effort) for the team sessions attended. Sessions outside the team (e.g. with the women's team) are not counted.",
       "athlete": "Athlete",
       "sessions7": "Sessions 7 d",
       "acute": "Load 7 d",
@@ -322,8 +322,12 @@
       "reasonHard": "{count} very hard sessions in 7 days",
       "alertTitle": "{count, plural, one {# athlete with high load} other {# athletes with high load}}",
       "noData": "No attendance at rated sessions in the last 4 weeks yet.",
-      "rule": "Caution when the week's load exceeds ×{warning} the 4-week weekly average, overload above ×{danger}. Also caution with {count} or more sessions of effort {hard}+ within 7 days. The ratio is judged after 2 weeks of data."
-    }
+      "rule": "Caution when the week's load exceeds ×{warning} the 4-week weekly average, overload above ×{danger}. Also caution with {count} or more sessions of effort {hard}+ within 7 days. The ratio is judged after 2 weeks of data.",
+      "rpe7": "Avg RPE 7 d"
+    },
+    "rpe": "Athlete effort (RPE)",
+    "rpeShort": "RPE",
+    "rpeHint": "After the session: how hard it was for each athlete, 1 to 10. Where recorded, it counts in her load instead of the session effort."
   },
   "sessionStatus": {
     "scheduled": "Scheduled",

@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Alert, CapToken } from "@/components/ui/display";
 import { cn } from "@/lib/utils";
 import { ATTENDANCE_STATUSES, type AttendanceStatus } from "../domain/attendance";
-import { markAllPresent, recordAttendance } from "../server/actions";
+import { markAllPresent, recordAttendance, setAthleteRpe } from "../server/actions";
 
 type Row = {
   athleteId: string;
   name: string;
   position: string;
   cap: number | null;
-  record: { status: AttendanceStatus; minutes_late: number | null } | null;
+  record: { status: AttendanceStatus; minutes_late: number | null; rpe?: number | null } | null;
 };
 
 const tone: Record<AttendanceStatus, string> = {
@@ -23,11 +23,34 @@ const tone: Record<AttendanceStatus, string> = {
   excused: "border-info bg-info text-white",
 };
 
-/** Poolside attendance: one tap per athlete, autosaves, optimistic. */
-export function AttendanceList({ sessionId, rows, canEdit }: { sessionId: string; rows: Row[]; canEdit: boolean }) {
+/**
+ * Poolside attendance: one tap per athlete, autosaves, optimistic. Once the session
+ * has started (`rpeEnabled`), athletes who trained get a 1–10 effort (RPE) picker.
+ */
+export function AttendanceList({
+  sessionId,
+  rows,
+  canEdit,
+  rpeEnabled = false,
+}: {
+  sessionId: string;
+  rows: Row[];
+  canEdit: boolean;
+  rpeEnabled?: boolean;
+}) {
   const t = useTranslations();
   const [, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [rpe, setRpe] = useState<Record<string, number | null>>(() =>
+    Object.fromEntries(rows.map((r) => [r.athleteId, r.record?.rpe ?? null])),
+  );
+  const saveRpe = (athleteId: string, value: number | null) =>
+    start(async () => {
+      setError(null);
+      setRpe((m) => ({ ...m, [athleteId]: value }));
+      const r = await setAthleteRpe(sessionId, athleteId, value);
+      if (!r.ok) setError(r.error);
+    });
   const [optimistic, setOptimistic] = useOptimistic(
     rows,
     (state, update: { athleteIds: string[]; status: AttendanceStatus; minutes?: number | null }) =>
@@ -71,6 +94,7 @@ export function AttendanceList({ sessionId, rows, canEdit }: { sessionId: string
           </Button>
         ) : null}
       </div>
+      {rpeEnabled ? <p className="text-muted-foreground text-xs">{t("training.rpeHint")}</p> : null}
       {error ? <Alert tone="danger">{t(`errors.${error}` as "errors.unexpected")}</Alert> : null}
       <ul className="divide-border border-border flex flex-col divide-y rounded-md border">
         {optimistic.map((r) => (
@@ -113,6 +137,26 @@ export function AttendanceList({ sessionId, rows, canEdit }: { sessionId: string
                   }}
                   className="border-border bg-background h-11 w-28 rounded-md border px-2 text-sm"
                 />
+              ) : null}
+              {rpeEnabled && (r.record?.status === "present" || r.record?.status === "late") ? (
+                <select
+                  aria-label={`${t("training.rpe")}: ${r.name}`}
+                  title={t("training.rpeHint")}
+                  disabled={!canEdit}
+                  value={rpe[r.athleteId] ?? ""}
+                  onChange={(e) => saveRpe(r.athleteId, e.target.value === "" ? null : Number(e.target.value))}
+                  className={cn(
+                    "border-border bg-background h-11 rounded-md border px-2 text-sm",
+                    (rpe[r.athleteId] ?? 0) >= 8 && "border-danger text-danger",
+                  )}
+                >
+                  <option value="">{t("training.rpeShort")} —</option>
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                    <option key={n} value={n}>
+                      {t("training.rpeShort")} {n} · {t(`training.effort.${n}` as "training.effort.1")}
+                    </option>
+                  ))}
+                </select>
               ) : null}
             </div>
           </li>

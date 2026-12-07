@@ -547,6 +547,10 @@ Catalogue additions (all organisations): `swim_300_free` and `rsa_20_1` … `rsa
 
 `training_sessions.intensity` is now the coach-set session effort **1–10** (values from the 1–5 scale were doubled). Planned load = minutes × effort. Per-athlete load is computed in TS (`features/training/domain/athlete-load.ts`) from `training_attendance` (present / late) over the last 28 days: acute = 7-day load, chronic = 28-day load / 4, ratio = acute / chronic (judged after 14 days of history). Caution above 1.3, overload above 1.5, or 3+ sessions of effort ≥ 8 in 7 days; shown on the training load page and in the dashboard "needs attention" card. Nothing is stored.
 
+### 5.9h Athlete RPE (migration `20261214000100_athlete_rpe`)
+
+`training_attendance.rpe` smallint 1–10, only allowed when status is present or late (cleared by the app when the status changes to absent/excused). Existing attendance RLS applies (view: `can_view_team_season`; write: `can_coach_team_season`). Athlete load uses `rpe` when recorded, otherwise the session effort; the load page shows each athlete's mean RPE of the last 7 days. 5 pgTAP tests.
+
 ### 5.9d Private calendar feed (migration `20261210000100_calendar_feed`)
 
 **calendar_feeds** — `user_id` (PK), `token_hash` (SHA-256 hex, unique), `created_at`, `last_used_at`. RLS: the owner selects and deletes; there is no insert/update policy and anon has no table grants. `create_calendar_feed()` (security definer, authenticated) creates or replaces the caller's link and returns the plain token once (32 random bytes, hex). `calendar_feed(token)` (security definer, **callable by anon**) hashes the token, records `last_used_at` and returns training sessions and matches from 30 days back to 180 days ahead for the team-seasons the owner is *currently* active staff of (active membership, assignment not ended, season not archived). Columns: kind, id, start, end, status, title, team, location, updated_at — no athlete data. An unknown token returns no rows. 11 pgTAP tests.

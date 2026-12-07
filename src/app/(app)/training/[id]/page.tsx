@@ -138,6 +138,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
         <AttendanceList
           sessionId={session.id}
           canEdit={canCoach && session.status !== "cancelled"}
+          rpeEnabled={new Date(session.starts_at) <= new Date()}
           rows={rows.map((r) => ({ athleteId: r.athleteId, name: r.name, position: r.position, cap: r.cap, record: r.record }))}
         />
       </Card>

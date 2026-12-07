@@ -45,7 +45,7 @@ export async function getSessionAttendance(sessionId: string, teamSeasonId: stri
       .eq("team_season_id", teamSeasonId)
       .lte("starts_on", date)
       .or(`ends_on.is.null,ends_on.gte.${date}`),
-    supabase.from("training_attendance").select("athlete_id, status, minutes_late, reason").eq("session_id", sessionId),
+    supabase.from("training_attendance").select("athlete_id, status, minutes_late, reason, rpe").eq("session_id", sessionId),
   ]);
   if (aErr) throw aErr;
   if (rErr) throw rErr;
@@ -155,7 +155,7 @@ export async function getAthleteLoads(teamSeasonId: string, today: string = athe
   const [sessions, roster] = await Promise.all([
     supabase
       .from("training_sessions")
-      .select("starts_at, ends_at, intensity, attendance:training_attendance(athlete_id, status)")
+      .select("starts_at, ends_at, intensity, attendance:training_attendance(athlete_id, status, rpe)")
       .eq("team_season_id", teamSeasonId)
       .neq("status", "cancelled")
       .gte("starts_at", athensToIso(from, "00:00"))
@@ -175,7 +175,7 @@ export async function getAthleteLoads(teamSeasonId: string, today: string = athe
     for (const a of s.attendance ?? []) {
       if (a.status !== "present" && a.status !== "late") continue;
       const list = byAthlete.get(a.athlete_id) ?? [];
-      list.push({ date, minutes, intensity: s.intensity });
+      list.push({ date, minutes, intensity: s.intensity, rpe: a.rpe });
       byAthlete.set(a.athlete_id, list);
     }
   }
