@@ -18,6 +18,7 @@
 | 7 | [07-mvp-and-roadmap.md](07-mvp-and-roadmap.md) | Pilot MVP scope, acceptance criteria, milestones for Phases 1–4, definition of done |
 | 8 | [08-risks.md](08-risks.md) | Technical and product risks, mitigations, recommendations |
 | — | [development.md](development.md) | How to run the project locally, synthetic accounts, scripts |
+| AI | [ai/](ai/AI_PRODUCT_REQUIREMENTS.md) | **Draft for review (2026-12-18):** NOV AI Sports Science Assistant: product requirements, architecture, data requirements, knowledge base, tools & permissions, PhD research workspace, evaluation & safety, roadmap. Not implemented |
 
 ## Pilot scope
 
