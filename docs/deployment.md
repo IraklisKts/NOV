@@ -47,13 +47,20 @@ npx supabase db push
 ## 3. Copy the data (you, with the database password)
 
 1. Make a fresh local backup: `npm run db:backup`.
-2. In Supabase: **Project → Connect → Session pooler**. Copy the connection string and put in your password.
-3. In your own PowerShell window:
+2. In your own PowerShell window (the project address is read from the link of step 2; the password goes only into `PGPASSWORD`, in **single** quotes):
 
 ```powershell
-$env:SUPABASE_DB_URL = "<session pooler connection string>"
+$env:PGPASSWORD = '<database password>'
 npm run cloud:restore -- backups/nov-local-<timestamp>.sql
-Remove-Item Env:SUPABASE_DB_URL
+Remove-Item Env:PGPASSWORD
+```
+
+Forgot the password? Reset it on the project's database settings page (`https://supabase.com/dashboard/project/<project-ref>/database/settings`).
+
+PowerShell keeps typed commands in its history file, password included. Afterwards remove those lines:
+
+```powershell
+$p = (Get-PSReadLineOption).HistorySavePath; (Get-Content $p) | Where-Object { $_ -notmatch 'PGPASSWORD' } | Set-Content $p
 ```
 
 The restore:
@@ -130,8 +137,9 @@ The app opens full-screen with the NOV crest and stays signed in.
 - **Backups (weekly, and before big changes):**
 
   ```powershell
-  $env:SUPABASE_DB_URL = "<connection string>"
+  $env:PGPASSWORD = '<database password>'
   npm run cloud:backup
+  Remove-Item Env:PGPASSWORD
   ```
 
   Files go to `backups/` (git-ignored, real data: keep them on this PC or an encrypted drive, never in git or shared folders).
