@@ -560,7 +560,10 @@
     "english": "English",
     "changePassword": "Change password",
     "profile": "Profile",
-    "fullName": "Full name"
+    "fullName": "Full name",
+    "fullNameHint": "Shown in the greeting, on notes and in staff lists.",
+    "save": "Save",
+    "saved": "Saved"
   },
   "import": {
     "title": "Import athletes from CSV",

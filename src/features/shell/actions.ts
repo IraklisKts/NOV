@@ -44,3 +44,20 @@ export async function signOut() {
   (await cookies()).delete(TEAM_SEASON_COOKIE);
   redirect("/login");
 }
+
+/** The signed-in user's own display name (RLS: "update own profile"). */
+export async function updateFullName(
+  _: { ok: boolean; error?: string } | undefined,
+  formData: FormData,
+): Promise<{ ok: boolean; error?: string }> {
+  const name = z.string().trim().min(2).max(120).safeParse(formData.get("fullName"));
+  if (!name.success) return { ok: false, error: "validation" };
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) return { ok: false, error: "forbidden" };
+  const { error } = await supabase.from("profiles").update({ full_name: name.data }).eq("id", userId);
+  if (error) return { ok: false, error: "unexpected" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

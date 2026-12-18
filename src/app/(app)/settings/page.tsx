@@ -4,6 +4,7 @@ import { Badge, Card, CardTitle, PageHeader } from "@/components/ui/display";
 import { getUserContext } from "@/lib/auth/context";
 import { setLocale } from "@/features/shell/actions";
 import { PasswordForm } from "@/features/auth/components/password-form";
+import { ProfileNameForm } from "@/features/shell/components/profile-name-form";
 import { getCalendarFeed } from "@/features/calendar/server/queries";
 import { CalendarFeedCard } from "@/features/calendar/components/calendar-feed-card";
 
@@ -13,6 +14,10 @@ export default async function SettingsPage() {
     <>
       <PageHeader title={t("settings.title")} description={ctx.fullName} />
       <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardTitle>{t("settings.profile")}</CardTitle>
+          <ProfileNameForm fullName={ctx.fullName} />
+        </Card>
         <Card>
           <CardTitle>{t("settings.language")}</CardTitle>
           <div className="flex gap-2">
