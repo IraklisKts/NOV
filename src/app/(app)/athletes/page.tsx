@@ -5,7 +5,7 @@ import { Alert, Card, CardTitle, EmptyState, PageHeader } from "@/components/ui/
 import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
 import { getAthletesNotOnRoster, getRoster } from "@/features/athletes/server/queries";
 import { RosterTable } from "@/features/athletes/components/roster-table";
-import { AddExistingAthlete } from "@/features/athletes/components/athlete-actions";
+import { TeamPicker } from "@/features/athletes/components/team-moves";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("athletes"))("title") };
@@ -53,8 +53,8 @@ export default async function AthletesPage() {
       <RosterTable rows={roster} />
       {ts.canManage && others.length > 0 ? (
         <Card className="mt-6">
-          <CardTitle>{t("team.addExisting")}</CardTitle>
-          <AddExistingAthlete athletes={others} />
+          <CardTitle>{t("team.addOrMove")}</CardTitle>
+          <TeamPicker teamSeasonId={ts.id} teamName={ts.teamName} athletes={others} />
         </Card>
       ) : null}
     </>

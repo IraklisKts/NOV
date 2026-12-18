@@ -80,5 +80,37 @@ export async function getAthletesNotOnRoster(teamSeasonId: string, organizationI
     getRoster(teamSeasonId),
   ]);
   const onRoster = new Set(roster.map((r) => r.athlete.id));
-  return (all ?? []).filter((a) => !onRoster.has(a.id));
+  const others = (all ?? []).filter((a) => !onRoster.has(a.id));
+  // their current teams (those the user can see), so coaches can add or move them
+  const [{ data: open }, { data: target }] = await Promise.all([
+    others.length
+      ? supabase
+          .from("athlete_team_assignments")
+          .select("id, athlete_id, team_season:team_seasons(id, team:teams(name, gender), season:seasons(name))")
+          .in(
+            "athlete_id",
+            others.map((a) => a.id),
+          )
+          .is("ends_on", null)
+      : Promise.resolve({ data: [] }),
+    supabase.from("team_seasons").select("team:teams(gender)").eq("id", teamSeasonId).maybeSingle(),
+  ]);
+  // Athletes have no gender field (data minimisation); teams do. Hide candidates whose
+  // current teams are all of the other gender (mixed teams match both).
+  const targetGender = target?.team?.gender ?? "mixed";
+  const fits = (g: string | undefined) => !g || g === "mixed" || targetGender === "mixed" || g === targetGender;
+  return others.flatMap((a) => {
+    const current = (open ?? []).filter((o) => o.athlete_id === a.id && o.team_season);
+    if (current.length && !current.some((o) => fits(o.team_season!.team?.gender))) return [];
+    return [
+      {
+        ...a,
+        teams: current.map((o) => ({
+          assignmentId: o.id,
+          teamSeasonId: o.team_season!.id,
+          label: `${o.team_season!.team?.name ?? ""} · ${o.team_season!.season?.name ?? ""}`,
+        })),
+      },
+    ];
+  });
 }

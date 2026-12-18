@@ -7,6 +7,7 @@ import { ageOn } from "@/lib/dates";
 import { getAthlete, getAthleteAttendanceSummary, getAthleteHistory } from "@/features/athletes/server/queries";
 import { AthleteForm } from "@/features/athletes/components/athlete-form";
 import { ArchiveButton, AssignToTeam, EndAssignmentButton } from "@/features/athletes/components/athlete-actions";
+import { MoveAssignment } from "@/features/athletes/components/team-moves";
 import { attendanceRate } from "@/features/training/domain/attendance";
 import { getAthleteResults, getTargets, getTeamAgeGroup } from "@/features/ergometrics/server/queries";
 import { bestOf, formatValue, improvement, targetLevel } from "@/features/ergometrics/domain/values";
@@ -52,6 +53,14 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
   const currentAssignments = history.filter((h) => !h.ends_on);
   const canEdit = admin || currentAssignments.some((h) => ctx.teamSeasons.find((ts) => ts.id === h.team_season?.id)?.canManage);
   const rate = attendanceRate(attendance);
+  // Athletes have no gender field (data minimisation): offer only teams that match the
+  // gender of the teams she is on now (mixed teams match both).
+  const currentGenders = currentAssignments.flatMap((h) => {
+    const g = ctx.teamSeasons.find((ts) => ts.id === h.team_season?.id)?.teamGender;
+    return g ? [g] : [];
+  });
+  const genderFits = (g: string) =>
+    currentGenders.length === 0 || g === "mixed" || currentGenders.some((c) => c === "mixed" || c === g);
   const assignable = athlete.archived_at
     ? []
     : ctx.teamSeasons
@@ -60,6 +69,7 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
             ts.canManage &&
             ts.seasonStatus !== "archived" &&
             ts.organizationId === athlete.organization_id &&
+            genderFits(ts.teamGender) &&
             !currentAssignments.some((h) => h.team_season?.id === ts.id),
         )
         .map((ts) => ({ id: ts.id, label: `${ts.teamName} · ${ts.seasonName}` }));
@@ -146,7 +156,14 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
                       <Badge tone="success">{t("athletes.current")}</Badge>
                     )}
                   </Td>
-                  <Td className="text-right">{!h.ends_on && manage ? <EndAssignmentButton assignmentId={h.id} /> : null}</Td>
+                  <Td className="text-right">
+                    {!h.ends_on && manage ? (
+                      <span className="inline-flex flex-wrap items-start justify-end gap-2">
+                        <MoveAssignment assignmentId={h.id} targets={assignable} />
+                        <EndAssignmentButton assignmentId={h.id} />
+                      </span>
+                    ) : null}
+                  </Td>
                 </tr>
               );
             })}

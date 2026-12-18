@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { athensToday } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { getUserContext } from "@/lib/auth/context";
 import { dbErrorKey, fail, ok, type ActionResult } from "@/lib/action-result";
@@ -96,6 +97,51 @@ export async function addExistingToRoster(
   revalidatePath("/athletes");
   revalidatePath(`/athletes/${athleteId}`);
   return ok(null);
+}
+
+/** Adds several existing athletes to a team season; they stay in their other teams. */
+export async function addAthletesToTeam(
+  teamSeasonId: string,
+  athleteIds: string[],
+  rosterRole: string,
+): Promise<ActionResult<{ added: number }>> {
+  const role = z.enum(ROSTER_ROLES).safeParse(rosterRole);
+  const ids = z.array(uuid).min(1).max(100).safeParse(athleteIds);
+  if (!uuid.safeParse(teamSeasonId).success || !role.success || !ids.success) return fail("validation");
+  const ctx = await getUserContext();
+  if (!ctx.teamSeasons.find((ts) => ts.id === teamSeasonId)?.canManage) return fail("forbidden");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("add_athletes_to_team_season", {
+    p_team_season_id: teamSeasonId,
+    p_athlete_ids: ids.data,
+    p_role: role.data,
+  });
+  if (error) return fail(dbErrorKey(error));
+  revalidatePath("/athletes", "layout");
+  return ok({ added: data ?? 0 });
+}
+
+/**
+ * Moves athletes to another team season in one step: their given assignments end
+ * yesterday and new ones start today (same role and cap); all or nothing.
+ */
+export async function moveAthletesToTeam(
+  assignmentIds: string[],
+  targetTeamSeasonId: string,
+): Promise<ActionResult<{ moved: number }>> {
+  const ids = z.array(uuid).min(1).max(100).safeParse(assignmentIds);
+  if (!uuid.safeParse(targetTeamSeasonId).success || !ids.success) return fail("validation");
+  const ctx = await getUserContext();
+  if (!ctx.teamSeasons.find((ts) => ts.id === targetTeamSeasonId)?.canManage) return fail("forbidden");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("move_athletes", {
+    p_assignment_ids: ids.data,
+    p_target_team_season_id: targetTeamSeasonId,
+    p_on: athensToday(),
+  });
+  if (error) return fail(dbErrorKey(error));
+  revalidatePath("/athletes", "layout");
+  return ok({ moved: data ?? 0 });
 }
 
 /** Ends an athlete's current assignment today (history is kept). */

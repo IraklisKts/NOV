@@ -1757,7 +1757,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "apply_plan_to_session":
+            "add_athletes_to_team_season":
+{ Args: { "p_athlete_ids": (string)[],"p_role"?: Database["public"]['Enums']["roster_role"],"p_team_season_id": string }; Returns: number
+                           },
+"apply_plan_to_session":
 { Args: { "p_plan_id": string,"p_session_id": string }; Returns: number
                            },
 "calendar_feed":
@@ -1791,6 +1794,9 @@ isOneToOne: false
                            },
 "import_athletes":
 { Args: { "p_file_name"?: string,"p_rows": Json,"p_team_season_id": string }; Returns: Json
+                           },
+"move_athletes":
+{ Args: { "p_assignment_ids": (string)[],"p_on"?: string,"p_target_team_season_id": string }; Returns: number
                            },
 "publish_announcement":
 { Args: { "p_body": string,"p_expires_at"?: string,"p_organization_id": string,"p_pinned"?: boolean,"p_team_season_ids"?: (string)[],"p_title": string }; Returns: string

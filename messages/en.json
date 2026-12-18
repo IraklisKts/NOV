@@ -157,7 +157,10 @@
     "team": "Team",
     "assign": "Assign",
     "assignTitle": "Assign to a team",
-    "assignHelp": "The athlete joins the chosen team's roster too. To move teams, remove them from the old one afterwards."
+    "assignHelp": "The athlete joins the chosen team's roster too. To move teams, remove them from the old one afterwards.",
+    "moveTo": "Move to",
+    "move": "Move",
+    "moveConfirm": "Move to {team}? From today the athlete leaves this team; history is kept."
   },
   "positions": {
     "goalkeeper": "Goalkeeper",
@@ -446,7 +449,20 @@
     "roster": "Roster",
     "staff": "Coaching staff",
     "addExisting": "Add existing athlete",
-    "noStaff": "No coaching staff assigned."
+    "noStaff": "No coaching staff assigned.",
+    "addOrMove": "Add or move athletes",
+    "pickerHelp": "Choose athletes from other teams. “Add”: they stay in the other team too (an athlete can play in several teams). “Move”: they leave the team they are listed under, from today; history is kept.",
+    "modeAdd": "Add (stays in the other team)",
+    "modeMove": "Move (leaves the other team)",
+    "noTeam": "No team",
+    "selectAll": "Select all",
+    "selectNone": "None",
+    "cannotMoveNoTeam": "add only",
+    "addN": "Add ({count})",
+    "moveN": "Move ({count})",
+    "moveConfirm": "Move {count, plural, one {# athlete} other {# athletes}} to {team}? From today they leave their previous team.",
+    "added": "{count, plural, =0 {No change: already in the team.} one {# athlete added.} other {# athletes added.}}",
+    "moved": "{count, plural, one {# athlete moved.} other {# athletes moved.}}"
   },
   "staffRole": {
     "head_coach": "Head coach",
