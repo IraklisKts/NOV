@@ -12,6 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: t("name"), template: `%s · ${t("name")}` },
     description: t("tagline"),
     robots: { index: false, follow: false },
+    // installed on iPhone from Safari (Share → Add to Home Screen)
+    appleWebApp: { capable: true, title: "ΝΟΒ Πόλο", statusBarStyle: "black" },
   };
 }
 

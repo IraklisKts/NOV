@@ -19,6 +19,8 @@
     "db:migrate": "supabase migration up",
     "db:backup": "node scripts/db-backup.mjs",
     "db:restore": "node scripts/db-restore.mjs",
+    "cloud:restore": "node scripts/cloud-restore.mjs",
+    "cloud:backup": "node scripts/cloud-backup.mjs",
     "db:types": "supabase gen types typescript --local > src/types/database.types.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run test:db",
     "test:e2e": "playwright test",
