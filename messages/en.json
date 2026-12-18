@@ -1457,5 +1457,22 @@
         "validation": "Please check the fields."
       }
     }
+  },
+  "competitions": {
+    "noticeTitle": "Competitions coming up",
+    "noticeHint": "The reminder appears {days} days before each phase (set in Settings).",
+    "toMatches": "Matches →",
+    "phasesTitle": "Upcoming competition phases",
+    "noPhases": "No competition phases scheduled.",
+    "phasesHint": "Phases come from the season targets (Periodisation). Opponents are announced about a month before; then add the matches with “New match”.",
+    "ongoing": "in progress",
+    "inDays": "{count, plural, =0 {starts today} one {in # day} other {in # days}}",
+    "matchesEntered": "{count, plural, one {# match entered} other {# matches entered}}",
+    "opponentsUnknown": "opponents: not set yet",
+    "opponentTbd": "opponent: not set yet",
+    "settingsTitle": "Competition reminder",
+    "noticeDaysLabel": "Days before the phase",
+    "noticeDaysHint": "How many days before each competition phase the home page shows the reminder (1–180). Applies to the whole club.",
+    "noticeReadOnly": "The home page reminds about competitions {days} days before each phase. An admin can change this."
   }
 }

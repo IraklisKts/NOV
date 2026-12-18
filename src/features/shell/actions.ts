@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { getUserContext, TEAM_SEASON_COOKIE } from "@/lib/auth/context";
+import { getUserContext, isOrgAdmin, TEAM_SEASON_COOKIE } from "@/lib/auth/context";
+import { MAX_NOTICE_DAYS, MIN_NOTICE_DAYS } from "@/features/competitions/domain/phases";
 import { LOCALE_COOKIE, locales } from "@/i18n/config";
 
 const cookieOptions = {
@@ -58,6 +59,27 @@ export async function updateFullName(
   if (!userId) return { ok: false, error: "forbidden" };
   const { error } = await supabase.from("profiles").update({ full_name: name.data }).eq("id", userId);
   if (error) return { ok: false, error: "unexpected" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Club setting: days before a competition phase when the home-page reminder appears (club admins). */
+export async function updateCompetitionNoticeDays(
+  _: { ok: boolean; error?: string } | undefined,
+  formData: FormData,
+): Promise<{ ok: boolean; error?: string }> {
+  const days = z.coerce.number().int().min(MIN_NOTICE_DAYS).max(MAX_NOTICE_DAYS).safeParse(formData.get("days"));
+  if (!days.success) return { ok: false, error: "validation" };
+  const ctx = await getUserContext();
+  const orgId = ctx.activeTeamSeason?.organizationId ?? ctx.organizations[0]?.id;
+  if (!orgId || !isOrgAdmin(ctx, orgId)) return { ok: false, error: "forbidden" };
+  const supabase = await createClient();
+  const { data: org, error: readError } = await supabase.from("organizations").select("settings").eq("id", orgId).single();
+  if (readError) return { ok: false, error: "unexpected" };
+  const settings = { ...((org.settings as Record<string, unknown>) ?? {}), competition_notice_days: days.data };
+  const { data, error } = await supabase.from("organizations").update({ settings }).eq("id", orgId).select("id");
+  if (error) return { ok: false, error: "unexpected" };
+  if (!data?.length) return { ok: false, error: "forbidden" };
   revalidatePath("/", "layout");
   return { ok: true };
 }

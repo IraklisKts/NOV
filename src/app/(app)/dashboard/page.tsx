@@ -13,6 +13,10 @@ import { getMatches } from "@/features/matches/server/queries";
 import { attendanceRate } from "@/features/training/domain/attendance";
 import { getDashboardAlerts } from "@/features/dashboard/server/alerts";
 import { AlertsCard } from "@/features/dashboard/components/alerts-card";
+import { athensToday } from "@/lib/dates";
+import { getCompetitionPhases } from "@/features/competitions/server/queries";
+import { noticeDaysOf, phasesToNotice, upcomingPhases } from "@/features/competitions/domain/phases";
+import { CompetitionNotice } from "@/features/competitions/components/phase-list";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("dashboard"))("title") };
@@ -35,7 +39,7 @@ export default async function DashboardPage() {
   const ago30 = new Date(now.getTime() - 30 * 86400_000).toISOString();
   const supabase = await createClient();
 
-  const [roster, sessions, matches, attendance, staffRes, announcements, alerts] = await Promise.all([
+  const [roster, sessions, matches, attendance, staffRes, announcements, alerts, phases] = await Promise.all([
     getRoster(ts.id),
     getSessionsBetween(ts.id, now.toISOString(), in14),
     getMatches(ts.id),
@@ -44,6 +48,7 @@ export default async function DashboardPage() {
     getAnnouncements(ts.organizationId, 3),
     // Alerts are a coach to-do list; other roles don't see them.
     ts.canCoach ? getDashboardAlerts(ts.id) : Promise.resolve(null),
+    getCompetitionPhases(ts.id),
   ]);
 
   const upcomingSessions = sessions.filter((s) => s.status === "scheduled").slice(0, 5);
@@ -57,6 +62,14 @@ export default async function DashboardPage() {
   const rate = attendanceRate(counts);
   const nextSession = upcomingSessions[0];
   const nextMatch = upcomingMatches[0];
+  // Competition phases: reminder from N days before (club setting) and the next one,
+  // shown even before the opponents are known
+  const today = athensToday();
+  const noticeDays = noticeDaysOf(ctx.organizations.find((o) => o.id === ts.organizationId)?.settings);
+  const notice = phasesToNotice(phases, today, noticeDays);
+  const nextPhase = upcomingPhases(phases, today)[0];
+  const phaseFirst = nextPhase && (!nextMatch || nextPhase.startsOn < nextMatch.starts_at.slice(0, 10));
+  const phaseDate = (date: string) => new Date(`${date}T12:00:00Z`);
 
   return (
     <>
@@ -64,6 +77,8 @@ export default async function DashboardPage() {
         title={t("dashboard.welcome", { name: ctx.fullName.split(" ")[0] })}
         description={`${ts.teamName} · ${ts.seasonName}`}
       />
+
+      <CompetitionNotice phases={notice} noticeDays={noticeDays} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label={t("dashboard.athletes")} value={roster.filter((r) => r.athlete.status !== "left_club").length} />
@@ -74,8 +89,20 @@ export default async function DashboardPage() {
         />
         <StatCard
           label={t("dashboard.nextMatch")}
-          value={nextMatch ? format.dateTime(new Date(nextMatch.starts_at), "weekday") : t("common.none")}
-          hint={nextMatch ? (nextMatch.opponent?.short_name ?? nextMatch.opponent?.club_name) : t("dashboard.noUpcoming")}
+          value={
+            phaseFirst
+              ? format.dateTime(phaseDate(nextPhase.startsOn), { weekday: "short", day: "numeric", month: "short" })
+              : nextMatch
+                ? format.dateTime(new Date(nextMatch.starts_at), "weekday")
+                : t("common.none")
+          }
+          hint={
+            phaseFirst
+              ? `${nextPhase.title} · ${t("competitions.opponentTbd")}`
+              : nextMatch
+                ? (nextMatch.opponent?.short_name ?? nextMatch.opponent?.club_name)
+                : t("dashboard.noUpcoming")
+          }
         />
         <StatCard
           label={t("dashboard.attendance30")}

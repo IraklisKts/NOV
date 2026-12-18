@@ -1,15 +1,18 @@
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardTitle, PageHeader } from "@/components/ui/display";
-import { getUserContext } from "@/lib/auth/context";
 import { setLocale } from "@/features/shell/actions";
 import { PasswordForm } from "@/features/auth/components/password-form";
 import { ProfileNameForm } from "@/features/shell/components/profile-name-form";
+import { NoticeDaysForm } from "@/features/competitions/components/notice-days-form";
+import { noticeDaysOf } from "@/features/competitions/domain/phases";
+import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
 import { getCalendarFeed } from "@/features/calendar/server/queries";
 import { CalendarFeedCard } from "@/features/calendar/components/calendar-feed-card";
 
 export default async function SettingsPage() {
   const [t, ctx, feed] = await Promise.all([getTranslations(), getUserContext(), getCalendarFeed()]);
+  const orgId = ctx.activeTeamSeason?.organizationId ?? ctx.organizations[0]?.id;
   return (
     <>
       <PageHeader title={t("settings.title")} description={ctx.fullName} />
@@ -17,6 +20,13 @@ export default async function SettingsPage() {
         <Card>
           <CardTitle>{t("settings.profile")}</CardTitle>
           <ProfileNameForm fullName={ctx.fullName} />
+        </Card>
+        <Card>
+          <CardTitle>{t("competitions.settingsTitle")}</CardTitle>
+          <NoticeDaysForm
+            days={noticeDaysOf(ctx.organizations.find((o) => o.id === orgId)?.settings)}
+            canEdit={Boolean(orgId) && isOrgAdmin(ctx, orgId)}
+          />
         </Card>
         <Card>
           <CardTitle>{t("settings.language")}</CardTitle>

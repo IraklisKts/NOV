@@ -5,6 +5,10 @@ import { ButtonLink } from "@/components/ui/button";
 import { Badge, EmptyState, PageHeader } from "@/components/ui/display";
 import { getUserContext } from "@/lib/auth/context";
 import { getMatches } from "@/features/matches/server/queries";
+import { athensToday } from "@/lib/dates";
+import { getCompetitionPhases } from "@/features/competitions/server/queries";
+import { upcomingPhases } from "@/features/competitions/domain/phases";
+import { PhasesCard } from "@/features/competitions/components/phase-list";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("matches"))("title") };
@@ -24,7 +28,9 @@ export default async function MatchesPage() {
   const ts = ctx.activeTeamSeason;
   if (!ts) return <EmptyState title={t("dashboard.noTeam")} />;
 
-  const { upcoming, past } = splitMatches(await getMatches(ts.id));
+  const [all, phaseRows] = await Promise.all([getMatches(ts.id), getCompetitionPhases(ts.id)]);
+  const { upcoming, past } = splitMatches(all);
+  const phases = upcomingPhases(phaseRows, athensToday());
   const matches = [...upcoming, ...past];
 
   const Row = ({ m }: { m: MatchRow }) => {
@@ -84,6 +90,7 @@ export default async function MatchesPage() {
           ) : null
         }
       />
+      <PhasesCard phases={phases} />
       {matches.length === 0 ? <EmptyState title={t("matches.empty")} /> : null}
       {upcoming.length > 0 ? (
         <section className="mb-8">
