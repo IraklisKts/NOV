@@ -21,7 +21,7 @@ import {
   type TargetInput,
   type WeekInput,
 } from "../schemas";
-import { getPeriodization, tracksOf } from "./queries";
+import { getPeriodization, tracksOf, getMatchesBetween } from "./queries";
 
 const uuid = z.string().uuid();
 
@@ -197,7 +197,15 @@ export async function createWeekSessions(input: CreateSessionsInput): Promise<Ac
 
   const planned = planWeekSessions({
     weekStart: v.week_start,
-    primary: { phase: week.phase, load: week.load, content: week.content, competitions: compsOf(p.ownAgeGroupId) },
+    primary: {
+      phase: week.phase,
+      load: week.load,
+      content: week.content,
+      competitions: compsOf(p.ownAgeGroupId),
+      matches: (
+        await getMatchesBetween(ts.id, athensToIso(v.week_start, "00:00"), athensToIso(addDays(v.week_start, 7), "00:00"))
+      ).map((m) => m.date),
+    },
     secondary: other && v.joint_days.length ? { phase: other.phase, competitions: compsOf(other.ageGroupId) } : null,
     amDays: v.am_days,
     jointDays: v.joint_days,

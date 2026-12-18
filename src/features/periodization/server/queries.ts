@@ -1,4 +1,5 @@
 import "server-only";
+import { isoToAthens } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { CSS_DISTANCES, computeCss } from "@/features/ergometrics/domain/endurance";
 import type { ContentSplit, Phase, Priority, Profile, ZoneSplit } from "../domain/plan";
@@ -174,4 +175,23 @@ export async function getSessionsBetween(teamSeasonId: string, fromIso: string, 
     .order("starts_at");
   if (error) throw error;
   return data ?? [];
+}
+
+/** Scheduled (not cancelled) matches of a team season starting in [fromIso, toIso), with Athens date and time. */
+export async function getMatchesBetween(teamSeasonId: string, fromIso: string, toIso: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("matches")
+    .select("id, starts_at, status, opponent:opponents(club_name, short_name)")
+    .eq("team_season_id", teamSeasonId)
+    .neq("status", "cancelled")
+    .gte("starts_at", fromIso)
+    .lt("starts_at", toIso)
+    .order("starts_at");
+  if (error) throw error;
+  return (data ?? []).map((m) => ({
+    id: m.id,
+    ...isoToAthens(m.starts_at),
+    opponent: m.opponent?.short_name ?? m.opponent?.club_name ?? "",
+  }));
 }

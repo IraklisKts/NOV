@@ -8,7 +8,7 @@ import { athensToIso } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { TrainingTabs } from "@/features/training/components/training-tabs";
 import { addDays, mondayOf, overlaps } from "@/features/periodization/domain/dates";
-import { getPeriodization, tracksOf } from "@/features/periodization/server/queries";
+import { getMatchesBetween, getPeriodization, tracksOf } from "@/features/periodization/server/queries";
 import { ContentBar, LoadMeter, PhaseBadge, ZoneBar } from "@/features/periodization/components/display";
 import { WeekForm } from "@/features/periodization/components/week-form";
 import { WeekSessions } from "@/features/periodization/components/week-sessions";
@@ -47,6 +47,11 @@ export default async function PeriodizationWeekPage({ params }: { params: Promis
   const otherTrack = otherWeek ? tracks.find((tr) => tr.id === otherWeek.ageGroupId) : undefined;
 
   const supabase = await createClient();
+  const weekMatches = await getMatchesBetween(
+    ts.id,
+    athensToIso(weekStart, "00:00"),
+    athensToIso(addDays(weekStart, 7), "00:00"),
+  );
   const { count } = await supabase
     .from("training_sessions")
     .select("id", { count: "exact", head: true })
@@ -147,7 +152,13 @@ export default async function PeriodizationWeekPage({ params }: { params: Promis
         ) : (
           <WeekSessions
             weekStart={weekStart}
-            primary={{ phase: own.phase, load: own.load, content: own.content, competitions: competitionsOf(p.ownAgeGroupId) }}
+            primary={{
+              phase: own.phase,
+              load: own.load,
+              content: own.content,
+              competitions: competitionsOf(p.ownAgeGroupId),
+              matches: weekMatches.map((m) => m.date),
+            }}
             secondary={
               otherWeek && otherTrack
                 ? { name: otherTrack.name, phase: otherWeek.phase, competitions: competitionsOf(otherWeek.ageGroupId) }

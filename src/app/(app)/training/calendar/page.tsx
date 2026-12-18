@@ -10,7 +10,13 @@ import { TrainingTabs } from "@/features/training/components/training-tabs";
 import { addDays, daysBetween, mondayOf, overlaps } from "@/features/periodization/domain/dates";
 import { planWeekSessions, type PlannedSession } from "@/features/periodization/domain/week-template";
 import { suggestSet, type ZoneCode } from "@/features/periodization/domain/swim-sets";
-import { getLatestCss, getPeriodization, getSessionsBetween, tracksOf } from "@/features/periodization/server/queries";
+import {
+  getLatestCss,
+  getMatchesBetween,
+  getPeriodization,
+  getSessionsBetween,
+  tracksOf,
+} from "@/features/periodization/server/queries";
 import { formatPace } from "@/features/periodization/domain/zones";
 import { PhaseBadge, ZONE_COLORS } from "@/features/periodization/components/display";
 import { SwimSetView } from "@/features/periodization/components/swim-set";
@@ -66,11 +72,13 @@ export default async function TrainingCalendarPage({
         ? today
         : first;
 
-  const [p, css, sessions] = await Promise.all([
+  const [p, css, sessions, matches] = await Promise.all([
     getPeriodization(ts.id),
     getLatestCss(ts.id),
     getSessionsBetween(ts.id, athensToIso(gridStart, "00:00"), athensToIso(addDays(gridEnd, 1), "00:00")),
+    getMatchesBetween(ts.id, athensToIso(gridStart, "00:00"), athensToIso(addDays(gridEnd, 1), "00:00")),
   ]);
+  const matchesOn = (d: string) => matches.filter((m) => m.date === d);
   if (!p) return <EmptyState title={t("errors.notFoundTitle")} />;
   const tracks = tracksOf(p, locale);
   const profile = tracks[0]?.profile ?? "u16";
@@ -96,7 +104,13 @@ export default async function TrainingCalendarPage({
       otherPhase: other?.phase ?? null,
       planned: planWeekSessions({
         weekStart: m,
-        primary: { phase: own.phase, load: own.load, content: own.content, competitions: competitionsOf(p.ownAgeGroupId, m) },
+        primary: {
+          phase: own.phase,
+          load: own.load,
+          content: own.content,
+          competitions: competitionsOf(p.ownAgeGroupId, m),
+          matches: matches.map((x) => x.date).filter((d) => d >= m && d <= addDays(m, 6)),
+        },
         secondary: other ? { phase: other.phase, competitions: competitionsOf(other.ageGroupId, m) } : null,
         amDays: [1, 3, 5],
       }),
@@ -209,6 +223,14 @@ export default async function TrainingCalendarPage({
                     <span className="sr-only sm:not-sr-only">{x.title}</span>
                   </span>
                 ))}
+                {matchesOn(d).map((m) => (
+                  <span key={m.id} className="bg-warning/15 text-warning truncate rounded px-1 font-medium" title={m.opponent}>
+                    <span className="sm:hidden">{m.time}</span>
+                    <span className="hidden sm:inline">
+                      {m.time} {m.opponent}
+                    </span>
+                  </span>
+                ))}
                 {real.length ? (
                   <span className="text-foreground flex flex-wrap gap-x-1 text-[10px] sm:text-xs">
                     {real.map((s) => (
@@ -270,6 +292,14 @@ export default async function TrainingCalendarPage({
           </ButtonLink>
         </div>
 
+        {matchesOn(day).map((m) => (
+          <p key={m.id} className="mb-2 text-sm">
+            <Badge tone="warning">{t("periodization.calendar.match")}</Badge>{" "}
+            <Link href={`/matches/${m.id}`} className="font-medium hover:underline">
+              {m.time} · {m.opponent}
+            </Link>
+          </p>
+        ))}
         {targetsOn(day).map((x) => (
           <p key={x.id} className="mb-2 text-sm">
             <Badge tone={isOwnTarget(x) ? "danger" : "info"}>{x.priority}</Badge> <strong>{x.title}</strong>{" "}

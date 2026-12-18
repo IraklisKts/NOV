@@ -1314,7 +1314,8 @@
         "competition": "Competition: minimal volume, activation with short sprints and easy recovery swimming.",
         "recovery": "Recovery: easy swimming (Z1–Z2), mixed strokes and technique, no hard sets."
       },
-      "targetsOf": "Targets: {track}"
+      "targetsOf": "Targets: {track}",
+      "match": "Match"
     },
     "swim": {
       "summary": "≈{minutes}′ · {distance}m",

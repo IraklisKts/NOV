@@ -24,7 +24,7 @@ export function WeekSessions({
   existingSessions,
 }: {
   weekStart: string;
-  primary: { phase: Phase; load: number; content: ContentSplit; competitions: Range[] };
+  primary: { phase: Phase; load: number; content: ContentSplit; competitions: Range[]; matches?: string[] };
   secondary: { name: string; phase: Phase; competitions: Range[] } | null;
   canCreate: boolean;
   existingSessions: number;
@@ -98,7 +98,8 @@ export function WeekSessions({
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {days.map((d) => {
           const list = sessions.filter((s) => s.date === d);
-          const competing = primary.competitions.some((c) => overlaps(c.startsOn, c.endsOn, d, d));
+          const competing =
+            primary.competitions.some((c) => overlaps(c.startsOn, c.endsOn, d, d)) || (primary.matches ?? []).includes(d);
           return (
             <div key={d} className="border-border flex flex-col gap-2 rounded-md border p-2.5">
               <p className="text-sm font-semibold">{dayName(d)}</p>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays, isoWeekday, mondayOf } from "./dates";
 import { CONTENT_SPLIT, phaseOf, planTrack, ZONE_SPLIT, type Target } from "./plan";
-import { planWeekSessions } from "./week-template";
+import { ACTIVATION_MINUTES, RECOVERY_MINUTES, SESSION_MINUTES, planWeekSessions, type BlockKind } from "./week-template";
 import { formatPace, formatZonePace, zonePace } from "./zones";
 
 const ZONES = [
@@ -129,6 +129,65 @@ describe("planWeekSessions", () => {
     expect(s.some((x) => x.slot === "am")).toBe(false);
     const wed = s.find((x) => isoWeekday(x.date) === 3)!;
     expect(wed.blocks.some((b) => b.kind === "load_extra")).toBe(false); // not a joint day
+  });
+  it("follows the club structure: 1 h 45, swimming/technique first, then shooting, tactics and games", () => {
+    const FIRST: BlockKind[] = ["swim_long", "swim_short", "technique"];
+    const SECOND: BlockKind[] = ["shooting", "tactics_6v6", "special_situations", "counters", "game", "friendly"];
+    for (const phase of ["general_prep", "specific_prep", "pre_competition", "taper", "recovery"] as const) {
+      for (const load of [3, 6, 9]) {
+        const s = planWeekSessions({
+          weekStart: "2027-01-11",
+          primary: { phase, load, content: CONTENT_SPLIT[phase], competitions: [] },
+          amDays: [],
+        });
+        for (const x of s.filter((y) => y.slot === "pm")) {
+          expect(x.minutes).toBe(SESSION_MINUTES);
+          const kinds = x.blocks.map((b) => b.kind);
+          expect(kinds[0]).toBe("warmup");
+          expect(kinds.at(-1)).toBe("cooldown");
+          const firstMinutes = x.blocks.filter((b) => FIRST.includes(b.kind)).reduce((a, b) => a + b.minutes, 0);
+          expect(firstMinutes).toBeGreaterThanOrEqual(20);
+          for (const b of x.blocks)
+            if (b.kind !== "cooldown" && b.kind !== "warmup") expect(b.minutes).toBeGreaterThanOrEqual(10);
+          const lastFirst = Math.max(...kinds.map((k, i) => (FIRST.includes(k) ? i : -1)));
+          const firstSecond = kinds.findIndex((k) => SECOND.includes(k));
+          if (firstSecond >= 0) expect(lastFirst).toBeLessThan(firstSecond);
+        }
+      }
+    }
+  });
+  it("puts shooting in the second part on Tuesdays and Fridays", () => {
+    const s = planWeekSessions({
+      weekStart: "2027-01-11",
+      primary: { phase: "specific_prep", load: 7, content: CONTENT_SPLIT.specific_prep, competitions: [] },
+      amDays: [],
+    });
+    for (const dow of [2, 5]) {
+      const kinds = s.find((x) => isoWeekday(x.date) === dow)!.blocks.map((b) => b.kind);
+      expect(kinds).toContain("shooting");
+    }
+    expect(s.find((x) => isoWeekday(x.date) === 1)!.blocks.map((b) => b.kind)).not.toContain("shooting");
+  });
+  it("leaves match days free, with activation the day before and recovery the day after", () => {
+    const s = planWeekSessions({
+      weekStart: "2027-01-11",
+      primary: {
+        phase: "specific_prep",
+        load: 7,
+        content: CONTENT_SPLIT.specific_prep,
+        competitions: [],
+        matches: ["2027-01-13"],
+      },
+      amDays: [],
+    });
+    const byDow = (d: number) => s.find((x) => isoWeekday(x.date) === d);
+    expect(byDow(3)).toBeUndefined();
+    expect(byDow(2)!.kind).toBe("activation");
+    expect(byDow(2)!.minutes).toBe(ACTIVATION_MINUTES);
+    expect(byDow(4)!.focus).toContain("recovery");
+    expect(byDow(4)!.minutes).toBe(RECOVERY_MINUTES);
+    expect(byDow(5)!.minutes).toBe(SESSION_MINUTES);
+    for (const x of s) expect(x.blocks.reduce((a, b) => a + b.minutes, 0)).toBe(x.minutes);
   });
   it("gives the tapering group an individual block when the other loads", () => {
     const s = planWeekSessions({
