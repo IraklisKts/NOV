@@ -7,6 +7,10 @@ import { getSession, getVenues } from "@/features/training/server/queries";
 import { SessionForm } from "@/features/training/components/session-form";
 import type { FocusArea } from "@/features/training/domain/load";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("training.title") };
+}
+
 export default async function EditSessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();

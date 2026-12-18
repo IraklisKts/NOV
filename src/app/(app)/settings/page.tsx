@@ -10,6 +10,10 @@ import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
 import { getCalendarFeed } from "@/features/calendar/server/queries";
 import { CalendarFeedCard } from "@/features/calendar/components/calendar-feed-card";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("settings.title") };
+}
+
 export default async function SettingsPage() {
   const [t, ctx, feed] = await Promise.all([getTranslations(), getUserContext(), getCalendarFeed()]);
   const orgId = ctx.activeTeamSeason?.organizationId ?? ctx.organizations[0]?.id;

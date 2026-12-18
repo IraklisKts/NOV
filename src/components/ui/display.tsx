@@ -33,11 +33,16 @@ export function Badge({ className, tone, ...props }: ComponentProps<"span"> & Va
 export function PageHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight break-words">{title}</h1>
         {description ? <p className="text-muted-foreground mt-1 text-sm">{description}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      {/* On phones the main action (written last) comes first */}
+      {actions ? (
+        <div className="flex flex-wrap gap-2 sm:shrink-0 [&>*:last-child]:order-first sm:[&>*:last-child]:order-none">
+          {actions}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -107,7 +112,7 @@ export function StatCard({ label, value, hint }: { label: ReactNode; value: Reac
   return (
     <Card className="flex flex-col gap-1">
       <span className="text-muted-foreground text-xs">{label}</span>
-      <span className="tabular text-2xl font-semibold">{value}</span>
+      <span className="tabular text-xl leading-tight font-semibold xl:text-2xl">{value}</span>
       {hint ? <span className="text-muted-foreground text-xs">{hint}</span> : null}
     </Card>
   );

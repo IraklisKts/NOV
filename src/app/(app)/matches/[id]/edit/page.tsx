@@ -7,6 +7,10 @@ import { getMatch } from "@/features/matches/server/queries";
 import { MatchForm } from "@/features/matches/components/match-form";
 import { getMatchFormOptions } from "@/features/matches/server/form-options";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("matches.edit") };
+}
+
 export default async function EditMatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();

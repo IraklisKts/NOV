@@ -3,6 +3,10 @@ import { Alert, PageHeader } from "@/components/ui/display";
 import { getUserContext } from "@/lib/auth/context";
 import { AthleteForm } from "@/features/athletes/components/athlete-form";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("athletes.new") };
+}
+
 export default async function NewAthletePage() {
   const t = await getTranslations();
   const ctx = await getUserContext();

@@ -5,6 +5,10 @@ import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
 import { getDrillOptions, getTemplate } from "@/features/training/planner/queries";
 import { TemplateEditor } from "@/features/training/planner/template-editor";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("planner.templates") };
+}
+
 export default async function TemplatePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();

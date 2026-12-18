@@ -4,6 +4,10 @@ import { getUserContext } from "@/lib/auth/context";
 import { getDrillOptions } from "@/features/training/planner/queries";
 import { TemplateEditor } from "@/features/training/planner/template-editor";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("planner.newTemplate") };
+}
+
 export default async function NewTemplatePage() {
   const [t, ctx] = await Promise.all([getTranslations(), getUserContext()]);
   const orgId = ctx.activeTeamSeason?.organizationId ?? ctx.organizations[0]?.id;

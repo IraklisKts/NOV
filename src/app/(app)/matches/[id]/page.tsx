@@ -7,6 +7,10 @@ import { getUserContext } from "@/lib/auth/context";
 import { getMatch, getMatchPlan } from "@/features/matches/server/queries";
 import { ResultForm } from "@/features/matches/components/match-form";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("matches.title") };
+}
+
 export default async function MatchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();

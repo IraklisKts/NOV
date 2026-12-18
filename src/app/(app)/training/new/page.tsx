@@ -7,6 +7,10 @@ import { getVenues } from "@/features/training/server/queries";
 import { SeriesForm, SessionForm } from "@/features/training/components/session-form";
 import { createClient } from "@/lib/supabase/server";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("training.new") };
+}
+
 export default async function NewTrainingPage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
   const [t, ctx, { mode }] = await Promise.all([getTranslations(), getUserContext(), searchParams]);
   const ts = ctx.activeTeamSeason;

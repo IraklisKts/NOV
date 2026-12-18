@@ -6,6 +6,10 @@ import { getMembers } from "@/features/admin/server/queries";
 import { ActionForm } from "@/features/admin/components/action-form";
 import { inviteMember } from "@/features/admin/server/actions";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("admin.members") };
+}
+
 export default async function AdminPeoplePage() {
   const [t, ctx] = await Promise.all([getTranslations(), getUserContext()]);
   const org = ctx.organizations.find((o) => o.isAdmin);

@@ -4,6 +4,10 @@ import { getUserContext } from "@/lib/auth/context";
 import { getDrillCategories } from "@/features/drills/server/queries";
 import { DrillForm } from "@/features/drills/components/drill-form";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("drills.new") };
+}
+
 export default async function NewDrillPage() {
   const [t, ctx] = await Promise.all([getTranslations(), getUserContext()]);
   const orgId = ctx.activeTeamSeason?.organizationId ?? ctx.organizations[0]?.id;

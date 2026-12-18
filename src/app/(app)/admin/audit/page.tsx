@@ -3,6 +3,10 @@ import { Card, Table, Td, Th } from "@/components/ui/display";
 import { getUserContext } from "@/lib/auth/context";
 import { getAuditLog, getMembers } from "@/features/admin/server/queries";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("admin.audit") };
+}
+
 export default async function AdminAuditPage() {
   const [t, format, ctx] = await Promise.all([getTranslations(), getFormatter(), getUserContext()]);
   const org = ctx.organizations.find((o) => o.isAdmin);

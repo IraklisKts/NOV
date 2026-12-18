@@ -14,6 +14,10 @@ import { bestOf, formatValue, improvement, targetLevel } from "@/features/ergome
 import { LEVEL_TINT, LevelLegend } from "@/features/ergometrics/components/level-legend";
 import { cn } from "@/lib/utils";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("athletes.title") };
+}
+
 export default async function AthletePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();

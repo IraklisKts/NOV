@@ -4,6 +4,10 @@ import { getUserContext } from "@/lib/auth/context";
 import { getFolders } from "@/features/tactics/server/queries";
 import { NewTacticForm } from "@/features/tactics/components/new-tactic-form";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("tactics.new") };
+}
+
 export default async function NewTacticPage() {
   const [t, ctx] = await Promise.all([getTranslations(), getUserContext()]);
   const orgId = ctx.activeTeamSeason?.organizationId ?? ctx.organizations[0]?.id;

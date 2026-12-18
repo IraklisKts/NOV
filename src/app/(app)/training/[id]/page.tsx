@@ -14,6 +14,10 @@ import { AttachedPlays } from "@/features/tactics/components/attached-plays";
 import { SessionRating } from "@/features/training/components/training-extras";
 import { FOCUS_COLORS, type FocusArea } from "@/features/training/domain/load";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("training.title") };
+}
+
 export default async function SessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
@@ -42,14 +43,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Image
             src="/brand/nov-logo.png"
             alt={t("app.logoAlt")}
-            width={52}
-            height={52}
+            width={44}
+            height={44}
             priority
-            className="rounded-full bg-white p-0.5"
+            className="shrink-0 rounded-full bg-white p-0.5"
           />
-          <div>
-            <p className="text-lg leading-tight font-semibold">{t("app.name")}</p>
-            <p className="text-xs text-white/60">{t("app.tagline")}</p>
+          <div className="min-w-0">
+            <p className="text-base leading-tight font-semibold">{t("app.name")}</p>
+            <p className="mt-0.5 text-[11px] leading-snug text-white/60">{t("app.tagline")}</p>
           </div>
         </div>
         <TeamSeasonSwitcher options={options} activeId={ctx.activeTeamSeason?.id ?? null} />
@@ -77,19 +78,20 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </aside>
 
       {/* Mobile / tablet top bar */}
-      <header className="bg-primary-deep flex items-center justify-between gap-3 px-4 py-3 text-white lg:hidden print:hidden">
-        <p className="flex items-center gap-2 font-semibold">
+      <header className="bg-primary-deep sticky top-0 z-30 flex h-14 items-center gap-3 px-4 text-white lg:hidden print:hidden">
+        <Link href="/dashboard" className="flex shrink-0 items-center gap-2 font-semibold whitespace-nowrap">
           <Image
             src="/brand/nov-logo.png"
             alt={t("app.logoAlt")}
-            width={36}
-            height={36}
+            width={34}
+            height={34}
             className="rounded-full bg-white p-0.5"
           />
-          {t("app.name")}
-        </p>
-        <div className="w-48">
-          <TeamSeasonSwitcher options={options} activeId={ctx.activeTeamSeason?.id ?? null} />
+          <span className="sm:hidden">{t("app.shortName")}</span>
+          <span className="hidden sm:inline">{t("app.name")}</span>
+        </Link>
+        <div className="ml-auto min-w-0 flex-1 sm:max-w-72">
+          <TeamSeasonSwitcher options={options} activeId={ctx.activeTeamSeason?.id ?? null} compact />
         </div>
       </header>
 

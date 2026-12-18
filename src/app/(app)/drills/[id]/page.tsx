@@ -7,6 +7,10 @@ import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
 import { getDrill, getDrillCategories } from "@/features/drills/server/queries";
 import { ArchiveDrillButton } from "@/features/drills/components/drill-buttons";
 
+export async function generateMetadata() {
+  return { title: (await getTranslations())("drills.title") };
+}
+
 export default async function DrillPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
