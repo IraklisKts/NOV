@@ -44,6 +44,8 @@ npx supabase db push
 
 `db push` applies every migration in `supabase/migrations`. It does **not** run `seed.sql`, so no synthetic data goes online.
 
+New hosted projects do not grant the API roles access to `public` tables by default (the local stack does). Migration `20261218000100_explicit_api_grants` grants them explicitly, so access is decided by RLS exactly as locally. Without it, users can sign in but see no data.
+
 ## 3. Copy the data (you, with the database password)
 
 1. Make a fresh local backup: `npm run db:backup`.
