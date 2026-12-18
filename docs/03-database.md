@@ -551,6 +551,17 @@ Catalogue additions (all organisations): `swim_300_free` and `rsa_20_1` … `rsa
 
 `training_attendance.rpe` smallint 1–10, only allowed when status is present or late (cleared by the app when the status changes to absent/excused). Existing attendance RLS applies (view: `can_view_team_season`; write: `can_coach_team_season`). Athlete load uses `rpe` when recorded, otherwise the session effort; the load page shows each athlete's mean RPE of the last 7 days. 5 pgTAP tests.
 
+### 5.9i AI assistant, Phase A (migrations `20261215000100_ai_assistant`, `20261215000200_ai_message_meta`)
+
+Design: [docs/ai/AI_ARCHITECTURE.md](ai/AI_ARCHITECTURE.md) §7 and [AI_KNOWLEDGE_BASE.md](ai/AI_KNOWLEDGE_BASE.md) §3.
+
+- `platform_settings.ai_assistant_enabled` (default `false`) and `app.ai_enabled()`: kill switch; no conversation or message can be inserted while it is off.
+- **ai_conversations** (`owner_id`, `organization_id`, `context` — one of the seven working contexts, optional `team_season_id`, `title`). RLS: owner only for every command; insert also requires active staff of the organisation and, with a team season, `can_view_team_season`.
+- **ai_messages** (`conversation_id`, `role` user/assistant/system, `content` jsonb = API content blocks, `model`, `usage`, `meta` = resolved citations / context). Owner of the conversation selects and inserts; no update or delete (removed with the conversation). Athlete names are replaced before storage.
+- **ai_tool_calls**: append-only audit of every tool call (`tool`, `input`, `allowed`, `denial_reason`, `result_summary`, `duration_ms`). Insert by the actor; select by the actor or org admin; no update/delete; kept when a conversation is deleted.
+- **kb_sources**: scientific references with registry-verified metadata (`doi` lower-case and unique per organisation, `pmid`, `verified_by` crossref/pubmed/europepmc/manual, `verified_at`), `visibility` organisation/private, generated accent-insensitive `search` tsvector. Audited. **kb_notes**: the head coach's coaching notes (author-owned, organisation/private). `search_knowledge(org, query, limit)` (security invoker) searches both.
+- 15 pgTAP tests. No athlete data in any of these tables; embeddings (pgvector) wait for decision AI-5.
+
 ### 5.9d Private calendar feed (migration `20261210000100_calendar_feed`)
 
 **calendar_feeds** — `user_id` (PK), `token_hash` (SHA-256 hex, unique), `created_at`, `last_used_at`. RLS: the owner selects and deletes; there is no insert/update policy and anon has no table grants. `create_calendar_feed()` (security definer, authenticated) creates or replaces the caller's link and returns the plain token once (32 random bytes, hex). `calendar_feed(token)` (security definer, **callable by anon**) hashes the token, records `last_used_at` and returns training sessions and matches from 30 days back to 180 days ahead for the team-seasons the owner is *currently* active staff of (active membership, assignment not ended, season not archived). Columns: kind, id, start, end, status, title, team, location, updated_at — no athlete data. An unknown token returns no rows. 11 pgTAP tests.

@@ -90,6 +90,21 @@ update public.platform_settings set value = 'true' where key = 'require_admin_mf
 
 When on, club/platform admins must enrol an authenticator app (TOTP) at first sign-in and enter a code at each sign-in; admin rights exist only in that verified (`aal2`) session. A `db reset` removes enrolments. The e2e setup deletes the synthetic admin's factors before each run so the enrolment flow is always tested.
 
+## AI assistant (Phase A)
+
+**Currently OFF** (`platform_settings.ai_assistant_enabled = false`, the kill switch). Phase A works without any athlete data: scientific literature (Europe PMC + Crossref verification), the knowledge library (`/assistant/library`), the periodisation plan and the drill library. Design: [docs/ai](ai/AI_ARCHITECTURE.md).
+
+1. Credentials (server only): either run `ant auth login` once on the machine, or put `ANTHROPIC_API_KEY=…` in `.env.local` (never commit it). Optional: `CROSSREF_MAILTO`, `AI_MONTHLY_TOKEN_BUDGET`.
+2. Turn it on:
+
+```sql
+update public.platform_settings set value = 'true' where key = 'ai_assistant_enabled';
+```
+
+3. Restart `npm run dev`. The menu shows **Βοηθός**.
+
+What leaves the machine: the questions (athlete names typed by the user are replaced by a placeholder first), team-level plan and drill information, and search terms sent to Europe PMC / Crossref. No athlete records. Each tool call is logged in `ai_tool_calls`. Turn the switch off to stop everything at once.
+
 ## Node version
 
 Node 20 works for the app, but `@supabase/supabase-js` warns that Node ≤ 20 is deprecated and its realtime client needs Node 22's built-in WebSocket outside Next.js. CI uses Node 22; upgrading locally to Node 22 LTS is recommended.

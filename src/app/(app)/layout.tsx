@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { LogOut } from "lucide-react";
 import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
 import { NavLinks, type NavItem } from "@/features/shell/components/nav-links";
+import { isAssistantEnabled } from "@/features/assistant/server/queries";
 import { TeamSeasonSwitcher } from "@/features/shell/components/team-season-switcher";
 import { setLocale, signOut } from "@/features/shell/actions";
 
@@ -11,7 +12,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const ctx = await getUserContext();
   // Admins must complete two-factor verification before using the app (ADR 0009).
   if (ctx.mfaRequired) redirect("/auth/mfa");
-  const t = await getTranslations();
+  const [t, aiEnabled] = await Promise.all([getTranslations(), isAssistantEnabled()]);
   const isProduction = process.env.NEXT_PUBLIC_APP_ENV === "production";
   /** Local install with the club's real rosters (git-ignored seed file); see docs/development.md. */
   const realDataLocal = process.env.NOV_LOCAL_REAL_DATA === "true";
@@ -25,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/tactics", label: t("nav.tactics"), icon: "tactics" },
     { href: "/ergometrics", label: t("nav.ergometrics"), icon: "ergometrics" },
     { href: "/analytics", label: t("nav.analytics"), icon: "analytics" },
+    ...(aiEnabled ? [{ href: "/assistant", label: t("nav.assistant"), icon: "assistant" as const }] : []),
     { href: "/announcements", label: t("nav.announcements"), icon: "announcements" },
   ];
   if (isOrgAdmin(ctx)) items.push({ href: "/admin", label: t("nav.admin"), icon: "admin" });
@@ -115,7 +117,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               i.icon !== "drills" &&
               i.icon !== "tactics" &&
               i.icon !== "analytics" &&
-              i.icon !== "ergometrics",
+              i.icon !== "ergometrics" &&
+              i.icon !== "assistant",
           )}
           orientation="horizontal"
         />

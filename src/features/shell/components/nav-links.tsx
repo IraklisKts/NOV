@@ -15,6 +15,7 @@ import {
   Trophy,
   Users,
   UsersRound,
+  FlaskConical,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,7 @@ const ICONS = {
   drills: Dumbbell,
   tactics: Shapes,
   analytics: BarChart3,
+  assistant: FlaskConical,
   ergometrics: Activity,
   admin: Shield,
   settings: Settings,

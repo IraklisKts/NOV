@@ -43,6 +43,90 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ai_conversations": {
+                  Row: {
+                    "context": string,"created_at": string,"id": string,"organization_id": string,"owner_id": string,"team_season_id": string | null,"title": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "context": string,"created_at"?: string,"id"?: string,"organization_id": string,"owner_id"?: string,"team_season_id"?: string | null,"title"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "context"?: string,"created_at"?: string,"id"?: string,"organization_id"?: string,"owner_id"?: string,"team_season_id"?: string | null,"title"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_conversations_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_conversations_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_conversations_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_messages": {
+                  Row: {
+                    "content": NonNullable<Json>,"conversation_id": string,"created_at": string,"id": number,"meta": Json | null,"model": string | null,"role": string,"usage": Json | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": NonNullable<Json>,"conversation_id": string,"created_at"?: string,"id"?: never,"meta"?: Json | null,"model"?: string | null,"role": string,"usage"?: Json | null
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"conversation_id"?: string,"created_at"?: string,"id"?: never,"meta"?: Json | null,"model"?: string | null,"role"?: string,"usage"?: Json | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_messages_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "ai_conversations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_tool_calls": {
+                  Row: {
+                    "actor_id": string,"allowed": boolean,"context": string,"conversation_id": string | null,"created_at": string,"denial_reason": string | null,"duration_ms": number | null,"id": number,"input": Json | null,"organization_id": string,"result_summary": Json | null,"tool": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string,"allowed": boolean,"context": string,"conversation_id"?: string | null,"created_at"?: string,"denial_reason"?: string | null,"duration_ms"?: number | null,"id"?: never,"input"?: Json | null,"organization_id": string,"result_summary"?: Json | null,"tool": string
+                  }
+                  Update: {
+                    "actor_id"?: string,"allowed"?: boolean,"context"?: string,"conversation_id"?: string | null,"created_at"?: string,"denial_reason"?: string | null,"duration_ms"?: number | null,"id"?: never,"input"?: Json | null,"organization_id"?: string,"result_summary"?: Json | null,"tool"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_tool_calls_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_tool_calls_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "ai_conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_tool_calls_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"announcement_targets": {
                   Row: {
                     "announcement_id": string,"team_season_id": string
@@ -541,6 +625,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "ergo_tests_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"kb_notes": {
+                  Row: {
+                    "author_id": string,"body": string,"created_at": string,"id": string,"organization_id": string,"search": unknown,"tags": (string)[],"title": string,"updated_at": string,"visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string,"body": string,"created_at"?: string,"id"?: string,"organization_id": string,"search"?: never,"tags"?: (string)[],"title": string,"updated_at"?: string,"visibility"?: string
+                  }
+                  Update: {
+                    "author_id"?: string,"body"?: string,"created_at"?: string,"id"?: string,"organization_id"?: string,"search"?: never,"tags"?: (string)[],"title"?: string,"updated_at"?: string,"visibility"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "kb_notes_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "kb_notes_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"kb_sources": {
+                  Row: {
+                    "abstract": string | null,"authors": NonNullable<Json>,"created_at": string,"created_by": string,"doi": string | null,"id": string,"is_open_access": boolean | null,"issue": string | null,"journal": string | null,"kind": string,"language": string | null,"note": string | null,"organization_id": string,"pages": string | null,"pmcid": string | null,"pmid": string | null,"search": unknown,"tags": (string)[],"title": string,"updated_at": string,"url": string | null,"verified_at": string | null,"verified_by": string | null,"visibility": string,"volume": string | null,"year": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "abstract"?: string | null,"authors"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string,"doi"?: string | null,"id"?: string,"is_open_access"?: boolean | null,"issue"?: string | null,"journal"?: string | null,"kind"?: string,"language"?: string | null,"note"?: string | null,"organization_id": string,"pages"?: string | null,"pmcid"?: string | null,"pmid"?: string | null,"search"?: never,"tags"?: (string)[],"title": string,"updated_at"?: string,"url"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null,"visibility"?: string,"volume"?: string | null,"year"?: number | null
+                  }
+                  Update: {
+                    "abstract"?: string | null,"authors"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string,"doi"?: string | null,"id"?: string,"is_open_access"?: boolean | null,"issue"?: string | null,"journal"?: string | null,"kind"?: string,"language"?: string | null,"note"?: string | null,"organization_id"?: string,"pages"?: string | null,"pmcid"?: string | null,"pmid"?: string | null,"search"?: never,"tags"?: (string)[],"title"?: string,"updated_at"?: string,"url"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null,"visibility"?: string,"volume"?: string | null,"year"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "kb_sources_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "kb_sources_organization_id_fkey"
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
@@ -1685,6 +1821,11 @@ isOneToOne: false
                            },
 "save_training_plan":
 { Args: { "p_blocks": Json,"p_description": string,"p_id": string,"p_name": string,"p_organization_id": string,"p_visibility": string }; Returns: string
+                           },
+"search_knowledge":
+{ Args: { "p_limit"?: number,"p_org": string,"p_query": string }; Returns: {
+              "doi": string,"id": string,"kind": string,"rank": number,"snippet": string,"title": string,"year": number
+            }[]
                            },
 "start_live_match":
 { Args: { "p_match_id": string }; Returns: number

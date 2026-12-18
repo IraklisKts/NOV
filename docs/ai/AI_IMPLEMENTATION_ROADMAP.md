@@ -32,6 +32,18 @@ Phase F  PhD workspace with research data ◀── needs AI-3 ─────�
 
 ### Phase A: knowledge assistant (no athlete data)
 
+> **Status 2026-12-18 — A.1 built** (switched off by default; needs Anthropic credentials, see `docs/development.md`):
+>
+> - `/assistant` with the context selector (*Coaching*, *Scientific research* on; the others shown as later phases), streaming answers, conversation history, delete.
+> - Manual tool loop on the server (`claude-opus-5-5`, adaptive thinking, effort per context, cached system prompt, refusal fallback, 12-tool-call cap), context policy on every call, append-only `ai_tool_calls`.
+> - Tools: `search_knowledge_base`, `search_scientific_literature` (Europe PMC + Crossref verification), `save_reference_to_library`, `get_team_context`, `get_periodization_plan`, `search_drills`.
+> - Citation gate: markers in answers resolve to library items or Crossref-registered DOIs; others are shown as removed. Deterministic APA / Vancouver formatter.
+> - `/assistant/library`: add sources by DOI (Crossref metadata), coaching notes (organisation / private).
+> - Athlete names typed by the user are replaced on the server before anything is sent.
+>
+> **A.2 (next):** PDF upload with cited reading and appraisal drafts, RIS/BibTeX import, PubMed and OpenAlex connectors, embeddings + hybrid search (after AI-5), the evaluation harness with the reference set.
+
+
 **Goal:** a useful assistant for the *Scientific Research* and *Water Polo Coach* contexts, with no personal data involved.
 
 - Feature folders `assistant` and `knowledge`.

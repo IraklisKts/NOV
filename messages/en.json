@@ -24,7 +24,8 @@
     "drills": "Drills",
     "tactics": "Tactics",
     "analytics": "Analytics",
-    "ergometrics": "Ergometrics"
+    "ergometrics": "Ergometrics",
+    "assistant": "Assistant"
   },
   "common": {
     "save": "Save",
@@ -1319,5 +1320,123 @@
       }
     },
     "swimSetsLink": "Swim sets and target times →"
+  },
+  "assistant": {
+    "title": "Sports Science Assistant",
+    "subtitle": "Scientific evidence and coaching support. Answers are proposals for the coach.",
+    "disabledTitle": "The assistant is switched off",
+    "disabled": "The platform administrator switches the assistant on once the connection to the AI service is configured.",
+    "noAccessTitle": "No access",
+    "noAccess": "The assistant is available to coaching staff.",
+    "newConversation": "New conversation",
+    "history": "Previous conversations",
+    "untitled": "Untitled",
+    "deleteConversation": "Delete conversation",
+    "deleteConfirm": "Delete this conversation? This cannot be undone.",
+    "contextLabel": "Working context",
+    "contextLater": "Available in a later phase",
+    "context": {
+      "coach": "Coaching",
+      "athlete": "Athlete performance",
+      "planner": "Training planner",
+      "sleep": "Sleep & recovery",
+      "match": "Match analysis",
+      "research": "Scientific research",
+      "phd": "PhD workspace"
+    },
+    "contextHint": {
+      "coach": "Technique, tactics, drills and team-level planning, using the periodisation plan and the drill library. No individual athlete data.",
+      "athlete": "Individual athlete development (next phase).",
+      "planner": "Session proposals from load and attendance (next phase).",
+      "sleep": "Sleep, wellness and load (after club approval).",
+      "match": "Verified match statistics (next phase).",
+      "research": "Search and appraisal of the scientific literature. No team data.",
+      "phd": "PhD workspace (after ethics approval)."
+    },
+    "switchedTo": "Context changed: {context}",
+    "examplesTitle": "Example questions",
+    "examples": {
+      "coach": {
+        "0": "Which phase of the plan are we in this week, and what emphasis do you suggest for the next session?",
+        "1": "Suggest drills from our library for man-down defence (5 vs 6).",
+        "2": "How should I combine swimming and shooting in one session during the pre-competition phase?"
+      },
+      "research": {
+        "0": "What does recent literature say about sleep and repeated sprint ability in adolescent female athletes?",
+        "1": "Which sleep-monitoring methods have been evaluated in female team-sport athletes?",
+        "2": "How do the physiological demands of women's water polo compare with men's?"
+      }
+    },
+    "placeholder": "Ask a question…",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "dataUsed": "Sources used",
+    "tool": {
+      "search_knowledge_base": "Knowledge library",
+      "search_scientific_literature": "Scientific literature",
+      "save_reference_to_library": "Saved to library",
+      "get_team_context": "Team information",
+      "get_periodization_plan": "Periodisation plan",
+      "search_drills": "Drill library"
+    },
+    "coachingNote": "Coach's note",
+    "citationPending": "Reference being checked",
+    "citationRemoved": "unverified reference removed",
+    "namesRedacted": "Athlete names ({count}) were replaced before the question was sent.",
+    "disclaimer": "In this phase the assistant sees no individual athlete data. It does not diagnose or decide on participation; the coach reviews its proposals.",
+    "backToAssistant": "Back to the assistant",
+    "error": {
+      "disabled": "The assistant is switched off.",
+      "contextUnavailable": "This context is not available yet.",
+      "budget": "The monthly usage limit of the assistant has been reached.",
+      "notConfigured": "The connection to the AI service is not configured on this computer.",
+      "rateLimited": "The service is busy. Please try again shortly.",
+      "apiError": "The AI service did not respond. Please try again.",
+      "refusal": "The assistant cannot answer this request.",
+      "truncated": "The answer was cut off because it was too long. Ask something more specific.",
+      "tool_limit": "The assistant reached its search limit for this question; the answer may be incomplete.",
+      "validation": "The message is not valid.",
+      "forbidden": "You are not allowed to do this.",
+      "notFound": "Conversation not found.",
+      "unauthenticated": "Your session expired. Please sign in again.",
+      "unexpected": "Something went wrong. Please try again."
+    },
+    "library": {
+      "title": "Knowledge library",
+      "subtitle": "Scientific sources with verified metadata and coaching notes used by the assistant.",
+      "addSource": "Add a scientific source",
+      "addSourceHint": "Enter the DOI. Title, authors and journal are taken from Crossref, so they are verified.",
+      "doi": "DOI",
+      "note": "Note (optional)",
+      "tags": "Tags",
+      "tagsPlaceholder": "e.g. sleep, adolescents, sprint",
+      "verifying": "Verifying…",
+      "addSourceButton": "Add source",
+      "addNote": "New coaching note",
+      "addNoteHint": "Your principles, cues and experience. The assistant uses them as coaching experience, not as scientific findings.",
+      "noteTitle": "Title",
+      "noteBody": "Text",
+      "visibility": "Visibility",
+      "visibilityOrganization": "All coaching staff",
+      "visibilityPrivate": "Only me",
+      "addNoteButton": "Save note",
+      "sources": "Scientific sources ({count})",
+      "notes": "Coaching notes ({count})",
+      "noSources": "No sources yet. Add one by DOI or ask the assistant to save a source it found.",
+      "noNotes": "No notes yet.",
+      "delete": "Delete",
+      "deleteSourceConfirm": "Remove this source from the library?",
+      "deleteNoteConfirm": "Delete this note?",
+      "fieldError": {
+        "invalidDoi": "Not a valid DOI (e.g. 10.1234/abcd).",
+        "doiNotFound": "The DOI was not found at Crossref.",
+        "tooMany": "Up to 8 tags."
+      },
+      "error": {
+        "registryUnavailable": "Crossref did not respond. Please try again shortly.",
+        "duplicate": "This source is already in the library.",
+        "validation": "Please check the fields."
+      }
+    }
   }
 }
