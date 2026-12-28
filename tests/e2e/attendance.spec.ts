@@ -9,7 +9,13 @@ test("assistant records attendance poolside and it persists", async ({ page }) =
   await expect(page).toHaveURL(/\/training\/[0-9a-f-]{36}$/);
 
   await page.getByRole("tab", { name: /Παρουσίες/ }).click();
-  const firstRow = page.getByRole("group").first();
+  // The first athlete marked present or absent (on phones the other two statuses are folded).
+  // Only inside this step: a completed session opens on the last one, which has groups of its own.
+  const firstRow = page
+    .getByRole("tabpanel", { name: /Παρουσίες/ })
+    .getByRole("group")
+    .filter({ has: page.locator("button[aria-pressed=true]", { hasText: /^(Παρούσα|Απούσα)$/ }) })
+    .first();
   const pressed = firstRow.locator("button[aria-pressed=true]");
   const original = (await pressed.textContent())?.trim();
   const target = original === "Απούσα" ? "Παρούσα" : "Απούσα";
@@ -18,10 +24,9 @@ test("assistant records attendance poolside and it persists", async ({ page }) =
   await expect(firstRow.getByRole("button", { name: target, exact: true })).toHaveAttribute("aria-pressed", "true");
 
   await page.reload();
-  const rowAfter = page.getByRole("group").first();
-  await expect(rowAfter.getByRole("button", { name: target, exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(firstRow.getByRole("button", { name: target, exact: true })).toHaveAttribute("aria-pressed", "true");
 
   // Restore the original value so the seed data stays as it was.
-  if (original) await rowAfter.getByRole("button", { name: original, exact: true }).click();
-  await expect(rowAfter.getByRole("button", { name: original ?? target, exact: true })).toHaveAttribute("aria-pressed", "true");
+  if (original) await firstRow.getByRole("button", { name: original, exact: true }).click();
+  await expect(firstRow.getByRole("button", { name: original ?? target, exact: true })).toHaveAttribute("aria-pressed", "true");
 });
