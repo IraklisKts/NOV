@@ -27,14 +27,14 @@ test("head coach finalises a valid match plan; assistant sees it read-only", asy
   await expect(page.getByRole("button", { name: "Οριστικοποίηση" })).toBeVisible();
 
   // Remove a field player from the starting seven → the competition rule blocks finalisation.
-  const starterBox = row(page, "Δημάκη Ιφιγένεια").getByRole("checkbox", { name: "Βασική" });
+  const starterBox = row(page, "Ιφιγένεια Δημάκη").getByRole("checkbox", { name: "Βασική" });
   await starterBox.uncheck();
   await expect(page.getByText("Η βασική επτάδα πρέπει να έχει 6 παίκτριες πεδίου (τώρα: 5).")).toBeVisible();
   await page.getByRole("button", { name: "Οριστικοποίηση" }).click();
   await expect(page.getByText("Το πλάνο δεν οριστικοποιήθηκε. Δείτε τα σφάλματα.")).toBeVisible();
 
   // Put her back and finalise: the database validates and locks the plan.
-  await row(page, "Δημάκη Ιφιγένεια").getByRole("checkbox", { name: "Βασική" }).check();
+  await row(page, "Ιφιγένεια Δημάκη").getByRole("checkbox", { name: "Βασική" }).check();
   await expect(page.getByText("Το πλάνο είναι έγκυρο.")).toBeVisible();
   await page.getByRole("button", { name: "Οριστικοποίηση" }).click();
   await expect(page.getByText("Το πλάνο είναι οριστικό", { exact: false })).toBeVisible();

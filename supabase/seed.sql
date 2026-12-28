@@ -31,6 +31,10 @@ declare
   v_opp uuid;
   v_match uuid;
   v_plan_players jsonb := '[]'::jsonb;
+  -- Matches every second Saturday around today: five played, three to come. The
+  -- sixth («Αγωνιστική 6», 7–13 days ahead) gets the draft plan the e2e tests use.
+  v_next_saturday date := current_date + 7 + (13 - extract(isodow from current_date + 7)::int) % 7;
+  v_first_match   date := v_next_saturday - 5 * 14;
   i int := 0;
 begin
   perform setseed(0.42); -- deterministic random attendance
@@ -122,7 +126,9 @@ begin
   end loop;
 
   -- ---------------------------------------------------------------- training
-  perform public.create_training_series(v_ts, array[1,2,4,5]::smallint[], '2026-09-07', '2027-06-18',
+  -- Until the end of the season, and always at least ten weeks ahead (e2e tests need upcoming sessions)
+  perform public.create_training_series(v_ts, array[1,2,4,5]::smallint[], '2026-09-07',
+                                        greatest(date '2027-06-18', current_date + 70),
                                         '18:00', '20:00', v_venue, 'Προπόνηση', 'Τεχνική, κολύμβηση, τακτική');
 
   update public.training_sessions set status = 'completed' where team_season_id = v_ts and ends_at < now();
@@ -229,13 +235,13 @@ begin
       v_match, v_org, v_ts, v_opponents[(i % 4) + 1],
       case when i = 3 then v_friendly else v_league end,
       case when i = 3 then null else 'Αγωνιστική ' || (i + 1) end,
-      (date '2026-10-03' + (i * 14) + time '17:00') at time zone 'Europe/Athens',
+      (v_first_match + i * 14 + time '17:00') at time zone 'Europe/Athens',
       case when i % 2 = 0 then v_venue end,
       case when i % 2 = 1 then 'Κολυμβητήριο αντιπάλου' end,
       i % 2 = 0,
-      case when (date '2026-10-03' + (i * 14)) < current_date then 'finished'::public.match_status else 'scheduled' end,
-      case when (date '2026-10-03' + (i * 14)) < current_date then 8 + (i % 4) end,
-      case when (date '2026-10-03' + (i * 14)) < current_date then 5 + ((i * 3) % 6) end,
+      case when v_first_match + i * 14 < current_date then 'finished'::public.match_status else 'scheduled' end,
+      case when v_first_match + i * 14 < current_date then 8 + (i % 4) end,
+      case when v_first_match + i * 14 < current_date then 5 + ((i * 3) % 6) end,
       u_head
     );
   end loop;

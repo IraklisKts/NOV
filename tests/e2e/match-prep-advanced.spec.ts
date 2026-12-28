@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { HEAD_COACH, login } from "./support/accounts";
+import { mondayIn } from "./support/dates";
 
 async function openPrepare(page: Page) {
   await page.goto("/matches");
@@ -58,7 +59,7 @@ test("match preparation: versions, attached plays, one final version, printable 
 
 test("training session: attach a play", async ({ page }) => {
   await login(page, HEAD_COACH);
-  await page.goto("/training?week=2026-12-14");
+  await page.goto(`/training?week=${mondayIn(3)}`);
   await page.getByRole("link").filter({ hasText: "Προγραμματισμένη" }).first().click();
   await page.getByRole("tab", { name: /Πλάνο/ }).click();
   const playName = "Άμυνα M-drop";
