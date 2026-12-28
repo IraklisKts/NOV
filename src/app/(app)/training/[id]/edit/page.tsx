@@ -28,7 +28,6 @@ export default async function EditSessionPage({ params }: { params: Promise<{ id
       <PageHeader title={t("common.edit")} description={session.title ?? t("training.title")} />
       <SessionForm
         venues={venues}
-        defaultVenueId={session.venue_id}
         sessionId={session.id}
         defaultValues={{
           date: start.date,

@@ -10,6 +10,8 @@ const base: AlertInput = {
   matches: [],
   sessions: [],
   overloads: [],
+  openSessions: [],
+  pastMatches: [],
 };
 
 describe("buildAlerts", () => {
@@ -58,5 +60,31 @@ describe("buildAlerts", () => {
       sessions: [{ id: "s", starts_at: "x", blockCount: 0, objectives: "Counter-attack" }],
     });
     expect(alerts).toEqual([{ kind: "matchPlan", href: "/matches/m/prepare", startsAt: "x", opponent: "O", hasDraft: false }]);
+  });
+
+  it("reminds about sessions that were never closed, newest first, older ones together", () => {
+    const open = (id: string, day: string, recorded: number, intensity: number | null) => ({
+      id,
+      starts_at: `2026-12-${day}T16:00:00Z`,
+      date: `2026-12-${day}`,
+      recorded,
+      intensity,
+    });
+    const alerts = buildAlerts({
+      ...base,
+      openSessions: [open("a", "20", 0, null), open("d", "27", 24, 6), open("b", "22", 0, 5), open("c", "24", 20, null)],
+    });
+    expect(alerts).toEqual([
+      { kind: "sessionClose", href: "/training/d?step=finish", startsAt: "2026-12-27T16:00:00Z", missing: [] },
+      { kind: "sessionClose", href: "/training/c?step=finish", startsAt: "2026-12-24T16:00:00Z", missing: ["intensity"] },
+      { kind: "sessionClose", href: "/training/b?step=finish", startsAt: "2026-12-22T16:00:00Z", missing: ["attendance"] },
+      { kind: "sessionCloseOlder", href: "/training?week=2026-12-20", count: 1 },
+    ]);
+  });
+
+  it("reminds about matches without a result", () => {
+    expect(buildAlerts({ ...base, pastMatches: [{ id: "m", starts_at: "x", opponent: "O" }] })).toEqual([
+      { kind: "matchResult", href: "/matches/m", startsAt: "x", opponent: "O" },
+    ]);
   });
 });

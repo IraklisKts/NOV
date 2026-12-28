@@ -8,18 +8,20 @@ test("training: focus areas, rating, copy week, session mode, load and attendanc
   // New session with focus areas
   await page.goto("/training/new");
   await page.getByLabel("Ημερομηνία").first().fill("2027-05-05");
+  await page.getByText("Περισσότερες λεπτομέρειες").click();
   await page.getByRole("button", { name: "Σουτ" }).click();
   await page.getByRole("button", { name: "Τακτική" }).click();
   await expect(page.getByRole("button", { name: "Σουτ" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByLabel("Ένταση (1–5)").selectOption("4");
+  await page.getByLabel("Ένταση / κόπωση (1–10)").selectOption("4");
   await page.getByRole("button", { name: "Δημιουργία" }).click();
   await expect(page).toHaveURL(/\/training\/[0-9a-f-]{36}$/);
-  await expect(page.getByText("Ένταση (1–5):")).toBeVisible();
+  await expect(page.getByText("Ένταση / κόπωση (1–10):")).toBeVisible();
 
   // Rate a past session
   await page.goto("/training?week=2026-11-23");
   await expect(page.getByText(/προπονήσεις · \d+′ συνολικά/)).toBeVisible();
   await page.getByRole("link", { name: /18:00/ }).first().click();
+  await page.getByRole("tab", { name: /Κλείσιμο/ }).click();
   await page.getByRole("radio", { name: "4 από 5" }).click();
   await expect(page.getByText("Πολύ καλή")).toBeVisible();
   await page.reload();

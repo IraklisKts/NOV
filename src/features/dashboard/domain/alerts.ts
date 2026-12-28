@@ -1,3 +1,5 @@
+import { missingItems, type MissingItem } from "@/features/training/domain/session-flow";
+
 /**
  * Coach to-do alerts on the dashboard. Pure rules over data the caller has
  * already loaded with the user's session (so RLS applies). Thresholds come
@@ -9,6 +11,9 @@ export type Alert =
   | { kind: "ergoMissing"; href: string; date: string; title: string | null }
   | { kind: "matchPlan"; href: string; startsAt: string; opponent: string; hasDraft: boolean }
   | { kind: "sessionPlan"; href: string; startsAt: string }
+  | { kind: "sessionClose"; href: string; startsAt: string; missing: MissingItem[] }
+  | { kind: "sessionCloseOlder"; href: string; count: number }
+  | { kind: "matchResult"; href: string; startsAt: string; opponent: string }
   | { kind: "overload"; href: string; name: string; danger: boolean; ratio: number | null; hardSessions: number };
 
 export type AlertInput = {
@@ -26,9 +31,26 @@ export type AlertInput = {
   overloads: { id: string; name: string; level: "danger" | "warning"; ratio: number | null; hard7: number; reasons: string[] }[];
   /** scheduled sessions in the alert window */
   sessions: { id: string; starts_at: string; blockCount: number; objectives: string | null }[];
+  /** sessions of the last days that ended but were never closed, any order */
+  openSessions: { id: string; starts_at: string; date: string; recorded: number; intensity: number | null }[];
+  /** past matches still marked as scheduled */
+  pastMatches: { id: string; starts_at: string; opponent: string }[];
 };
 
-const ORDER: Alert["kind"][] = ["matchPlan", "overload", "absences", "ergoMissing", "loadSpike", "sessionPlan"];
+/** Open sessions listed one by one; older ones share a single line. */
+const MAX_OPEN_SESSIONS = 3;
+
+const ORDER: Alert["kind"][] = [
+  "matchPlan",
+  "sessionClose",
+  "sessionCloseOlder",
+  "matchResult",
+  "overload",
+  "absences",
+  "ergoMissing",
+  "loadSpike",
+  "sessionPlan",
+];
 
 export function buildAlerts(i: AlertInput): Alert[] {
   const out: Alert[] = [];
@@ -68,6 +90,22 @@ export function buildAlerts(i: AlertInput): Alert[] {
     if (s.blockCount === 0 && !s.objectives?.trim()) {
       out.push({ kind: "sessionPlan", href: `/training/${s.id}`, startsAt: s.starts_at });
     }
+  }
+  const open = [...i.openSessions].sort((a, b) => b.starts_at.localeCompare(a.starts_at));
+  for (const s of open.slice(0, MAX_OPEN_SESSIONS)) {
+    out.push({
+      kind: "sessionClose",
+      href: `/training/${s.id}?step=finish`,
+      startsAt: s.starts_at,
+      missing: missingItems({ unrecorded: s.recorded === 0 ? 1 : 0, intensity: s.intensity, unrated: 0 }),
+    });
+  }
+  const older = open.slice(MAX_OPEN_SESSIONS);
+  if (older.length > 0) {
+    out.push({ kind: "sessionCloseOlder", href: `/training?week=${older[0].date}`, count: older.length });
+  }
+  for (const m of i.pastMatches) {
+    out.push({ kind: "matchResult", href: `/matches/${m.id}`, startsAt: m.starts_at, opponent: m.opponent });
   }
   return out.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
 }

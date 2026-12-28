@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { athensToIso, athensToday, isoToAthens, shiftDate } from "@/lib/dates";
 import { athleteLoad, type AttendedSession } from "../domain/athlete-load";
+import { suggestDefaults } from "../domain/session-flow";
 
 export async function getSessionsBetween(teamSeasonId: string, fromIso: string, toIso: string) {
   const supabase = await createClient();
@@ -83,6 +84,30 @@ export async function getVenues(organizationId: string) {
     .is("archived_at", null)
     .order("name");
   return data ?? [];
+}
+
+/** Suggested times and venue of a new session on `date` (rule: domain/session-flow). */
+export async function getSessionDefaults(teamSeasonId: string, date: string) {
+  const supabase = await createClient();
+  const [{ data: ts }, { data: recent }] = await Promise.all([
+    supabase.from("team_seasons").select("default_venue_id").eq("id", teamSeasonId).maybeSingle(),
+    supabase
+      .from("training_sessions")
+      .select("starts_at, ends_at, venue_id")
+      .eq("team_season_id", teamSeasonId)
+      .neq("status", "cancelled")
+      .lt("starts_at", athensToIso(date, "00:00"))
+      .order("starts_at", { ascending: false })
+      .limit(30),
+  ]);
+  return suggestDefaults(
+    (recent ?? []).map((s) => {
+      const start = isoToAthens(s.starts_at);
+      return { date: start.date, start: start.time, end: isoToAthens(s.ends_at).time, venue_id: s.venue_id };
+    }),
+    date,
+    ts?.default_venue_id ?? null,
+  );
 }
 
 /** Attendance records of a team season within a date range (for CSV export and dashboard). */

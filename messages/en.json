@@ -26,7 +26,8 @@
     "tactics": "Tactics",
     "analytics": "Analytics",
     "ergometrics": "Ergometrics",
-    "assistant": "Assistant"
+    "assistant": "Assistant",
+    "more": "More"
   },
   "common": {
     "save": "Save",
@@ -60,7 +61,9 @@
     "from": "From",
     "to": "To",
     "venue": "Venue",
-    "name": "Name"
+    "name": "Name",
+    "close": "Close",
+    "moreDetails": "More details"
   },
   "errors": {
     "forbidden": "You don't have permission to do this.",
@@ -123,7 +126,17 @@
     "attendanceOf": "{rate} ({attended}/{total})",
     "noData": "No data yet",
     "noTeam": "You don't have access to a team yet. Please contact the club admin.",
-    "announcements": "Announcements"
+    "announcements": "Announcements",
+    "now": {
+      "session": "Session",
+      "soon": "Starts at {time}",
+      "live": "Running until {time}",
+      "ended": "Ended at {time}",
+      "attendance": "Attendance",
+      "swim": "Metres",
+      "plan": "Plan",
+      "finish": "Finish session"
+    }
   },
   "athletes": {
     "title": "Athletes",
@@ -213,11 +226,11 @@
     "cancelSession": "Cancel session",
     "cancelSeriesFuture": "Cancel this and following sessions of the series",
     "reinstate": "Reinstate",
-    "markCompleted": "Mark as completed",
     "attendance": "Attendance",
     "markAllPresent": "All present",
     "presentCount": "{present}/{total} present",
     "minutesLate": "Minutes late",
+    "minutesShort": "min",
     "reason": "Reason",
     "sessionNotes": "Coaching staff notes",
     "addNote": "Add note",
@@ -334,10 +347,47 @@
     "rpe": "Athlete effort (RPE)",
     "rpeShort": "RPE",
     "rpeHint": "After the session: how hard it was for each athlete, 1 to 10. Where recorded, it counts in her load instead of the session effort.",
-    "rpeForAll": "RPE for all without one ({count})…",
     "cancelConfirm": "Cancel this session? You can reinstate it later.",
     "cancelSeriesConfirm": "Cancel this and all later sessions in the series?",
-    "swim": "Swimming"
+    "swim": "Swimming",
+    "newOn": "New session: {date}",
+    "duration": "Length {value}",
+    "optionalFields": "Title, objectives, description, focus, intensity",
+    "markRestPresent": "Everyone else present ({count})",
+    "attendanceHint": "Tap ✗ only for those missing, then “Everyone else present”.",
+    "attendanceHintName": "For late or excused, tap the name.",
+    "moreFor": "Late or excused: {name}",
+    "lateMinutes": "Late {minutes}′",
+    "steps": {
+      "label": "Session steps",
+      "plan": "Plan",
+      "attendance": "Attendance",
+      "swim": "Swimming",
+      "finish": "Finish",
+      "missing": "{count} missing",
+      "ready": "ready",
+      "closed": "closed"
+    },
+    "finish": {
+      "notStarted": "Once the session starts, this is where you add intensity, effort and rating.",
+      "unrecorded": "Not recorded: {count}",
+      "fill": "Fill in",
+      "noMetres": "No metres recorded",
+      "intensity": "How intense was the session?",
+      "intensityNone": "From 1 (very, very light) to 10 (maximal)",
+      "rpeCount": "{done} of {total} have an RPE",
+      "rpeSame": "RPE {value}, same as the intensity, for those without one ({count})",
+      "rpeEach": "RPE per athlete",
+      "complete": "Finish session",
+      "missing": "Still missing: {items}. You can close it anyway.",
+      "ready": "Everything is filled in.",
+      "done": "This session is closed.",
+      "item": {
+        "attendance": "attendance",
+        "intensity": "intensity",
+        "rpe": "RPE"
+      }
+    }
   },
   "sessionStatus": {
     "scheduled": "Scheduled",
@@ -384,7 +434,10 @@
     "noCompetitions": "There is no competition for this season. Create one in Administration first.",
     "planStatus": "Plan",
     "noPlan": "No plan",
-    "vs": "vs"
+    "vs": "vs",
+    "pickOpponent": "Choose from the list",
+    "newOpponentHint": "Added to the list when you save the match.",
+    "optionalFields": "Round, other venue, notes"
   },
   "matchStatus": {
     "scheduled": "Scheduled",
@@ -1124,7 +1177,11 @@
     "overloadDanger": "{name}: overload ({reason})",
     "overloadWarning": "{name}: high load ({reason})",
     "overloadRatio": "×{ratio} of the average",
-    "overloadHard": "{count} very hard sessions"
+    "overloadHard": "{count} very hard sessions",
+    "sessionClose": "Session {when}: {items} missing",
+    "sessionCloseOnly": "Session {when} has not been closed",
+    "sessionCloseOlder": "{count, plural, one {# older session has not been closed} other {# older sessions have not been closed}}",
+    "matchResult": "Match against {opponent} ({when}) has no result"
   },
   "calendar": {
     "title": "Calendar sync",

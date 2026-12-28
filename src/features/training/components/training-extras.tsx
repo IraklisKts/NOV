@@ -36,7 +36,7 @@ export function SessionRating({ sessionId, rating, canEdit }: { sessionId: strin
             title={t(`ratingLabels.${n}` as "ratingLabels.1")}
             disabled={!canEdit || pending}
             onClick={() => set(value === n ? null : n)}
-            className="rounded p-1 disabled:cursor-default"
+            className="rounded p-1 disabled:cursor-default max-lg:p-2.5"
           >
             <Star className={cn("size-6", value != null && n <= value ? "fill-warning text-warning" : "text-muted-foreground")} />
           </button>

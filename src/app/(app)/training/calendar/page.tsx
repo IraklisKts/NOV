@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Badge, Card, CardTitle, EmptyState, PageHeader } from "@/components/ui/display";
 import { ButtonLink } from "@/components/ui/button";
 import { getUserContext } from "@/lib/auth/context";
@@ -287,9 +287,21 @@ export default async function TrainingCalendarPage({
               </p>
             ) : null}
           </div>
-          <ButtonLink href={`/training/periodization/${mondayOf(day)}`} variant="outline" size="sm">
-            {t("periodization.calendar.openWeek")}
-          </ButtonLink>
+          <div className="flex flex-wrap gap-2">
+            {ts.canCoach ? (
+              <ButtonLink href={`/training/new?date=${day}`} variant="outline" size="sm">
+                <Plus aria-hidden /> {t("training.new")}
+              </ButtonLink>
+            ) : null}
+            {ts.canManage ? (
+              <ButtonLink href={`/matches/new?date=${day}`} variant="outline" size="sm">
+                <Plus aria-hidden /> {t("matches.new")}
+              </ButtonLink>
+            ) : null}
+            <ButtonLink href={`/training/periodization/${mondayOf(day)}`} variant="outline" size="sm">
+              {t("periodization.calendar.openWeek")}
+            </ButtonLink>
+          </div>
         </div>
 
         {matchesOn(day).map((m) => (

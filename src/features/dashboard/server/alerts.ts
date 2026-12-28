@@ -11,6 +11,11 @@ import { buildAlerts, type Alert } from "../domain/alerts";
 export const ALERT_AHEAD_DAYS = 7;
 /** Days back checked for testing days without results. */
 const ERGO_BACK_DAYS = 30;
+/** Days back checked for sessions that were never closed. */
+const OPEN_SESSION_BACK_DAYS = 14;
+/** Days back checked for matches without a result, and how long after the start one is expected. */
+const RESULT_BACK_DAYS = 30;
+const RESULT_AFTER_HOURS = 3;
 /** Window of sessions used for the absence runs. */
 const ATTENDANCE_BACK_DAYS = 56;
 
@@ -24,7 +29,7 @@ export async function getDashboardAlerts(teamSeasonId: string): Promise<Alert[]>
   const lastMonday = shiftDate(thisMonday, -7);
   const from = shiftDate(today, -ATTENDANCE_BACK_DAYS);
 
-  const [report, loadRes, ergoRes, matchRes, sessionRes, athleteLoads] = await Promise.all([
+  const [report, loadRes, ergoRes, matchRes, sessionRes, athleteLoads, openRes, resultRes] = await Promise.all([
     getAttendanceReport(teamSeasonId, from, today, athensToIso(from, "00:00"), athensToIso(shiftDate(today, 1), "00:00")),
     supabase
       .from("training_sessions")
@@ -56,8 +61,23 @@ export async function getDashboardAlerts(teamSeasonId: string): Promise<Alert[]>
       .lt("starts_at", aheadIso)
       .order("starts_at"),
     getAthleteLoads(teamSeasonId, today),
+    supabase
+      .from("training_sessions")
+      .select("id, starts_at, intensity, attendance:training_attendance(count)")
+      .eq("team_season_id", teamSeasonId)
+      .eq("status", "scheduled")
+      .lt("ends_at", nowIso)
+      .gte("starts_at", new Date(Date.now() - OPEN_SESSION_BACK_DAYS * 86400_000).toISOString()),
+    supabase
+      .from("matches")
+      .select("id, starts_at, opponent:opponents(club_name, short_name)")
+      .eq("team_season_id", teamSeasonId)
+      .eq("status", "scheduled")
+      .lt("starts_at", new Date(Date.now() - RESULT_AFTER_HOURS * 3600_000).toISOString())
+      .gte("starts_at", new Date(Date.now() - RESULT_BACK_DAYS * 86400_000).toISOString())
+      .order("starts_at", { ascending: false }),
   ]);
-  for (const r of [loadRes, ergoRes, matchRes, sessionRes]) if (r.error) throw r.error;
+  for (const r of [loadRes, ergoRes, matchRes, sessionRes, openRes, resultRes]) if (r.error) throw r.error;
 
   // Absence runs (same rule as the attendance report)
   const sessions = report.sessions.map((s) => ({ id: s.id, date: isoToAthens(s.starts_at).date, att: s.attendance ?? [] }));
@@ -112,6 +132,18 @@ export async function getDashboardAlerts(teamSeasonId: string): Promise<Alert[]>
       starts_at: s.starts_at,
       objectives: s.objectives,
       blockCount: count(s.blocks),
+    })),
+    openSessions: (openRes.data ?? []).map((s) => ({
+      id: s.id,
+      starts_at: s.starts_at,
+      date: isoToAthens(s.starts_at).date,
+      intensity: s.intensity,
+      recorded: count(s.attendance),
+    })),
+    pastMatches: (resultRes.data ?? []).map((m) => ({
+      id: m.id,
+      starts_at: m.starts_at,
+      opponent: m.opponent?.short_name ?? m.opponent?.club_name ?? "",
     })),
   });
 }

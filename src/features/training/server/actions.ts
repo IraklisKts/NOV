@@ -232,6 +232,23 @@ export async function rateSession(sessionId: string, rating: number | null): Pro
   return ok(null);
 }
 
+/** How hard the session was (1–10), given on its own when closing it; null clears it. */
+export async function setSessionIntensity(sessionId: string, intensity: number | null): Promise<ActionResult<null>> {
+  const parsed = z.number().int().min(1).max(10).nullable().safeParse(intensity);
+  if (!uuid.safeParse(sessionId).success || !parsed.success) return fail("validation");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("training_sessions")
+    .update({ intensity: parsed.data })
+    .eq("id", sessionId)
+    .select("id");
+  if (error) return fail(dbErrorKey(error));
+  if (!data?.length) return fail("forbidden");
+  revalidateTraining(sessionId);
+  revalidatePath("/training/load");
+  return ok(null);
+}
+
 /** Copies a week's sessions (with plans) to another week of the active team season. */
 export async function copyWeek(fromMonday: string, toMonday: string): Promise<ActionResult<{ count: number }>> {
   const date = z.iso.date();

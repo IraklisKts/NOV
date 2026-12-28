@@ -47,7 +47,7 @@ Never use colour alone — always pair with text or an icon (accessibility, colo
 - Breakpoints: `sm` 640 (phone landscape), `md` 768 (tablet portrait), `lg` 1024 (tablet landscape / small laptop), `xl` 1280.
 - Desktop: 260 px sidebar (collapsible to 72 px icons) + top bar + content max-width 1440.
 - Tablet: sidebar collapsed by default; tactical board and live match use the full screen `(focus)` layout.
-- Mobile: bottom navigation (Dashboard, Calendar, Athletes, More), cards instead of wide tables.
+- Mobile: bottom navigation (Dashboard, Training, Matches, Athletes, More), cards instead of wide tables. "More" opens a sheet with every other section, the language and signing out.
 
 ## 5. Components (built on shadcn/ui)
 

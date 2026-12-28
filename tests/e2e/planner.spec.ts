@@ -5,6 +5,7 @@ async function openUpcomingSession(page: Page, index: number) {
   await page.goto("/training?week=2026-12-07");
   await page.getByRole("link").filter({ hasText: "Προγραμματισμένη" }).nth(index).click();
   await expect(page).toHaveURL(/\/training\/[0-9a-f-]{36}$/);
+  await page.getByRole("tab", { name: /Πλάνο/ }).click(); // a session in the past opens on another step
 }
 
 test("training planner: build a session plan, save as template, apply elsewhere", async ({ page }) => {

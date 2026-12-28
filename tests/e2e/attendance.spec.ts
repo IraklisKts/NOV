@@ -8,6 +8,7 @@ test("assistant records attendance poolside and it persists", async ({ page }) =
   await firstCompleted.click();
   await expect(page).toHaveURL(/\/training\/[0-9a-f-]{36}$/);
 
+  await page.getByRole("tab", { name: /Παρουσίες/ }).click();
   const firstRow = page.getByRole("group").first();
   const pressed = firstRow.locator("button[aria-pressed=true]");
   const original = (await pressed.textContent())?.trim();

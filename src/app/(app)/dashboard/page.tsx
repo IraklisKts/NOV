@@ -10,8 +10,10 @@ import { createClient } from "@/lib/supabase/server";
 import { getRoster } from "@/features/athletes/server/queries";
 import { getAttendanceRecords, getSessionsBetween } from "@/features/training/server/queries";
 import { getMatches } from "@/features/matches/server/queries";
+import { currentSession } from "@/features/training/domain/session-flow";
 import { attendanceRate } from "@/features/training/domain/attendance";
 import { getDashboardAlerts } from "@/features/dashboard/server/alerts";
+import { NowCard } from "@/features/dashboard/components/now-card";
 import { AlertsCard } from "@/features/dashboard/components/alerts-card";
 import { athensToday } from "@/lib/dates";
 import { getCompetitionPhases } from "@/features/competitions/server/queries";
@@ -35,13 +37,15 @@ export default async function DashboardPage() {
   }
 
   const now = new Date();
+  // From a few hours back, so a session that has started or just ended is still here
+  const recent = new Date(now.getTime() - 6 * 3600_000).toISOString();
   const in14 = new Date(now.getTime() + 14 * 86400_000).toISOString();
   const ago30 = new Date(now.getTime() - 30 * 86400_000).toISOString();
   const supabase = await createClient();
 
   const [roster, sessions, matches, attendance, staffRes, announcements, alerts, phases] = await Promise.all([
     getRoster(ts.id),
-    getSessionsBetween(ts.id, now.toISOString(), in14),
+    getSessionsBetween(ts.id, recent, in14),
     getMatches(ts.id),
     getAttendanceRecords(ts.id, ago30, now.toISOString()),
     supabase.from("team_staff").select("role, ends_on, user:profiles(full_name)").eq("team_season_id", ts.id).is("ends_on", null),
@@ -51,7 +55,8 @@ export default async function DashboardPage() {
     getCompetitionPhases(ts.id),
   ]);
 
-  const upcomingSessions = sessions.filter((s) => s.status === "scheduled").slice(0, 5);
+  const upcomingSessions = sessions.filter((s) => s.status === "scheduled" && new Date(s.starts_at) >= now).slice(0, 5);
+  const current = currentSession(sessions, now);
   const upcomingMatches = matches.filter((m) => new Date(m.starts_at) >= now && m.status === "scheduled").slice(0, 3);
   const results = matches
     .filter((m) => m.status === "finished" && m.own_score != null)
@@ -77,6 +82,8 @@ export default async function DashboardPage() {
         title={t("dashboard.welcome", { name: ctx.fullName.split(" ")[0] })}
         description={`${ts.teamName} · ${ts.seasonName}`}
       />
+
+      {current ? <NowCard session={current.session} phase={current.phase} canCoach={Boolean(ts.canCoach)} /> : null}
 
       <CompetitionNotice phases={notice} noticeDays={noticeDays} />
 

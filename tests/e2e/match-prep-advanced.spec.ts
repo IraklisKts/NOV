@@ -60,6 +60,7 @@ test("training session: attach a play", async ({ page }) => {
   await login(page, HEAD_COACH);
   await page.goto("/training?week=2026-12-14");
   await page.getByRole("link").filter({ hasText: "Προγραμματισμένη" }).first().click();
+  await page.getByRole("tab", { name: /Πλάνο/ }).click();
   const playName = "Άμυνα M-drop";
   const remove = page
     .locator("li")

@@ -4,10 +4,14 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { LogOut } from "lucide-react";
 import { getUserContext, isOrgAdmin } from "@/lib/auth/context";
+import { MobileNav } from "@/features/shell/components/mobile-nav";
 import { NavLinks, type NavItem } from "@/features/shell/components/nav-links";
 import { isAssistantEnabled } from "@/features/assistant/server/queries";
 import { TeamSeasonSwitcher } from "@/features/shell/components/team-season-switcher";
 import { setLocale, signOut } from "@/features/shell/actions";
+
+/** Sections used at the pool every day; they keep a place in the phone's bottom bar. */
+const PHONE_BAR = ["/dashboard", "/training", "/matches", "/athletes"];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getUserContext();
@@ -106,25 +110,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </main>
       </div>
 
-      {/* Mobile bottom navigation */}
-      <nav
-        aria-label={t("nav.menu")}
-        className="border-border bg-background fixed inset-x-0 bottom-0 border-t lg:hidden print:hidden"
-      >
-        <NavLinks
-          items={items.filter(
-            (i) =>
-              i.icon !== "admin" &&
-              i.icon !== "announcements" &&
-              i.icon !== "drills" &&
-              i.icon !== "tactics" &&
-              i.icon !== "analytics" &&
-              i.icon !== "ergometrics" &&
-              i.icon !== "assistant",
-          )}
-          orientation="horizontal"
-        />
-      </nav>
+      {/* Mobile bottom navigation: the daily sections, everything else one tap away under "More" */}
+      <MobileNav
+        items={items.filter((i) => PHONE_BAR.includes(i.href))}
+        more={items.filter((i) => !PHONE_BAR.includes(i.href))}
+        userName={ctx.fullName}
+        otherLocale={otherLocale}
+      />
     </div>
   );
 }

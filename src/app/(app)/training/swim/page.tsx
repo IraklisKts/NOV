@@ -183,7 +183,7 @@ export default async function SwimPage({ searchParams }: { searchParams: Promise
                         </span>
                       ) : ts.canCoach ? (
                         <Link
-                          href={`/training/${s.id}#swim`}
+                          href={`/training/${s.id}?step=swim`}
                           className="text-primary inline-flex items-center gap-1 whitespace-nowrap hover:underline"
                         >
                           <Plus className="size-4" aria-hidden /> {t("addMetres")}

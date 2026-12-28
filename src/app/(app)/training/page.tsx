@@ -60,7 +60,7 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
               <Download aria-hidden /> {t("training.exportAttendance")}
             </ButtonLink>
             {ts.canCoach ? (
-              <ButtonLink href="/training/new">
+              <ButtonLink href={`/training/new?date=${week.days.includes(today) ? today : week.days[0]}`}>
                 <Plus aria-hidden /> {t("training.new")}
               </ButtonLink>
             ) : null}
@@ -127,13 +127,28 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
         </div>
       ) : null}
 
-      {sessions.length === 0 ? (
+      {sessions.length === 0 && ts.canCoach ? (
+        <p className="text-muted-foreground mb-3 text-sm">{t("training.noSessions")}</p>
+      ) : null}
+      {sessions.length === 0 && !ts.canCoach ? (
         <EmptyState title={t("training.noSessions")} />
       ) : (
         <ol className="grid gap-3 md:grid-cols-7">
           {week.days.map((d) => (
             <li key={d} className={cn("flex flex-col gap-2 rounded-md p-2 md:min-h-40", d === today && "bg-accent/10")}>
-              <p className={cn("text-muted-foreground text-xs font-medium", d === today && "text-primary")}>{fmtDay(d)}</p>
+              <div className="flex min-h-8 items-center justify-between gap-1">
+                <p className={cn("text-muted-foreground text-xs font-medium", d === today && "text-primary")}>{fmtDay(d)}</p>
+                {ts.canCoach ? (
+                  <Link
+                    href={`/training/new?date=${d}`}
+                    aria-label={t("training.newOn", { date: fmtDay(d) })}
+                    title={t("training.new")}
+                    className="text-muted-foreground hover:bg-surface hover:text-primary flex size-8 shrink-0 items-center justify-center rounded-md max-lg:size-11"
+                  >
+                    <Plus className="size-4" aria-hidden />
+                  </Link>
+                ) : null}
+              </div>
               {(byDay.get(d) ?? []).map((s) => {
                 const recorded = s.attendance?.length ?? 0;
                 const present = s.attendance?.filter((a) => a.status === "present" || a.status === "late").length ?? 0;

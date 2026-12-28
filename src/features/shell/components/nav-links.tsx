@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const ICONS = {
+export const ICONS = {
   dashboard: LayoutDashboard,
   training: CalendarDays,
   matches: Trophy,
@@ -42,10 +42,11 @@ export type NavItem = {
   /** shorter label for the mobile bar */ shortLabel?: string;
 };
 
-export function NavLinks({ items, orientation = "vertical" }: { items: NavItem[]; orientation?: "vertical" | "horizontal" }) {
+/** Desktop sidebar; phones and tablets use MobileNav. */
+export function NavLinks({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   return (
-    <ul className={cn(orientation === "vertical" ? "flex flex-col gap-1" : "flex justify-around")}>
+    <ul className="flex flex-col gap-1">
       {items.map((item) => {
         const Icon = ICONS[item.icon];
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -54,16 +55,13 @@ export function NavLinks({ items, orientation = "vertical" }: { items: NavItem[]
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              aria-label={orientation === "horizontal" && item.shortLabel ? item.label : undefined}
               className={cn(
-                orientation === "vertical"
-                  ? "flex h-10 items-center gap-3 rounded-md px-3 text-sm text-white/80 hover:bg-white/10 hover:text-white"
-                  : "text-muted-foreground flex min-w-16 flex-col items-center gap-0.5 px-2 py-2 text-[11px]",
-                active && (orientation === "vertical" ? "bg-white/15 text-white" : "text-primary font-medium"),
+                "flex h-10 items-center gap-3 rounded-md px-3 text-sm text-white/80 hover:bg-white/10 hover:text-white",
+                active && "bg-white/15 text-white",
               )}
             >
               <Icon className="size-5 shrink-0" aria-hidden />
-              <span>{orientation === "horizontal" ? (item.shortLabel ?? item.label) : item.label}</span>
+              <span>{item.label}</span>
             </Link>
           </li>
         );

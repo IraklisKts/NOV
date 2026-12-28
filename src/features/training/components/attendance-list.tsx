@@ -2,13 +2,14 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { Check, ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, CapToken } from "@/components/ui/display";
 import { cn } from "@/lib/utils";
-import { ATTENDANCE_STATUSES, type AttendanceStatus } from "../domain/attendance";
-import { markAllPresent, recordAttendance, setAthleteRpe, setRpeForUnrated } from "../server/actions";
+import type { AttendanceStatus } from "../domain/attendance";
+import { markAllPresent, recordAttendance } from "../server/actions";
 
-type Row = {
+export type AttendanceRow = {
   athleteId: string;
   name: string;
   position: string;
@@ -24,55 +25,28 @@ const tone: Record<AttendanceStatus, string> = {
 };
 
 /**
- * Poolside attendance: one tap per athlete, autosaves, optimistic. Once the session
- * has started (`rpeEnabled`), athletes who trained get a 1–10 effort (RPE) picker.
+ * Poolside attendance by exception: mark who is missing with one tap (✗), then
+ * everyone else present in one go. Late and excused are rarer, so on phones they
+ * open under the athlete's name; on wider screens all four stay in view.
+ * Autosaves, optimistic. The effort (RPE) is asked in the finish step.
  */
-export function AttendanceList({
-  sessionId,
-  rows,
-  canEdit,
-  rpeEnabled = false,
-}: {
-  sessionId: string;
-  rows: Row[];
-  canEdit: boolean;
-  rpeEnabled?: boolean;
-}) {
+export function AttendanceList({ sessionId, rows, canEdit }: { sessionId: string; rows: AttendanceRow[]; canEdit: boolean }) {
   const t = useTranslations();
   const [, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [rpe, setRpe] = useState<Record<string, number | null>>(() =>
-    Object.fromEntries(rows.map((r) => [r.athleteId, r.record?.rpe ?? null])),
-  );
-  const saveRpe = (athleteId: string, value: number | null) =>
-    start(async () => {
-      setError(null);
-      setRpe((m) => ({ ...m, [athleteId]: value }));
-      const r = await setAthleteRpe(sessionId, athleteId, value);
-      if (!r.ok) setError(r.error);
-    });
+  const [openId, setOpenId] = useState<string | null>(null);
   const [optimistic, setOptimistic] = useOptimistic(
     rows,
     (state, update: { athleteIds: string[]; status: AttendanceStatus; minutes?: number | null }) =>
       state.map((r) =>
         update.athleteIds.includes(r.athleteId)
-          ? { ...r, record: { status: update.status, minutes_late: update.minutes ?? r.record?.minutes_late ?? null } }
+          ? { ...r, record: { status: update.status, minutes_late: update.minutes ?? null } }
           : r,
       ),
   );
 
   const present = optimistic.filter((r) => r.record?.status === "present" || r.record?.status === "late").length;
   const unrecorded = optimistic.filter((r) => !r.record).map((r) => r.athleteId);
-  const unrated = optimistic.filter(
-    (r) => (r.record?.status === "present" || r.record?.status === "late") && rpe[r.athleteId] == null,
-  ).length;
-  const rpeForAll = (value: number) =>
-    start(async () => {
-      setError(null);
-      const r = await setRpeForUnrated(sessionId, value);
-      if (!r.ok) return setError(r.error);
-      setRpe((m) => ({ ...m, ...Object.fromEntries(r.data.map((id) => [id, value])) }));
-    });
 
   const set = (athleteId: string, status: AttendanceStatus, minutes: number | null = null) =>
     start(async () => {
@@ -81,115 +55,137 @@ export function AttendanceList({
       const r = await recordAttendance({ session_id: sessionId, athlete_id: athleteId, status, minutes_late: minutes });
       if (!r.ok) setError(r.error);
     });
+  const setRest = () =>
+    start(async () => {
+      setError(null);
+      setOptimistic({ athleteIds: unrecorded, status: "present" });
+      const r = await markAllPresent(sessionId, unrecorded);
+      if (!r.ok) setError(r.error);
+    });
 
   if (rows.length === 0) return <p className="text-muted-foreground text-sm">{t("training.noRoster")}</p>;
 
+  const statusButton = (r: AttendanceRow, s: AttendanceStatus) => {
+    const active = r.record?.status === s;
+    const Icon = s === "present" ? Check : s === "absent" ? X : null;
+    return (
+      <button
+        key={s}
+        type="button"
+        disabled={!canEdit}
+        aria-pressed={active}
+        aria-label={t(`attendanceStatus.${s}`)}
+        onClick={() => set(r.athleteId, s, s === "late" ? (r.record?.minutes_late ?? null) : null)}
+        className={cn(
+          "flex h-11 items-center justify-center rounded-md border text-xs font-medium disabled:cursor-not-allowed",
+          Icon ? "w-12 sm:w-auto sm:min-w-20 sm:px-2" : "min-w-20 flex-1 px-2 sm:flex-none",
+          active ? tone[s] : "border-border bg-background text-foreground hover:bg-surface",
+        )}
+      >
+        {Icon ? (
+          <>
+            <Icon className="size-5 sm:hidden" aria-hidden />
+            <span className="hidden sm:inline">{t(`attendanceStatus.${s}`)}</span>
+          </>
+        ) : (
+          t(`attendanceStatus.${s}`)
+        )}
+      </button>
+    );
+  };
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="tabular text-sm font-medium">{t("training.presentCount", { present, total: rows.length })}</p>
-        {canEdit && unrecorded.length > 0 ? (
-          <Button
-            variant="secondary"
-            onClick={() =>
-              start(async () => {
-                setError(null);
-                setOptimistic({ athleteIds: unrecorded, status: "present" });
-                const r = await markAllPresent(sessionId, unrecorded);
-                if (!r.ok) setError(r.error);
-              })
-            }
-          >
-            {t("training.markAllPresent")}
+      <p className="tabular text-sm font-medium" aria-live="polite">
+        {t("training.presentCount", { present, total: rows.length })}
+      </p>
+      {canEdit && unrecorded.length > 0 ? (
+        <div className="flex flex-col gap-2 sm:flex-row-reverse sm:items-center sm:justify-between">
+          <Button className="max-sm:h-12" onClick={setRest}>
+            <Check aria-hidden />
+            {unrecorded.length === rows.length
+              ? t("training.markAllPresent")
+              : t("training.markRestPresent", { count: unrecorded.length })}
           </Button>
-        ) : null}
-      </div>
-      {rpeEnabled ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-muted-foreground text-xs">{t("training.rpeHint")}</p>
-          {canEdit && unrated > 0 ? (
-            <select
-              aria-label={t("training.rpeForAll", { count: unrated })}
-              value=""
-              onChange={(e) => e.target.value && rpeForAll(Number(e.target.value))}
-              className="border-border bg-background h-11 rounded-md border px-2 text-sm"
-            >
-              <option value="">{t("training.rpeForAll", { count: unrated })}</option>
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                <option key={n} value={n}>
-                  {t("training.rpeShort")} {n} · {t(`training.effort.${n}` as "training.effort.1")}
-                </option>
-              ))}
-            </select>
-          ) : null}
+          <p className="text-muted-foreground text-xs">
+            {t("training.attendanceHint")} <span className="sm:hidden">{t("training.attendanceHintName")}</span>
+          </p>
         </div>
       ) : null}
       {error ? <Alert tone="danger">{t(`errors.${error}` as "errors.unexpected")}</Alert> : null}
       <ul className="divide-border border-border flex flex-col divide-y rounded-md border">
-        {optimistic.map((r) => (
-          <li key={r.athleteId} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
+        {optimistic.map((r) => {
+          const status = r.record?.status;
+          const isOpen = openId === r.athleteId;
+          const note =
+            status === "late"
+              ? r.record?.minutes_late
+                ? t("training.lateMinutes", { minutes: r.record.minutes_late })
+                : t("attendanceStatus.late")
+              : status === "excused"
+                ? t("attendanceStatus.excused")
+                : null;
+          const name = (
+            <>
               <CapToken number={r.cap} goalkeeper={r.position === "goalkeeper"} />
-              <span className="font-medium">{r.name}</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={r.name}>
-              {ATTENDANCE_STATUSES.map((s) => {
-                const active = r.record?.status === s;
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    disabled={!canEdit}
-                    aria-pressed={active}
-                    onClick={() => set(r.athleteId, s, s === "late" ? (r.record?.minutes_late ?? null) : null)}
-                    className={cn(
-                      "h-11 min-w-20 rounded-md border px-2 text-xs font-medium disabled:cursor-not-allowed",
-                      active ? tone[s] : "border-border bg-background text-foreground hover:bg-surface",
-                    )}
-                  >
-                    {t(`attendanceStatus.${s}`)}
-                  </button>
-                );
-              })}
-              {r.record?.status === "late" && canEdit ? (
-                <input
-                  type="number"
-                  min={1}
-                  max={240}
-                  inputMode="numeric"
-                  aria-label={t("training.minutesLate")}
-                  placeholder={t("training.minutesLate")}
-                  defaultValue={r.record.minutes_late ?? ""}
-                  onBlur={(e) => {
-                    const n = e.target.value === "" ? null : Number(e.target.value);
-                    if (n !== r.record?.minutes_late) set(r.athleteId, "late", n);
-                  }}
-                  className="border-border bg-background h-11 w-28 rounded-md border px-2 text-sm"
-                />
-              ) : null}
-              {rpeEnabled && (r.record?.status === "present" || r.record?.status === "late") ? (
-                <select
-                  aria-label={`${t("training.rpe")}: ${r.name}`}
-                  title={t("training.rpeHint")}
+              <span className="min-w-0 flex-1">
+                <span className="block leading-tight font-medium break-words">{r.name}</span>
+                {note ? (
+                  <span className={cn("block text-xs sm:hidden", status === "late" ? "text-warning" : "text-info")}>{note}</span>
+                ) : null}
+              </span>
+            </>
+          );
+          return (
+            <li key={r.athleteId}>
+              <div
+                role="group"
+                aria-label={r.name}
+                className="flex flex-wrap items-center gap-x-1.5 gap-y-2 px-2 py-1.5 sm:flex-nowrap sm:p-3"
+              >
+                <div className="hidden min-w-0 flex-1 items-center gap-3 sm:flex">{name}</div>
+                <button
+                  type="button"
                   disabled={!canEdit}
-                  value={rpe[r.athleteId] ?? ""}
-                  onChange={(e) => saveRpe(r.athleteId, e.target.value === "" ? null : Number(e.target.value))}
-                  className={cn(
-                    "border-border bg-background h-11 rounded-md border px-2 text-sm",
-                    (rpe[r.athleteId] ?? 0) >= 8 && "border-danger text-danger",
-                  )}
+                  aria-expanded={isOpen}
+                  aria-label={t("training.moreFor", { name: r.name })}
+                  onClick={() => setOpenId(isOpen ? null : r.athleteId)}
+                  className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left text-[15px] sm:hidden"
                 >
-                  <option value="">{t("training.rpeShort")} —</option>
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                    <option key={n} value={n}>
-                      {t("training.rpeShort")} {n} · {t(`training.effort.${n}` as "training.effort.1")}
-                    </option>
-                  ))}
-                </select>
-              ) : null}
-            </div>
-          </li>
-        ))}
+                  {name}
+                  {canEdit ? (
+                    <ChevronDown
+                      className={cn("text-muted-foreground size-4 shrink-0 transition-transform", isOpen && "rotate-180")}
+                      aria-hidden
+                    />
+                  ) : null}
+                </button>
+                {statusButton(r, "present")}
+                {statusButton(r, "absent")}
+                <div className={cn("w-full gap-1.5 pb-1 sm:flex sm:w-auto sm:pb-0", isOpen ? "flex" : "hidden")}>
+                  {statusButton(r, "late")}
+                  {statusButton(r, "excused")}
+                  {status === "late" && canEdit ? (
+                    <input
+                      type="number"
+                      min={1}
+                      max={240}
+                      inputMode="numeric"
+                      aria-label={t("training.minutesLate")}
+                      placeholder={t("training.minutesShort")}
+                      defaultValue={r.record?.minutes_late ?? ""}
+                      onBlur={(e) => {
+                        const n = e.target.value === "" ? null : Number(e.target.value);
+                        if (n !== r.record?.minutes_late) set(r.athleteId, "late", n);
+                      }}
+                      className="border-border bg-background h-11 w-24 rounded-md border px-2 text-sm"
+                    />
+                  ) : null}
+                </div>
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

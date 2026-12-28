@@ -195,7 +195,7 @@ export function EntryGrid({
                           }
                         }}
                         className={cn(
-                          "border-border bg-background tabular h-9 w-24 rounded-md border px-2 text-right",
+                          "border-border bg-background tabular h-9 w-24 rounded-md border px-2 text-right max-lg:h-11",
                           "focus:ring-primary focus:ring-2 focus:outline-none disabled:opacity-70",
                           (st === "invalid" || st === "error") && "border-danger",
                           isSessionBest && "border-success",

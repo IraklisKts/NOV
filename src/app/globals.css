@@ -85,6 +85,16 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Safari on iPhone zooms the page into any field with text under 16px. Outside a
+   layer on purpose, so it also covers fields styled with text-sm / text-xs. */
+@media (pointer: coarse), (max-width: 1023px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
 /* Number fields are typed, not clicked: hide the browser spinners. */
 input[type="number"] {
   appearance: textfield;

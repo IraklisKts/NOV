@@ -3,21 +3,14 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, RotateCcw, XCircle } from "lucide-react";
+import { RotateCcw, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/display";
 import { Textarea } from "@/components/ui/form-controls";
 import { addSessionNote, cancelSeriesFrom, setSessionStatus } from "../server/actions";
 
-export function SessionStatusControls({
-  sessionId,
-  status,
-  inSeries,
-}: {
-  sessionId: string;
-  status: "scheduled" | "completed" | "cancelled";
-  inSeries: boolean;
-}) {
+/** Cancelling a scheduled session (or the rest of its series), and bringing a cancelled one back. */
+export function CancelControls({ sessionId, cancelled, inSeries }: { sessionId: string; cancelled: boolean; inSeries: boolean }) {
   const t = useTranslations();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -33,44 +26,34 @@ export function SessionStatusControls({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="border-border flex flex-wrap items-center gap-2 rounded-md border p-2">
-        {status === "scheduled" ? (
+      <div className="flex flex-wrap items-center gap-2">
+        {cancelled ? (
+          <Button variant="outline" disabled={pending} onClick={() => run(() => setSessionStatus(sessionId, "scheduled"))}>
+            <RotateCcw aria-hidden /> {t("training.reinstate")}
+          </Button>
+        ) : (
           <>
-            <Button size="sm" disabled={pending} onClick={() => run(() => setSessionStatus(sessionId, "completed"))}>
-              <CheckCircle2 aria-hidden /> {t("training.markCompleted")}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-danger"
+              disabled={pending}
+              onClick={() => run(() => setSessionStatus(sessionId, "cancelled"), "cancelConfirm")}
+            >
+              <XCircle aria-hidden /> {t("training.cancelSession")}
             </Button>
-            <span className="ml-auto flex flex-wrap gap-1">
+            {inSeries ? (
               <Button
                 variant="ghost"
                 size="sm"
                 className="text-danger"
                 disabled={pending}
-                onClick={() => run(() => setSessionStatus(sessionId, "cancelled"), "cancelConfirm")}
+                onClick={() => run(() => cancelSeriesFrom(sessionId), "cancelSeriesConfirm")}
               >
-                <XCircle aria-hidden /> {t("training.cancelSession")}
+                {t("training.cancelSeriesFuture")}
               </Button>
-              {inSeries ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-danger"
-                  disabled={pending}
-                  onClick={() => run(() => cancelSeriesFrom(sessionId), "cancelSeriesConfirm")}
-                >
-                  {t("training.cancelSeriesFuture")}
-                </Button>
-              ) : null}
-            </span>
+            ) : null}
           </>
-        ) : (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={pending}
-            onClick={() => run(() => setSessionStatus(sessionId, "scheduled"))}
-          >
-            <RotateCcw aria-hidden /> {t("training.reinstate")}
-          </Button>
         )}
       </div>
       {error ? <Alert tone="danger">{t(`errors.${error}` as "errors.unexpected")}</Alert> : null}
