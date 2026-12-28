@@ -2,7 +2,8 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/display";
 import type { ContentSplit, Phase, ZoneSplit } from "../domain/plan";
 
-export const ZONE_COLORS = ["#7dd3fc", "#34d399", "#facc15", "#fb923c", "#ef4444"] as const;
+/** Theme-aware zone colours (globals.css), Z1 first. */
+export const ZONE_COLORS = ["var(--zone-1)", "var(--zone-2)", "var(--zone-3)", "var(--zone-4)", "var(--zone-5)"] as const;
 export const CONTENT_KEYS = ["swimLong", "swimShort", "technique", "tactics", "games"] as const;
 export const CONTENT_COLORS: Record<keyof ContentSplit, string> = {
   swimLong: "#38bdf8",

@@ -336,7 +336,8 @@
     "rpeHint": "After the session: how hard it was for each athlete, 1 to 10. Where recorded, it counts in her load instead of the session effort.",
     "rpeForAll": "RPE for all without one ({count})…",
     "cancelConfirm": "Cancel this session? You can reinstate it later.",
-    "cancelSeriesConfirm": "Cancel this and all later sessions in the series?"
+    "cancelSeriesConfirm": "Cancel this and all later sessions in the series?",
+    "swim": "Swimming"
   },
   "sessionStatus": {
     "scheduled": "Scheduled",
@@ -1476,5 +1477,57 @@
     "noticeDaysLabel": "Days before the phase",
     "noticeDaysHint": "How many days before each competition phase the home page shows the reminder (1–180). Applies to the whole club.",
     "noticeReadOnly": "The home page reminds about competitions {days} days before each phase. An admin can change this."
+  },
+  "swim": {
+    "cardTitle": "Swimming metres",
+    "metres": "{value} m",
+    "quickLabel": "Sets",
+    "quickPlaceholder": "5x200, 3x4x100",
+    "quickHint": "Type the sets as at the pool, e.g. 5x200, 3x4x100. You can add a zone: 8x20 Z5.",
+    "unread": "Not understood: “{text}”. Type repetitions x metres, e.g. 12x40.",
+    "rounds": "Rounds",
+    "reps": "Reps",
+    "distance": "Metres",
+    "zone": "Intensity zone",
+    "noZone": "No zone",
+    "variant": "Style",
+    "setN": "Set {n}",
+    "addSet": "Add set",
+    "removeSet": "Delete set {n}",
+    "total": "Total {metres}",
+    "totalPlanned": "Planned {metres}",
+    "saved": "Saved: {metres}",
+    "invalid": "Fill in repetitions and metres for every set.",
+    "period": "Period",
+    "view": {
+      "week": "Week",
+      "month": "Month"
+    },
+    "current": {
+      "week": "This week",
+      "month": "This month"
+    },
+    "plusPlanned": "+ {metres} planned",
+    "perSession": "{metres} per session",
+    "recorded": "{recorded}/{count} {count, plural, one {session} other {sessions}} with metres",
+    "chart": {
+      "week": "Metres per day",
+      "month": "Metres per week"
+    },
+    "list": {
+      "week": "Sessions of the week",
+      "month": "Weeks of the month"
+    },
+    "zonesTitle": "Share by zone",
+    "noMetres": "No metres recorded in this period.",
+    "plannedFaded": "Planned sets that have not been swum yet are faded.",
+    "plannedTag": "planned",
+    "addMetres": "Add metres",
+    "loadValue": "load {load}",
+    "tooltipSessions": "{count, plural, =0 {No session} one {# session · load {load}} other {# sessions · load {load}}}",
+    "explain": "Metres are rounds × repetitions × distance, for an athlete who does the whole session.",
+    "ofWhichPlanned": "{metres} planned",
+    "loadExplained": "load {load} (minutes × effort)",
+    "zonesHint": "Add an intensity zone to the sets (Z1–Z5) to see how many metres were swum at each intensity."
   }
 }

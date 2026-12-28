@@ -13,6 +13,8 @@ import { getLinkedPlays, getPlayOptions } from "@/features/tactics/server/links"
 import { AttachedPlays } from "@/features/tactics/components/attached-plays";
 import { SessionRating } from "@/features/training/components/training-extras";
 import { FOCUS_COLORS, type FocusArea } from "@/features/training/domain/load";
+import { getSwumSets, getZoneNames } from "@/features/swim/server/queries";
+import { SwumSetsEditor } from "@/features/swim/components/swum-sets-editor";
 
 export async function generateMetadata() {
   return { title: (await getTranslations())("training.title") };
@@ -27,12 +29,14 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   const access = ctx.teamSeasons.find((ts) => ts.id === session.team_season_id);
   const canCoach = Boolean(access?.canCoach);
   const orgId = access?.organizationId ?? ctx.organizations[0]?.id ?? "";
-  const [rows, notes, blocks, drills, templates] = await Promise.all([
+  const [rows, notes, blocks, drills, templates, swumSets, zoneNames] = await Promise.all([
     getSessionAttendance(session.id, session.team_season_id, session.starts_at),
     getSessionNotes(session.id),
     getSessionBlocks(session.id),
     canCoach ? getDrillOptions(orgId) : Promise.resolve([]),
     canCoach ? getTemplates(orgId) : Promise.resolve([]),
+    getSwumSets(session.id),
+    getZoneNames(orgId, ctx.locale),
   ]);
   const [linkedPlays, playOptions] = await Promise.all([
     getLinkedPlays({ kind: "session", id: session.id }),
@@ -126,6 +130,19 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           sessionMinutes={Math.round((end.getTime() - start.getTime()) / 60000)}
         />
       </Card>
+
+      {canCoach || swumSets.length > 0 ? (
+        <Card id="swim" className="mb-6 scroll-mt-20">
+          <CardTitle>{t("swim.cardTitle")}</CardTitle>
+          <SwumSetsEditor
+            sessionId={session.id}
+            initialSets={swumSets}
+            zoneNames={zoneNames}
+            canEdit={canCoach && session.status !== "cancelled"}
+            planned={start > new Date()}
+          />
+        </Card>
+      ) : null}
 
       <Card className="mb-6">
         <CardTitle>{t("attachedPlays.title")}</CardTitle>

@@ -1195,6 +1195,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"session_swim_sets": {
+                  Row: {
+                    "created_at": string,"distance": number,"id": string,"metres": number,"organization_id": string,"position": number,"reps": number,"rounds": number,"session_id": string,"team_season_id": string,"variant": string,"zone": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"distance": number,"id"?: string,"metres"?: never,"organization_id"?: string,"position": number,"reps": number,"rounds"?: number,"session_id": string,"team_season_id"?: string,"variant"?: string,"zone"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"distance"?: number,"id"?: string,"metres"?: never,"organization_id"?: string,"position"?: number,"reps"?: number,"rounds"?: number,"session_id"?: string,"team_season_id"?: string,"variant"?: string,"zone"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "session_swim_sets_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "session_swim_sets_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "training_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "session_swim_sets_team_season_id_fkey"
+      columns: ["team_season_id"]
+isOneToOne: false
+      referencedRelation: "team_seasons"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"tactic_folders": {
                   Row: {
                     "created_at": string,"id": string,"name": string,"organization_id": string,"owner_id": string | null
@@ -1821,6 +1853,9 @@ isOneToOne: false
                            },
 "save_session_blocks":
 { Args: { "p_blocks": Json,"p_session_id": string }; Returns: number
+                           },
+"save_session_swim_sets":
+{ Args: { "p_session_id": string,"p_sets": Json }; Returns: number
                            },
 "save_tactic":
 { Args: { "p_frames": Json,"p_id": string,"p_meta": Json,"p_organization_id": string }; Returns: string

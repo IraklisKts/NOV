@@ -562,6 +562,10 @@ Design: [docs/ai/AI_ARCHITECTURE.md](ai/AI_ARCHITECTURE.md) §7 and [AI_KNOWLEDG
 - **kb_sources**: scientific references with registry-verified metadata (`doi` lower-case and unique per organisation, `pmid`, `verified_by` crossref/pubmed/europepmc/manual, `verified_at`), `visibility` organisation/private, generated accent-insensitive `search` tsvector. Audited. **kb_notes**: the head coach's coaching notes (author-owned, organisation/private). `search_knowledge(org, query, limit)` (security invoker) searches both.
 - 15 pgTAP tests. No athlete data in any of these tables; embeddings (pgvector) wait for decision AI-5.
 
+### 5.9j Swum sets (migration `20261228000100_session_swim_sets`)
+
+**session_swim_sets** — `session_id` (cascade), `position` (unique per session), `rounds` 1–20, `reps` 1–100, `distance` 5–2000 m per repetition, `zone` Z1–Z5 or null, `variant` (same codes as the suggested swim sets), `metres` generated as rounds × reps × distance. Organisation and team season are filled from the session by trigger. RLS as `session_blocks`: `can_view_team_season` reads, `can_coach_team_season` writes. `save_session_swim_sets(session, sets jsonb)` (security invoker) replaces the sets of a session and returns the total metres. No athlete data. 11 pgTAP tests.
+
 ### 5.9d Private calendar feed (migration `20261210000100_calendar_feed`)
 
 **calendar_feeds** — `user_id` (PK), `token_hash` (SHA-256 hex, unique), `created_at`, `last_used_at`. RLS: the owner selects and deletes; there is no insert/update policy and anon has no table grants. `create_calendar_feed()` (security definer, authenticated) creates or replaces the caller's link and returns the plain token once (32 random bytes, hex). `calendar_feed(token)` (security definer, **callable by anon**) hashes the token, records `last_used_at` and returns training sessions and matches from 30 days back to 180 days ahead for the team-seasons the owner is *currently* active staff of (active membership, assignment not ended, season not archived). Columns: kind, id, start, end, status, title, team, location, updated_at — no athlete data. An unknown token returns no rows. 11 pgTAP tests.

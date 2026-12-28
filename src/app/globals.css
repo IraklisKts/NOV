@@ -22,6 +22,14 @@
   --danger: #b91c1c;
   --info: #1d4ed8;
   --ring: #0ea5b7;
+  /* Intensity zones Z1–Z5 (same meaning everywhere). Checked for colour-blind
+     separation and lightness in each theme; the gray is "no zone recorded". */
+  --zone-1: #0b8bc0;
+  --zone-2: #05893e;
+  --zone-3: #d5b317;
+  --zone-4: #cf630d;
+  --zone-5: #a40836;
+  --zone-none: #94a3b8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -41,6 +49,12 @@
     --danger: #ef4444;
     --info: #60a5fa;
     --ring: #22c3d6;
+    --zone-1: #0891c9;
+    --zone-2: #089868;
+    --zone-3: #af9f03;
+    --zone-4: #cf630d;
+    --zone-5: #c20741;
+    --zone-none: #64748b;
     --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230b1220' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
   }
 }

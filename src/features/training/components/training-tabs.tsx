@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { href: "/training", key: "week" },
   { href: "/training/load", key: "load" },
+  { href: "/training/swim", key: "swim" },
   { href: "/training/attendance", key: "attendanceReport" },
   { href: "/training/calendar", key: "calendar" },
   { href: "/training/periodization", key: "periodization" },
