@@ -18,25 +18,25 @@ test("ergometrics: testing day, fast entry with times, progress, delete", async 
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 
   // Fast entry: Enter moves to the next athlete; m:ss.cc times are parsed
-  const first = page.getByRole("textbox", { name: "Αλεξίου Δανάη – Κολύμβηση 50μ ελεύθερο" });
+  const first = page.getByRole("textbox", { name: "Δανάη Αλεξίου – Κολύμβηση 50μ ελεύθερο" });
   await first.fill("31,5");
   await first.press("Enter");
-  await expect(page.getByRole("textbox", { name: "Δημάκη Ιφιγένεια – Κολύμβηση 50μ ελεύθερο" })).toBeFocused();
+  await expect(page.getByRole("textbox", { name: "Ιφιγένεια Δημάκη – Κολύμβηση 50μ ελεύθερο" })).toBeFocused();
   await page.keyboard.type("x1");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("textbox", { name: "Δημάκη Ιφιγένεια – Κολύμβηση 50μ ελεύθερο" })).toHaveAttribute(
+  await expect(page.getByRole("textbox", { name: "Ιφιγένεια Δημάκη – Κολύμβηση 50μ ελεύθερο" })).toHaveAttribute(
     "aria-invalid",
     "true",
   );
-  const long = page.getByRole("textbox", { name: "Αλεξίου Δανάη – Κολύμβηση 200μ ελεύθερο" });
+  const long = page.getByRole("textbox", { name: "Δανάη Αλεξίου – Κολύμβηση 200μ ελεύθερο" });
   await long.fill("2:31.4");
   await long.press("Tab");
   await expect(page.getByLabel("Αποθηκεύτηκε")).toHaveCount(2);
 
   // Persisted (and shown as m:ss.cc after reload)
   await page.reload();
-  await expect(page.getByRole("textbox", { name: "Αλεξίου Δανάη – Κολύμβηση 50μ ελεύθερο" })).toHaveValue("31.50");
-  await expect(page.getByRole("textbox", { name: "Αλεξίου Δανάη – Κολύμβηση 200μ ελεύθερο" })).toHaveValue("2:31.40");
+  await expect(page.getByRole("textbox", { name: "Δανάη Αλεξίου – Κολύμβηση 50μ ελεύθερο" })).toHaveValue("31.50");
+  await expect(page.getByRole("textbox", { name: "Δανάη Αλεξίου – Κολύμβηση 200μ ελεύθερο" })).toHaveValue("2:31.40");
   await expect(page.getByText("Ρεκόρ").first()).toBeVisible();
 
   // Only head coaches delete a testing day
@@ -52,6 +52,6 @@ test("ergometrics: testing day, fast entry with times, progress, delete", async 
 
   // Progress view and athlete profile
   await expect(page.getByRole("heading", { name: "Εξέλιξη" })).toBeVisible();
-  await page.getByRole("link", { name: "Αλεξίου Δανάη" }).click();
+  await page.getByRole("link", { name: "Δανάη Αλεξίου" }).click();
   await expect(page).toHaveURL(/athlete=/);
 });

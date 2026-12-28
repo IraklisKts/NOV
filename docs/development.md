@@ -60,7 +60,7 @@ Set `NOV_LOCAL_REAL_DATA=true` in `.env.local` so the top banner says so. On tha
 ## Repository & CI
 
 - GitHub: `IraklisKts/NOV`, branch `main`. Commit author for this repo: Iraklis-Kotsi.
-- `.github/workflows/ci.yml` runs on every push/PR: typecheck, lint, Prettier, unit tests, production build, and a second job that starts Supabase, runs all pgTAP tests and checks that `src/types/database.types.ts` matches the schema.
+- `.github/workflows/ci.yml` runs on every push/PR: typecheck, lint, Prettier, unit tests, production build, and a second job that starts Supabase, runs all pgTAP tests and checks that `src/types/database.types.ts` matches the schema. A third job runs the Playwright tests against a fresh synthetic database.
 
 ## Everyday commands
 
@@ -79,6 +79,14 @@ Set `NOV_LOCAL_REAL_DATA=true` in `.env.local` so the top banner says so. On tha
 | `npm run db:restore -- <file>` | reset to an empty migrated DB and load a backup |
 | `npm run db:types` | regenerate `src/types/database.types.ts` after a migration |
 | `npx supabase migration new <name>` | create a new migration file |
+
+## Dates in the seed and the e2e tests
+
+The CI seeds a new database on every run, so the seed and the specs have to work on any day:
+
+- **Matches** in `seed.sql` are placed around the day of seeding, every second Saturday: five played, three to come. «Αγωνιστική 6» is always 7–13 days ahead and has the draft plan that the match specs use.
+- **Training sessions** run from 7 September 2026 to 18 June 2027, or to ten weeks after the day of seeding if that is later. Sessions that have ended are marked completed. The specs therefore keep working after the season, but the season itself stays 2026-27 (it ends on 30 June 2027): move it forward in the seed when the club changes season.
+- **In a spec**, never write a fixed date for something that must be upcoming. Use `mondayIn(weeks)` from `tests/e2e/support/dates.ts`, which also lists which spec uses which week. Fixed dates are fine only for the past (e.g. the completed sessions of November 2026).
 
 ## Admin two-factor authentication
 
